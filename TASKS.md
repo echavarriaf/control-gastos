@@ -6,12 +6,12 @@ Este archivo es la fuente autoritativa del estado de tareas. Última revisión: 
 
 - **Último baseline verificado:** commit `a7acf956b0d8d26cc1a8b002548f6cdf330e8efc` de TASK-003, publicado en `origin/fix/pending-card-reservations`. Su código/pruebas coincide byte a byte con el árbol validado: TypeScript 0 diagnósticos, 417 pruebas unitarias, 435 de Firestore/emulador, ESLint/build correctos. Antes de publicar se repitió TypeScript completo sin caché, nuevamente con cero diagnósticos; las suites completas se ejecutaron durante la implementación, sin cambios posteriores de código.
 - **Modo continuo:** ACTIVO por instrucción explícita del usuario, persistente entre sesiones hasta pausa/revocación. Autoriza definir e implementar tareas sucesivas desde requisitos existentes; no autoriza commit/push, Firebase, merges a main, despliegues de producción, reescritura de historial ni cambios a datos financieros de producción.
-- **Tarea actual:** TASK-004, VALIDATED, en `fix/external-pending-payment-reservations`; cierre MGMT publicado en `435615966af9fcfabd9403e5a8f7c2bf7291280d`, hash remoto confirmado y árbol limpio antes de iniciar.
+- **Tarea actual:** TASK-004, COMPLETED, en `fix/external-pending-payment-reservations`; cierre MGMT publicado en `435615966af9fcfabd9403e5a8f7c2bf7291280d`, hash remoto confirmado y árbol limpio antes de iniciar.
 - **Última tarea validada:** TASK-004: 423 unitarias, 435 Firestore, TypeScript 0, lint/build/diff pasan.
-- **Última tarea completada:** TASK-MGMT-001, commit `b3786c171ff97b735ba2d2fe64bc0d65ec2237f9`, comprobado remotamente el 2026-12-08. Última implementación funcional: TASK-003 (`a7acf95`).
+- **Última tarea completada:** TASK-004, commit `2d3c17802a5de0606f8e17c8777d36437c64ab86`, publicación remota verificada el 2026-12-08.
 - **Próxima candidata:** TASK-005/F-03, PLANNED; se especificará automáticamente tras publicar TASK-004 y su registro. No iniciada.
 - **Tareas `BLOCKED`:** ninguna. TASK-004 espera especificación; TASK-005 a TASK-010 esperan especificación y dependencias. Eso no cambia su estado `PLANNED` a `BLOCKED`.
-- **Publicación Git pendiente:** TASK-004 al finalizar validación; requiere aprobación de implementación, que también cubrirá su registro de cierre limitado a la misma tarea.
+- **Publicación Git pendiente:** ninguna tras publicar este seguimiento autorizado de TASK-004; verificar el hash remoto del seguimiento antes de continuar.
 - **Publicación Firebase pendiente:** ninguna verificada para estas tareas. Las tareas futuras no tienen recursos implementados que publicar; reevaluar cuando se especifiquen/implementen. El estado de publicaciones históricas ajenas a este registro no se verificó (F-10); no se presume `DEPLOYED`.
 - **Cambios locales:** exclusivamente TASK-004 y actualización autorizada de política Git; sin cambios ajenos ni Firebase.
 
@@ -53,7 +53,7 @@ No incrustar un hash futuro en su propio commit. Tras verificar el push, guardar
 | TASK-001 | Project baseline audit and documentation | P1 | COMPLETED | Baseline (sin ID F) | Ninguna |
 | TASK-002 | TypeScript baseline stabilization | P1 | COMPLETED | F-04 | TASK-001 |
 | TASK-003 | Correct pending credit-card purchase reservations | P1 | COMPLETED | F-01 | TASK-002 |
-| TASK-004 | Correct external pending-payment reservations | P1 | VALIDATED | F-02 | TASK-003 |
+| TASK-004 | Correct external pending-payment reservations | P1 | COMPLETED | F-02 | TASK-003 |
 | TASK-005 | Correct push notification financial calculations | P1 | PLANNED | F-03 | TASK-004 |
 | TASK-006 | Validate credit-card ownership in fixed-payment edits | P1 | PLANNED | F-05 | TASK-005 |
 | TASK-007 | Strengthen financial audit guarantees | P2 | PLANNED | F-06 | TASK-006 |
@@ -111,16 +111,16 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 
 ## TASK-004
 
-- **Título / prioridad / estado:** Correct external pending-payment reservations / P1 / VALIDATED.
+- **Título / prioridad / estado:** Correct external pending-payment reservations / P1 / COMPLETED.
 - **Hallazgos / dependencias:** F-02 / TASK-003 COMPLETED.
 - **Objetivo y alcance:** excluir pagos externos pendientes de la reserva operativa, conservándolos en pendientes y proyección; sin tocar persistencia, ventanas, push ni reglas.
 - **Requisitos:** reutilizar `pagoTarjetaSaleDeCuenta`, aplicar filtro solo al importe pendiente reservado. Deuda contabilizada exigible permanece reservada hasta contabilización; históricos sin origen siguen siendo operativos. Mantener saldo bancario, ahorro, fijos, solapamiento y F-01.
 - **Aceptación:** externos fuera de ventana reserva 0; dentro de ventana reserva deuda exigible 100 aunque pago externo pendiente sea 150; contabilización externa elimina deuda sin egreso bancario; mezclas propios120/externos300 reservan120, pendientes totales420; tarjeta ajena no aporta reserva. Ningún cambio de reglas de negocio adicional.
 - **Validación requerida:** typecheck, suites unitarias/emulador completas, lint, build y diff; resultados: cero diagnósticos; 423 unitarias/34 archivos; 435 de Firestore/19 archivos; ESLint/build/diff correctos. No se requiere Firebase.
-- **Git:** `fix/external-pending-payment-reservations`, base `435615966af9fcfabd9403e5a8f7c2bf7291280d`; sin commit propio ni push.
+- **Git:** `fix/external-pending-payment-reservations`, base `435615966af9fcfabd9403e5a8f7c2bf7291280d`; commit `2d3c17802a5de0606f8e17c8777d36437c64ab86`, confirmado con `git ls-remote --heads origin fix/external-pending-payment-reservations`; upstream configurado. Registro de cierre publicado bajo la misma autorización.
 - **Firebase:** NOT_REQUIRED.
 - **Limitaciones:** F-03 y demás hallazgos siguen abiertos; investigación `.next` pendiente. Política Git de cierre actualizada por instrucción del usuario en esta modificación documental.
-- **Fecha de finalización:** no disponible; pendiente de validación/publicación.
+- **Fecha de finalización:** 2026-12-08, implementación publicada y comprobada en remoto.
 
 ## TASK-005
 
