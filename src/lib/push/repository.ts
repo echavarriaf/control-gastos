@@ -1,3 +1,5 @@
+import { normalizarEstadoTarjeta } from "@/lib/budget/budget-data-normalizers";
+import { esTransaccionTarjetaContabilizada } from "@/lib/budget/credit-cards/transaction-state";
 // Acceso a Firestore y normalización de documentos de notificaciones.
 import { getAdminDb } from "@/lib/firebase-admin";
 import { DEFAULT_LIMITS, DEVICE_COLLECTION } from "./constants";
@@ -301,6 +303,7 @@ export async function cargarDatosTarjetas(
     tarjetasSnapshot,
     gastosSnapshot,
     pagosSnapshot,
+    pagosFijosSnapshot,
   ] =
     await Promise.all([
       userRef
@@ -320,6 +323,7 @@ export async function cargarDatosTarjetas(
           "pagosTarjeta",
         )
         .get(),
+      userRef.collection("pagosFijos").get(),
     ]);
 
   const tarjetas =
@@ -390,6 +394,13 @@ export async function cargarDatosTarjetas(
     movimientos: [
       ...gastos,
       ...pagos,
+      ...pagosFijosSnapshot.docs.flatMap(documento => {
+        const data = documento.data();
+        if (data.metodo !== "tarjeta") return [];
+        const movimiento = normalizarMovimientoTarjetaPush(`pago-fijo:${documento.id}`,
+          { ...data, estadoTarjeta: "contabilizada" }, "gasto");
+        return movimiento ? [{ ...movimiento, creadoEn: `${movimiento.fecha}T00:00:00.000Z` }] : [];
+      }),
     ],
   };
 }
@@ -476,6 +487,8 @@ function normalizarMovimientoTarjetaPush(
     | "gasto"
     | "pago",
 ): MovimientoTarjetaPush | null {
+  // Only posted transactions participate in official card alerts; missing state is legacy posted.
+  if (!esTransaccionTarjetaContabilizada({ estadoTarjeta: normalizarEstadoTarjeta(data.estadoTarjeta, true) })) return null;
   const tarjetaId =
     typeof data.tarjetaId ===
     "string"

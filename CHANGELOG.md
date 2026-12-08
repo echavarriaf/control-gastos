@@ -75,3 +75,11 @@ El historial anterior contiene otros cambios; este documento no intenta reconstr
 - Nueva política autorizada: aprobación de implementación Git incluye seguimiento documental de cierre limitado a esa tarea; Firebase y merge a main independientes.
 
 Validación TASK-004: 423 unitarias, 435 Firestore, cero diagnósticos TypeScript, ESLint/build/diff correctos; publicación Git pendiente de aprobación y Firebase no requerida.
+
+## TASK-005 — contabilidad oficial en datos push
+
+- Las compras/pagos pendientes dejan de entrar en cálculos oficiales de alertas; históricos sin estado mantienen compatibilidad.
+- Los pagos fijos con tarjeta generan cargos en la carga push, con ID y orden consistentes con el dominio. Entrega/deduplicación y consumo variable permanecen iguales.
+- Nueve casos nuevos en emulador con mensajería simulada; sin publicación de recursos Firebase.
+
+Validación TASK-005: 423 unitarias, 444 de emulador, cero diagnósticos TypeScript, ESLint/build/diff correctos. Pendiente de autorización Git.

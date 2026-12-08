@@ -153,3 +153,61 @@ describe("Push evaluation with emulated storage and simulated messaging", () => 
     expect(state.send).not.toHaveBeenCalled();
   });
 });
+
+
+describe("Official card accounting parity for push", () => {
+  it.each([
+    { collection: "gastos", estado: "pendiente", monto: 75, expected: 100 },
+    { collection: "gastos", estado: "contabilizada", monto: 75, expected: 175 },
+    { collection: "gastos", estado: null, monto: 75, expected: 175 },
+    { collection: "pagosTarjeta", estado: "pendiente", monto: 100, expected: 100 },
+    { collection: "pagosTarjeta", estado: "contabilizada", monto: 100, expected: 0 },
+    { collection: "pagosTarjeta", estado: null, monto: 100, expected: 0 },
+    { collection: "pagosFijos", estado: "contabilizada", monto: 50, expected: 150 },
+  ])("matches posted domain balance and principal alert: %j", async caso => {
+    await card(); await device();
+    const datos = { monto: caso.monto, fecha: "2026-10-19", creadoEn: "2026-10-19T12:00:00Z", tarjetaId: "card",
+      categoria: null, metodo: "tarjeta", ...(caso.estado === null ? {} : { estadoTarjeta: caso.estado }) };
+    await db.doc(`users/${uid}/${caso.collection}/transaction`).set(datos);
+    const { cargarDatosTarjetas } = await import("@/lib/push/repository");
+    const { calcularEstadoPagoTarjeta } = await import("@/lib/push/card-calculations");
+    const { crearResumenTarjeta } = await import("@/lib/budget/credit-cards/summary");
+    const { normalizarEstadoTarjeta } = await import("@/lib/budget/budget-data-normalizers");
+    const tarjeta = { id: "card", nombre: "Tarjeta test", ultimosCuatro: "1234", saldoInicial: 100, fechaSaldoInicial: "2026-10-01",
+      diaCorte: 25, diaPago: 20, activa: true, estrategiaPago: "saldo_completo" as const, pagoObjetivo: null, limiteCredito: null, notas: "" };
+    const movimiento = { id: "transaction", concepto: "Transacción", monto: caso.monto, fecha: datos.fecha, creadoEn: datos.creadoEn,
+      tarjetaId: "card", estadoTarjeta: normalizarEstadoTarjeta(caso.estado, true) };
+    const resumen = crearResumenTarjeta(tarjeta,
+      caso.collection === "gastos" ? [{ ...movimiento, categoria: null }] : [],
+      caso.collection === "pagosFijos" ? [{ id: "transaction", compromisoId: "fixed", descripcion: "Fijo", monto: caso.monto,
+        fecha: datos.fecha, metodo: "tarjeta", tarjetaId: "card", periodicidad: "mensual", referencia: "", notas: "" }] : [],
+      caso.collection === "pagosTarjeta" ? [{ ...movimiento, categoria: "general" }] : [], new Date(2026, 9, 20, 12));
+    const loaded = await cargarDatosTarjetas(uid);
+    const push = calcularEstadoPagoTarjeta({ tarjeta: loaded.tarjetas[0], movimientos: loaded.movimientos, hoyISO: "2026-10-20" });
+    expect(push.saldoActual).toBe(caso.expected);
+    expect(push.saldoActual).toBe(resumen.saldoActual);
+    expect(push.corteCubierto).toBe(resumen.corteCubierto);
+    expect(push.montoAdicional).toBe(resumen.saldoAdicionalAntesCorte);
+    const result = await evaluarAlertasUsuario(uid, now);
+    expect(result.alertasTarjetas).toBe(caso.expected > 0 ? 1 : 0);
+    if (caso.expected > 0) expect(state.send.mock.calls[0][0].data.monto).toBe(caso.expected.toFixed(2));
+  });
+  it("does not generate debt from pending-only purchases or bank-funded fixed payments", async () => {
+    await card(); await device();
+    await db.doc(`users/${uid}/tarjetasCredito/card`).update({ saldoInicial: 0 });
+    await db.doc(`users/${uid}/gastos/pending`).set({ monto: 75, fecha: "2026-10-19", tarjetaId: "card", estadoTarjeta: "pendiente", categoria: null });
+    await db.doc(`users/${uid}/pagosFijos/bank`).set({ monto: 50, fecha: "2026-10-19", tarjetaId: "card", metodo: "transferencia" });
+    expect(await evaluarAlertasUsuario(uid, now)).toMatchObject({ alertasTarjetas: 0, enviadas: 0 });
+    expect(state.send).not.toHaveBeenCalled();
+  });
+  it("keeps principal coverage despite later pending purchases, then alerts for a posted fixed charge", async () => {
+    await card(); await device();
+    await db.doc(`users/${uid}/pagosTarjeta/pay`).set({ monto: 100, fecha: "2026-10-20", creadoEn: "2026-10-20T12:00:00Z", tarjetaId: "card", estadoTarjeta: "contabilizada" });
+    await db.doc(`users/${uid}/gastos/pending`).set({ monto: 75, fecha: "2026-10-21", tarjetaId: "card", estadoTarjeta: "pendiente", categoria: null });
+    const later = new Date("2026-10-22T12:00:00Z");
+    expect(await evaluarAlertasUsuario(uid, later)).toMatchObject({ alertasTarjetas: 0 });
+    await db.doc(`users/${uid}/pagosFijos/fixed`).set({ monto: 50, fecha: "2026-10-21", tarjetaId: "card", metodo: "tarjeta" });
+    expect(await evaluarAlertasUsuario(uid, later)).toMatchObject({ alertasTarjetas: 1, enviadas: 1 });
+    expect(state.send.mock.calls[0][0].data).toMatchObject({ clase: "adicional", monto: "50.00" });
+  });
+});

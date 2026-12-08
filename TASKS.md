@@ -4,16 +4,16 @@ Este archivo es la fuente autoritativa del estado de tareas. Última revisión: 
 
 ## Estado actual
 
-- **Último baseline verificado:** commit `a7acf956b0d8d26cc1a8b002548f6cdf330e8efc` de TASK-003, publicado en `origin/fix/pending-card-reservations`. Su código/pruebas coincide byte a byte con el árbol validado: TypeScript 0 diagnósticos, 417 pruebas unitarias, 435 de Firestore/emulador, ESLint/build correctos. Antes de publicar se repitió TypeScript completo sin caché, nuevamente con cero diagnósticos; las suites completas se ejecutaron durante la implementación, sin cambios posteriores de código.
+- **Último baseline verificado:** TASK-004 en `2d3c17802a5de0606f8e17c8777d36437c64ab86`, cierre publicado `37b7cab91d9d6d001dbda1434b68c56e18dcdec6`. Cambios locales TASK-005 validados: 423 unitarias, 444 Firestore, TypeScript 0, lint/build/diff correctos.
 - **Modo continuo:** ACTIVO por instrucción explícita del usuario, persistente entre sesiones hasta pausa/revocación. Autoriza definir e implementar tareas sucesivas desde requisitos existentes; no autoriza commit/push, Firebase, merges a main, despliegues de producción, reescritura de historial ni cambios a datos financieros de producción.
-- **Tarea actual:** TASK-004, COMPLETED, en `fix/external-pending-payment-reservations`; cierre MGMT publicado en `435615966af9fcfabd9403e5a8f7c2bf7291280d`, hash remoto confirmado y árbol limpio antes de iniciar.
-- **Última tarea validada:** TASK-004: 423 unitarias, 435 Firestore, TypeScript 0, lint/build/diff pasan.
+- **Tarea actual:** TASK-005, VALIDATED, en `fix/push-financial-calculations`; base `37b7cab91d9d6d001dbda1434b68c56e18dcdec6`, dependencia TASK-004 publicada y árbol limpio verificados.
+- **Última tarea validada:** TASK-005, pendiente de aprobación Git.
 - **Última tarea completada:** TASK-004, commit `2d3c17802a5de0606f8e17c8777d36437c64ab86`, publicación remota verificada el 2026-12-08.
-- **Próxima candidata:** TASK-005/F-03, PLANNED; se especificará automáticamente tras publicar TASK-004 y su registro. No iniciada.
-- **Tareas `BLOCKED`:** ninguna. TASK-004 espera especificación; TASK-005 a TASK-010 esperan especificación y dependencias. Eso no cambia su estado `PLANNED` a `BLOCKED`.
-- **Publicación Git pendiente:** ninguna tras publicar este seguimiento autorizado de TASK-004; verificar el hash remoto del seguimiento antes de continuar.
+- **Próxima candidata:** TASK-006/F-05, PLANNED, después de publicar TASK-005; no iniciada.
+- **Tareas `BLOCKED`:** ninguna; TASK-006 a TASK-010 esperan especificación y dependencias. TASK-005 está VALIDATED, esperando aprobación Git.
+- **Publicación Git pendiente:** TASK-005 al quedar validada; TASK-004 y su seguimiento `37b7cab` ya publicados/verificados. No hay permiso para publicar TASK-005 todavía.
 - **Publicación Firebase pendiente:** ninguna verificada para estas tareas. Las tareas futuras no tienen recursos implementados que publicar; reevaluar cuando se especifiquen/implementen. El estado de publicaciones históricas ajenas a este registro no se verificó (F-10); no se presume `DEPLOYED`.
-- **Cambios locales:** exclusivamente TASK-004 y actualización autorizada de política Git; sin cambios ajenos ni Firebase.
+- **Cambios locales:** exclusivamente selección de datos push de TASK-005, nueve casos de regresión y documentación; sin cambios de reglas o datos de producción.
 
 ## Estados y operación
 
@@ -54,7 +54,7 @@ No incrustar un hash futuro en su propio commit. Tras verificar el push, guardar
 | TASK-002 | TypeScript baseline stabilization | P1 | COMPLETED | F-04 | TASK-001 |
 | TASK-003 | Correct pending credit-card purchase reservations | P1 | COMPLETED | F-01 | TASK-002 |
 | TASK-004 | Correct external pending-payment reservations | P1 | COMPLETED | F-02 | TASK-003 |
-| TASK-005 | Correct push notification financial calculations | P1 | PLANNED | F-03 | TASK-004 |
+| TASK-005 | Correct push notification financial calculations | P1 | VALIDATED | F-03 | TASK-004 |
 | TASK-006 | Validate credit-card ownership in fixed-payment edits | P1 | PLANNED | F-05 | TASK-005 |
 | TASK-007 | Strengthen financial audit guarantees | P2 | PLANNED | F-06 | TASK-006 |
 | TASK-008 | Display pending and projected card amounts | P2 | PLANNED | F-07 | TASK-007 |
@@ -124,17 +124,17 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 
 ## TASK-005
 
-- **Título / prioridad / estado:** Correct push notification financial calculations / P1 / PLANNED.
-- **Hallazgos / dependencias:** F-03 / TASK-004.
-- **Objetivo:** alinear cálculo financiero de alertas de tarjeta con datos contabilizados y cargos fijos.
-- **Alcance propuesto:** carga/normalización y cálculo push, con pruebas de paridad; no enviar alertas reales para validar.
-- **Requisitos de implementación:** por definir: contrato de paridad, casos de pendientes/pagos/cargos fijos, principal/adicional y alcance de reutilización de dominio sin rediseño innecesario de entrega.
-- **Aceptación:** pendiente de especificación de alertas y resultados esperados; no inventar reglas de notificación.
-- **Validación requerida:** especificar regresiones de paridad y emulador con mensajería simulada, más validación completa de AGENTS; sin resultados propios aún.
-- **Git:** rama/commit no creados.
-- **Firebase:** NOT_REQUIRED actualmente (sin recursos implementados); reevaluar según cambios.
-- **Limitaciones:** requisitos incompletos y dependencia pendiente; F-03 sigue abierto.
-- **Fecha de finalización:** no disponible.
+- **Título / prioridad / estado:** Correct push notification financial calculations / P1 / VALIDATED.
+- **Hallazgos / dependencias:** F-03 / TASK-004 COMPLETED.
+- **Objetivo:** paridad de datos financieros oficiales para recordatorios de tarjeta.
+- **Alcance:** `push/repository.ts` y regresiones de emulador; sin rediseñar entrega/deduplicación o consumo variable.
+- **Requisitos:** excluir compras y pagos explícitamente pendientes usando normalización/definición central del dominio; legacy sin estado sigue contabilizado. Cargar pagos fijos con método tarjeta, ID prefijado y orden conservador de inicio de día igual al timeline oficial. Otros métodos no generan deuda de tarjeta.
+- **Aceptación:** saldos y cobertura push coinciden con dominio UI en casos posted/pending/legacy; pagos pendientes no cubren principal; compras pendientes no originan alertas; fijos contabilizados sí originan deuda/adicional; no duplicar notificaciones ni enviar mensajes reales en pruebas.
+- **Validación requerida:** typecheck, unitarias y emulador completos, lint, build y diff. Resultados: typecheck 0; 423 unitarias/34 archivos; 444 Firestore/19 archivos (+9); ESLint, build y diff pasan.
+- **Git:** `fix/push-financial-calculations`, base `37b7cab91d9d6d001dbda1434b68c56e18dcdec6`; sin commit propio/push.
+- **Firebase:** NOT_REQUIRED; no cambian reglas, índices o configuración Firebase. El cambio de API necesita el despliegue habitual de aplicación, no ejecutado en esta tarea.
+- **Limitaciones:** cálculos UI/push siguen separados (F-08); esta tarea corrige la selección de datos comprobada en F-03, no una unificación arquitectónica. Entrega FCM real no probada.
+- **Fecha de finalización:** no disponible; pendiente de validación/publicación.
 
 ## TASK-006
 
@@ -217,7 +217,7 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 - **Validación requerida y resultado:** revisión del diff y validación estructural de 11 IDs/registros únicos, dependencias existentes/acíclicas, estados/índice, hallazgos y enlaces; política continua coherente, aprobaciones separadas y condiciones de pausa comprobadas. Comparación con snapshot de entrada e inspección Git confirman solo cinco documentos, sin cambios de aplicación/configuración ni invariantes; `git diff --check` pasa. TASK-003 remoto reconfirmado como `a7acf956b0d8d26cc1a8b002548f6cdf330e8efc`. No se repiten tests/build financieros para esta tarea documental; se conservan 417 unitarias, 435 de emulador y 0 diagnósticos del código validado.
 - **Git:** commit `b3786c171ff97b735ba2d2fe64bc0d65ec2237f9` (`docs: establish persistent tasks and continuous development workflow`), cinco documentos, publicado mediante `git push --set-upstream origin docs/persistent-task-management`. `git ls-remote --heads origin docs/persistent-task-management` confirmó exactamente ese hash el 2026-12-08. Registro de finalización preparado localmente; su commit adicional requiere autorización independiente.
 - **Firebase:** NOT_REQUIRED.
-- **Limitaciones:** publicación principal verificada; queda aprobar/publicar este registro de finalización antes de comenzar TASK-004 automáticamente. No hay ninguna tarea READY todavía, pero la autorización continua permitirá especificar la candidata sin otro prompt una vez cerrado el paso inicial. Despliegues históricos no verificados; incidencia de duplicados `.next` pendiente de investigación, sin cambiar configuración para ocultarla.
+- **Limitaciones:** publicación principal y cierre verificados (`435615966af9fcfabd9403e5a8f7c2bf7291280d`); configuración inicial resuelta. No hay ninguna tarea READY todavía, pero la autorización continua permitirá especificar la candidata sin otro prompt una vez cerrado el paso inicial. Despliegues históricos no verificados; incidencia de duplicados `.next` pendiente de investigación, sin cambiar configuración para ocultarla.
 - **Fecha de validación:** 2026-12-08. **Fecha de finalización verificada:** 2026-12-08, tras comprobar el push remoto.
 
 ### Especificación técnica TASK-004 (READY → IN_PROGRESS)
@@ -229,3 +229,9 @@ Dependencia TASK-003 publicada; registro MGMT publicado en `435615966af9fcfabd94
 La política anterior de aprobación separada del registro queda sustituida por instrucción explícita del usuario: cuando autorice commit y push de una implementación validada, esa autorización incluirá su commit documental de finalización, limitado al registro de la misma tarea. Verificar primero el push de implementación, registrar el hash real y publicar ese seguimiento sin otra pregunta; no incluir cambios independientes ni generar cadenas de autorreferencia. Firebase y merge a main mantienen autorizaciones completamente independientes. No se autoriza publicar una implementación antes de la aprobación Git correspondiente.
 
 Validación final TASK-004: 423 pruebas unitarias (+6), 435 Firestore, typecheck 0, ESLint/build/diff correctos. Próxima candidata tras publicar TASK-004: TASK-005/F-03. No se inició. Firebase NOT_REQUIRED.
+
+### Especificación TASK-005 — READY → IN_PROGRESS
+
+Base `37b7cab91d9d6d001dbda1434b68c56e18dcdec6`, dependencia TASK-004 completada/remota y árbol limpio. Rama `fix/push-financial-calculations`. Alcance: carga oficial de tarjetas push excluye compras/pagos pendientes, mantiene legacy contabilizado y añade pagos fijos de método tarjeta como cargos con ID prefijado y orden conservador de inicio de día, igual que timeline oficial. Sin cambio a consumo variable, entrega FCM, deduplicación, calendarios, cuentas, historial o reglas. Aceptación: paridad de saldos entre dominio UI y push para compras/pagos posted/pending/legacy, fijos bancarios/tarjeta, solo pendientes, cobertura principal y adicional; pendientes no generan ni cubren obligación oficial. Validación completa con mensajería simulada.
+
+Validación final TASK-005: 423 unitarias, 444 Firestore (+9), TypeScript 0, ESLint/build/diff correctos. Estado VALIDATED; sin commit propio. Firebase NOT_REQUIRED. TASK-006 no iniciada.

@@ -209,7 +209,7 @@ TASK-002 corrigió los 44 diagnósticos de tipos detectados en cinco archivos de
 
 Las pruebas de evaluación push también se ejecutan con `npm run test:rules`: usan Firestore emulado y mensajería simulada, sin enviar notificaciones reales. Cubren deduplicación, dispositivos inválidos, reintentos y ventanas de pago. Los tests y sus fixtures sintéticos se versionan junto con el código; credenciales, logs y resultados generados permanecen fuera de Git.
 
-Hay una brecha abierta de paridad de tarjetas: la carga push no filtra transacciones pendientes y omite cargos de pagos fijos a tarjetas (F-03). Las pruebas actuales no garantizan esos casos.
+TASK-005 corrige la selección de datos oficiales de tarjetas para push: excluye compras/pagos pendientes e incluye cargos de pagos fijos con tarjeta. Las regresiones comparan saldos y cobertura con el dominio, sin envío real FCM. Los cálculos siguen separados; su posible unificación pertenece a F-08.
 
 Hay excepciones locales documentadas a `react-hooks/set-state-in-effect` en cargas iniciales y reinicios de datos por sesión. La regla sigue activa donde no existe una excepción local o una configuración previa en `eslint.config.mjs`.
 
