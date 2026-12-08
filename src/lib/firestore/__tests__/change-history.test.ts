@@ -5,6 +5,10 @@ import { collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, ser
 import { addDocConHistorial, registrarCambioEnTransaccion, setDocConHistorial, transaccionConHistorial, updateDocConHistorial } from "@/lib/history/client-writes";
 import { cambiosHistorial } from "@/lib/history/types";
 import { cambiarApartado, normalizarMetaAhorro } from "@/lib/budget/savings-goals";
+import { normalizarCreadoEn, normalizarEstadoTarjeta } from "@/lib/budget/budget-data-normalizers";
+import { crearResumenTarjeta } from "@/lib/budget/credit-cards/summary";
+import { calcularResumenCuentaGastos, type CuentaGastos } from "@/lib/budget/expense-account";
+import type { GastoVariable, TarjetaCredito } from "@/lib/budget/types";
 
 const state = vi.hoisted(() => ({ client: null as Firestore | null }));
 vi.mock("@/lib/firestore/user-paths", () => ({ getUserCollection: (uid: string, name: string) => {
@@ -37,6 +41,46 @@ beforeEach(async () => {
 afterAll(async () => { await env.cleanup(); });
 
 describe("Atomic financial history", () => {
+  it("keeps a pending purchase stored and audited, then posts the same ID once without moving bank cash", async () => {
+    await env.withSecurityRulesDisabled(async context => {
+      await setDoc(doc(context.firestore(), "users", uid, "categoriasTarjeta", "other"), {
+        nombre: "Otro", categoriaPresupuesto: null, activa: true, requiereComentario: true,
+      });
+    });
+    const tarjeta: TarjetaCredito = { id: "card", nombre: "Visa", ultimosCuatro: "1234", saldoInicial: 0, fechaSaldoInicial: "2026-11-01",
+      diaCorte: 25, diaPago: 20, activa: true, estrategiaPago: "saldo_completo", pagoObjetivo: null, limiteCredito: 1000, notas: "" };
+    const cuenta: CuentaGastos = { id: "cuenta-gastos", nombre: "Banco", saldoInicial: 1000, fechaSaldoInicial: "2026-11-01", activa: true,
+      ingresosIncluidosEnSaldoInicial: [], gastosIncluidosEnSaldoInicial: [], pagosFijosIncluidosEnSaldoInicial: [], pagosTarjetaIncluidosEnSaldoInicial: [] };
+    const datos = { concepto: "Compra pendiente", monto: 75, categoria: null, categoriaTarjetaId: "other", categoriaTarjetaNombre: "Otro",
+      comentario: "Compra de prueba", fecha: "2026-11-03", metodoPago: "tarjeta_credito" as const, tarjetaId: "card",
+      estadoTarjeta: "pendiente" as const, creadoEn: serverTimestamp() };
+    const source = await addDocConHistorial(collection(state.client!, "users", uid, "gastos"), datos);
+    const original = (await getDoc(source)).data()!;
+    const saldos = async () => {
+      const data = (await getDoc(source)).data()!;
+      const gasto: GastoVariable = { ...datos, id: source.id, monto: data.monto,
+        estadoTarjeta: normalizarEstadoTarjeta(data.estadoTarjeta, true), creadoEn: normalizarCreadoEn(data.creadoEn, datos.fecha) };
+      const resumen = crearResumenTarjeta(tarjeta, [gasto], [], [], new Date(2026, 10, 22, 12));
+      return { resumen, banco: calcularResumenCuentaGastos(cuenta, [], [gasto], [], [], [],
+        [{ tarjetaId: tarjeta.id, montoReservarCuenta: resumen.montoReservarCuenta }], 2, new Date(2026, 10, 22, 12)) };
+    };
+    expect((await saldos()).resumen).toMatchObject({ saldoActual: 0, comprasPendientes: 75, montoReservarCuenta: 0 });
+    expect((await saldos()).banco).toMatchObject({ saldoActual: 1000, disponibleReal: 1000 });
+    expect((await getDocs(collection(state.client!, "users", uid, "gastos"))).docs.map(documento => documento.id)).toEqual([source.id]);
+    await updateDocConHistorial(source, { monto: 125, actualizadoEn: serverTimestamp() });
+    expect((await saldos()).resumen).toMatchObject({ comprasPendientes: 125, saldoProyectado: 125, montoReservarCuenta: 0 });
+    expect((await saldos()).banco).toMatchObject({ saldoActual: 1000, disponibleReal: 1000 });
+    await updateDocConHistorial(source, { estadoTarjeta: "contabilizada", actualizadoEn: serverTimestamp() });
+    expect((await saldos()).resumen).toMatchObject({ saldoActual: 125, comprasDesdeSaldo: 125, comprasPendientes: 0, montoReservarCuenta: 125 });
+    expect((await saldos()).banco).toMatchObject({ saldoActual: 1000, disponibleReal: 875, totalEgresos: 0 });
+    expect((await getDoc(source)).data()?.creadoEn).toEqual(original.creadoEn);
+    const history = await eventos();
+    expect(history).toHaveLength(3);
+    expect(history[0].data()).toMatchObject({ accion: "creado", documentoId: source.id, despues: { estadoTarjeta: "pendiente", monto: 75 } });
+    expect(history[1].data()).toMatchObject({ accion: "editado", antes: { estadoTarjeta: "pendiente", monto: 75 }, despues: { estadoTarjeta: "pendiente", monto: 125 } });
+    expect(history[2].data()).toMatchObject({ accion: "editado", documentoId: source.id, antes: history[1].data().despues, despues: { estadoTarjeta: "contabilizada", monto: 125 } });
+    expect((await getDocs(collection(state.client!, "users", uid, "gastos"))).size).toBe(1);
+  });
   it("creates the record and matching history with trusted timestamps in one transaction", async () => {
     const source = await addDocConHistorial(collection(state.client!, "users", uid, "movimientosCuenta"), manual());
     const data = (await getDoc(source)).data(); const history = await eventos();

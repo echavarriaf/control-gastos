@@ -355,7 +355,7 @@ describe(
 
                 expect(
                     resumen.montoReservarCuenta,
-                ).toBe(25);
+                ).toBe(20); // Only the pending payment reserves cash outside the window.
             },
         );
 
@@ -471,7 +471,7 @@ describe(
                 expect(
                     resumenPendiente
                         .montoReservarCuenta,
-                ).toBe(50);
+                ).toBe(0); // A pending purchase does not reserve bank money.
 
                 const compraContabilizada =
                     {
@@ -672,7 +672,7 @@ describe(
                 expect(
                     resumenOriginal
                         .montoReservarCuenta,
-                ).toBe(50);
+                ).toBe(0);
 
                 const compraEditada =
                 {
@@ -715,7 +715,7 @@ describe(
                 expect(
                     resumenEditado
                         .montoReservarCuenta,
-                ).toBe(75);
+                ).toBe(0); // Editing a pending amount only changes the projection.
 
                 expect(
                     resumenEditado
@@ -1122,7 +1122,7 @@ describe(
         );
 
         it(
-            "usa el mayor valor entre cargos pendientes y pagos pendientes para Comprometido",
+            "reserva pagos pendientes sin incorporar las compras pendientes a Comprometido",
             () => {
                 const tarjeta =
                     crearTarjeta({
@@ -1177,7 +1177,7 @@ describe(
 
                 expect(
                     resumen.montoReservarCuenta,
-                ).toBe(100);
+                ).toBe(60); // The $100 pending purchase remains outside the reservation.
 
                 expect(
                     resumen.montoReservarCuenta,

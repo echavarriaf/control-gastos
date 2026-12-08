@@ -2,6 +2,14 @@
 
 Hitos comprobados mediante el historial Git y el árbol en `6dab6c7618cd1f7013985e8aafddc2cce11608bc`. Las fechas son las registradas por Git (`git log --date=short`); no son fechas de despliegue. No se asignan versiones retrospectivas ni se afirma que las funciones estén libres de defectos. El inventario y las limitaciones están en [ROADMAP.md](ROADMAP.md).
 
+## Sin publicar — TASK-003
+
+- F-01: las compras de tarjeta pendientes permanecen guardadas y visibles, pero ya no aumentan la reserva bancaria, el comprometido ni reducen el disponible real. La deuda contabilizada sigue reservándose según sus ventanas de pago.
+- Definición compartida de transacción contabilizada y protección de la línea cronológica oficial de compras; históricos sin estado mantienen compatibilidad. Pendientes/proyecciones conservan sus importes separados.
+- Texto del formulario corregido para explicar la reserva; sin nuevas funciones de UI. Sin cambios a persistencia, historial atómico, reglas, datos o consumo del presupuesto variable.
+- Regresiones para ejemplos A/B, ventanas, cobertura principal/adicional, edición/contabilización, eliminación/restauración, múltiples tarjetas, pagos fijos, crédito a favor, recalibración, ahorro y déficits. F-02 y F-03 permanecen abiertos.
+- Validación: cero diagnósticos TypeScript, 417 pruebas unitarias (+20), 435 de emulador (+2), ESLint, build y diff correctos. No requiere publicación Firebase.
+
 ## Sin publicar — TASK-002
 
 - Reproducción de los 44 diagnósticos TypeScript en cinco archivos de pruebas y corrección de sus causas: captura del resultado de un hook React, tablas de parámetros de exportación, instancia Firestore modular y fixture incompleto de una prueba negativa.

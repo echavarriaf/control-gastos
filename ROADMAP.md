@@ -32,12 +32,12 @@ Las rutas son evidencia del árbol auditado; las pruebas citadas se ejecutaron e
 | Gastos variables | IMPLEMENTED | `useBudgetData.ts`, `VariableMovementForm.tsx`, `VariableMovementsSection.tsx`, `useBudgetSummary.ts`; suites `calendar-budget`, `carry-over` y reglas financieras. |
 | Categorías configurables | IMPLEMENTED | `useCardCategories.ts`, `card-categories.ts`, `CardCategoriesManager.tsx`, `firestore-card-categories-rules.test.ts`. Categorías de tarjeta configurables, vínculo opcional a comida/gas y comentario; no es un catálogo arbitrario de presupuestos variables. |
 | Gestión de tarjetas | IMPLEMENTED | `useCreditCards.ts`, `CreditCardForm.tsx`, `CreditCardsModal.tsx`, `credit-cards/aggregate.ts`; `firestore-credit-cards-rules.test.ts`, `credit-card-aggregate.test.ts`. Configuración, saldo base, activación y parámetros. |
-| Transacciones pendientes y contabilizadas | PARTIALLY IMPLEMENTED | `types.ts`, `budget-data-normalizers.ts`, `useBudgetData.ts`, `credit-cards/summary.ts`, formulario y badges; `useCreditCardSummaries.test.ts` y `.edge.test.ts`. Saldo oficial separado y cambio de estado mediante edición auditada del mismo ID. Faltan métricas visibles de pendientes/proyección por tarjeta y total agregado; reserva contradice regla (F-01). No hay acción separada de confirmación en un clic. |
+| Transacciones pendientes y contabilizadas | PARTIALLY IMPLEMENTED | `types.ts`, `budget-data-normalizers.ts`, `useBudgetData.ts`, `credit-cards/summary.ts`, formulario y badges; `useCreditCardSummaries.test.ts` y `.edge.test.ts`. Saldo oficial separado y cambio de estado mediante edición auditada del mismo ID. TASK-003 corrigió la reserva de compras pendientes (F-01), con pruebas en `pending-card-reservations.test.ts`. Faltan métricas visibles de pendientes/proyección por tarjeta y total agregado. No hay acción separada de confirmación en un clic. |
 | Ventanas de pago de tarjeta | IMPLEMENTED | `credit-card-payment-calendar.ts`, `credit-cards/payment-coverage.ts`, `summary.ts`; pruebas del calendario, cobertura y resúmenes. Ventana cinco días antes del corte, principal y adicional; push no es equivalente (F-03). |
 | Pagos desde cuentas externas | PARTIALLY IMPLEMENTED | `payment-origin.ts`, formulario, `expense-account/summary.ts`, API de recalibración, exportación; `payment-origin.test.ts`, reglas y formulario. Contabilizados reducen deuda sin egreso operativo; un pago externo pendiente aún entra en reserva (F-02). No administra saldo externo. |
 | Cuenta bancaria operativa | IMPLEMENTED | `useExpenseAccount.ts`, `expense-account/{summary,ledger,utils}.ts`, `ExpenseAccountCard.tsx`; `expense-account.test.ts`. Efectivo separado de deuda, movimientos manuales y ledger. |
 | Recalibración bancaria | IMPLEMENTED | `src/app/api/account/expense/route.ts`, `reconciliation.ts`, `BankReconciliation.tsx`; `expense-account-consistency.test.ts`, `reconciliation.test.ts`. Fotografía transaccional con IDs incluidos; conciliación visual temporal, no un archivo persistido de conciliaciones. |
-| Dinero disponible real | REQUIRES REVIEW | `expense-account/summary.ts`, `fixed-reserves.ts`, conexión de resúmenes en `BudgetContent.tsx`; `expense-account.test.ts`, `savings-goals.test.ts`. Fórmula, quincena, déficit y ahorro existen; entrada `montoReservarCuenta` arrastra F-01/F-02. |
+| Dinero disponible real | REQUIRES REVIEW | `expense-account/summary.ts`, `fixed-reserves.ts`, conexión de resúmenes en `BudgetDashboard.tsx`; `expense-account.test.ts`, `savings-goals.test.ts`, `pending-card-reservations.test.ts`. Fórmula, quincena, déficit y ahorro existen; compras pendientes excluidas tras TASK-003. La reserva de pagos externos pendientes sigue pendiente de F-02. |
 | Proyecciones financieras | IMPLEMENTED | `cash-flow-projection.ts`, `CashFlowProjection.tsx`, `useIncomeData.ts`; pruebas de dominio/UI. Hasta el próximo cobro, saldo mínimo, pendientes y origen externo; estimación sin movimientos reales ni cargos futuros no registrados. |
 | Metas de ahorro | IMPLEMENTED | `savings-goals.ts`, `useSavingsGoals.ts`, `SavingsGoals.tsx`, reglas `metasAhorro`; pruebas de dominio/hook/UI/reglas. Reservas sin dinero nuevo, liberar antes de archivar, archivadas inmutables y disponible oculto si falla carga. |
 | Edición de movimientos | IMPLEMENTED | `useBudgetData.actualizarMovimiento`, edición de pago fijo, `useIncomeTransactions.ts`, `useExpenseAccount.ts`, formularios; pruebas de historial y formulario. Conserva ID y creación en flujos auditados. |
@@ -49,11 +49,11 @@ Las rutas son evidencia del árbol auditado; las pruebas citadas se ejecutaron e
 
 ## Hallazgos y trabajo priorizado
 
-No se confirmó un P0 en el alcance revisado. Esto no sustituye una auditoría de seguridad exhaustiva ni certifica producción. No se implementó ninguna corrección de esta lista.
+No se confirmó un P0 en el alcance revisado. Esto no sustituye una auditoría de seguridad exhaustiva ni certifica producción. TASK-001 no implementó correcciones; las resoluciones posteriores de TASK-002 y TASK-003 se identifican explícitamente abajo.
 
 | ID | Prioridad | Hallazgo, evidencia e impacto | Próxima tarea y regresión requerida |
 | --- | --- | --- | --- |
-| F-01 | P1 | `credit-cards/summary.ts:357` calcula `max(reservaContabilizada + totalCargosPendientes, pagosPendientes, 0)`. Una compra pendiente reduce disponible incluso fuera de ventana. `useCreditCardSummaries.test.ts` espera reserva 25 para una compra pendiente 25 fuera de ventana. Contradice AGENTS §§17/34; el texto del formulario también promete incluirla en Comprometido. | Corregir la reserva de compras pendientes según la regla existente, preservando saldo oficial/proyectado y la semántica separada de pagos pendientes. Actualizar expectativas incompatibles y cubrir el flujo resumen → cuenta → disponible dentro/fuera de ventana y al contabilizar. No cambiar silenciosamente la regla para justificar el código. |
+| F-01 | P1 — RESUELTO en TASK-003 | La reserva sumaba compras pendientes a la deuda exigible. Ahora `credit-cards/summary.ts` usa `max(reservaContabilizada, pagosPendientes, 0)`. La clasificación y la línea oficial de compras usan `transaction-state.ts`, conservando históricos sin estado. El formulario ya no anuncia que las compras pendientes se reservan. | Regresiones de dominio y emulador, incluidos ejemplos A/B, detalladas abajo. F-02 (pagos externos pendientes) y F-03 (push) siguen abiertos; no se cambió el consumo variable ni se añadió UI nueva. |
 | F-02 | P1 | La misma reserva usa todos los `pagosPendientes`, sin consultar `origenFondos`. Un pago pendiente externo puede inmovilizar efectivo operativo aunque `payment-origin.ts` lo excluya del ledger y la recalibración. `payment-origin.test.ts` no sustituye una prueba de reserva externa pendiente. | Separar origen en reserva; probar externo/propio, pendiente/contabilizado, legado y transición de estado sin duplicar salidas. |
 | F-03 | P1 | `push/repository.ts:cargarDatosTarjetas` consulta tarjetas, gastos y pagos, sin `pagosFijos`; `normalizarMovimientoTarjetaPush` ignora `estadoTarjeta`. `prepare-alerts.ts` pasa esos movimientos a un cálculo independiente. Puede avisar por compras pendientes, considerar pagos pendientes como cobertura y omitir deuda fija cargada a tarjeta. | Alinear los datos/cálculos push con el dominio oficial. Añadir casos de pendientes, contabilización, cargos fijos, principal/adicional y paridad con UI en `push-evaluation.test.ts`; no enviar notificaciones reales en tests. |
 | F-04 | P1 — RESUELTO en TASK-002 | Se reprodujeron los 44 diagnósticos originales y se corrigió únicamente el tipado de cinco archivos de pruebas. `npm run typecheck` ejecuta `tsc --noEmit` con cero diagnósticos, sin exclusiones ni cambios a configuración estricta. | Resolución y validación detalladas en TASK-002, abajo. Mantener este comando en la validación habitual; automatizar CI sigue pendiente en F-09. |
@@ -64,7 +64,7 @@ No se confirmó un P0 en el alcance revisado. Esto no sustituye una auditoría d
 | F-09 | P2 | No se encontró configuración CI versionada ni suite E2E de navegador; varios tests de UI/hook simulan React/Firebase. Pasar tests no prueba login real, interacciones completas, múltiples pestañas ni entrega real push. | Definir validación automatizada y pruebas integrales priorizando sesión/aislamiento, edición de estado, recalibración, ahorro y recuperación. Evaluar capacidades existentes antes de añadir dependencias. |
 | F-10 | P2 | No se verificó qué reglas están publicadas. README anterior anunciaba requisitos de publicación para origen externo, ahorro e historial; `firebase.json` no define destino y no hay `.firebaserc`. El service worker y rewrite contienen proyecto explícito. El build requiere acceso a Google Fonts. | Verificar despliegue/destino en una tarea autorizada, revisar recursos previos pendientes y documentar reproducibilidad del build. No desplegar desde la auditoría. |
 
-Orden sugerido tras resolver F-04: F-01/F-02, F-03 y F-05 como correcciones independientes P1; continuar con garantías F-06 y presentación F-07. No se requiere una migración para interpretar movimientos antiguos sin estado (`contabilizada`) ni sin origen (`cuenta_gastos`). Ningún hallazgo autoriza alterar reglas de negocio, migrar datos o desplegar recursos.
+Orden sugerido tras resolver F-04 y F-01: F-02 (TASK-004), F-03 (TASK-005) y F-05 (TASK-006) como correcciones independientes P1; continuar con garantías F-06 y presentación F-07. No se requiere una migración para interpretar movimientos antiguos sin estado (`contabilizada`) ni sin origen (`cuenta_gastos`). Ningún hallazgo autoriza alterar reglas de negocio, migrar datos o desplegar recursos.
 
 ## Validación de TASK-001
 
@@ -118,6 +118,59 @@ Validación final ejecutada en TASK-002:
 
 Los avisos de búsqueda de metadatos del SDK Admin durante el emulador no causaron fallos. La publicación remota, la entrega push real y los hallazgos financieros restantes siguen fuera de esta tarea.
 
+## TASK-003 — compras pendientes sin reserva bancaria
+
+Rama `fix/pending-card-reservations`, iniciada con árbol limpio desde `9bce734565dc659fd1b7367ef87b9bb35e0a85b9`. Se verificaron los commits de TASK-001 (`ef14d11`) y TASK-002 (`9bce734`). No se hicieron migraciones ni escrituras a datos de producción.
+
+### Causa y recorrido comprobado
+
+1. `useBudgetData.ts` persiste el estado mediante helpers auditados. `budget-data-normalizers.ts` interpreta estado ausente como contabilizado en tarjeta y usa null fuera de tarjeta. El listener conserva pendientes; el historial de movimientos los identifica y la edición actualiza el mismo documento.
+2. `credit-cards/summary.ts` ya separaba contabilizadas/pendientes antes de sumar saldos oficiales, evaluar cobertura principal y actividad adicional. Sin embargo, al construir `montoReservarCuenta` sumaba `totalCargosPendientes` a la deuda exigible; ese era el origen de F-01. La línea cronológica interna tampoco excluía compras pendientes por sí misma si se la invocaba sin clasificar previamente.
+3. `useCreditCardSummaries`/`aggregate.ts` producen resúmenes oficiales. `BudgetDashboard.tsx` pasa su reserva a `ExpenseAccountCard.tsx`, que llama `expense-account/summary.ts` y `fixed-reserves.ts`. Por esa entrada, la compra pendiente aumentaba `totalDeudaTarjetas` (la reserva de tarjetas), `totalComprometido` y reducía `disponibleReal`. No provocaba un egreso bancario real.
+4. `cash-flow-projection.ts` usa expresamente `saldoProyectado`; `CashFlowProjection.tsx` lo presenta como estimación, no disponible. Esto es intencional y permanece igual. Comida/gas y carry-over siguen consumiendo gastos según sus reglas existentes, sin rediseño en esta tarea.
+5. Push tiene su carga/cálculo separado con la discrepancia F-03, reservada para TASK-005. No se modificó. Los pagos externos pendientes siguen el cálculo existente de F-02, reservado para TASK-004.
+
+### Implementación y regresiones
+
+`transaction-state.ts` centraliza la definición de transacción contabilizada (`estadoTarjeta !== "pendiente"`), preservando documentos históricos. Se usa en la clasificación del resumen y como protección de compras de la línea cronológica oficial. Las funciones de suma por fecha siguen sumando el subconjunto que reciben: el resumen les entrega por separado compras contabilizadas y pendientes, sin perder la proyección.
+
+La reserva pasa a `max(reservaContabilizada, pagosPendientes, 0)`. La deuda contabilizada sigue calculándose con las ventanas, cobertura y adicional existentes. No se reserva toda la deuda fuera de ventana. El formulario solo corrige su explicación del cargo pendiente; no hay métricas nuevas ni confirmación en un clic.
+
+Se añadieron **20 casos unitarios** en `pending-card-reservations.test.ts`: solo pendientes/solo contabilizadas dentro y fuera de ventana, mezcla A/B, históricos sin estado, línea cronológica y corte, compras tras cobertura, edición, eliminación, varias tarjetas, cargos fijos parciales/completos, solapamiento por tarjeta, crédito a favor, límites de recalibración y débito, quincena fija, ahorro, déficit y proyección explícita. Un caso adicional dentro de esos 20 conserva la reserva externa pendiente existente para evitar resolver F-02 accidentalmente.
+
+Se añadieron **dos casos de emulador**: persistencia/edición/contabilización sobre el mismo ID con historial atómico y creación original conservada (`change-history.test.ts`), y eliminación/restauración de compra pendiente con efectivo, reserva y disponible invariantes (`movement-trash.test.ts`). Las pruebas anteriores de reglas, recalibración y ahorro también se ejecutan completas.
+
+Se corrigieron seis expectativas en cinco tests existentes, sin eliminar pruebas ni aserciones:
+
+| Test | Reserva anterior → correcta | Motivo |
+| --- | --- | --- |
+| Separa contabilizadas/pendientes | 25 → 20 | Fuera de ventana, compra pendiente 25 excluida; pago pendiente 20 sigue reservado. |
+| Compra pasa a contabilizada | 50 → 0 mientras está pendiente | No hay reserva por compra pendiente; al contabilizar fuera de ventana se conserva la regla temporal existente. |
+| Edición de compra pendiente | 50 → 0 y 75 → 0 | Cambiar el importe pendiente solo modifica el importe pendiente/proyectado. |
+| Compras y pagos pendientes en Comprometido | 100 → 60 | Compra pendiente 100 excluida; pago pendiente 60 se conserva. Se corrigió también el nombre del test. |
+| Múltiples cargos/pagos pendientes | 60 → 40 | Compras pendientes 60 excluidas; pagos pendientes acumulados 40 se conservan. |
+
+Las nuevas pruebas fallaron antes de corregir el dominio y pasaron después. En el ejemplo A, la reserva incorrecta de 175/comprometido 525/disponible 1475 pasa a 100/450/1550. Al contabilizar en ventana (B), la reserva vuelve a 175 por deuda real, no por proyección:
+
+| Resultado | A: compra 75 pendiente | B: misma compra contabilizada |
+| --- | --- | --- |
+| Saldo oficial tarjeta | 100 | 175 |
+| Compras pendientes | 75 | 0 |
+| Saldo proyectado tarjeta | 175 | 175 |
+| Reserva tarjeta | 100 | 175 |
+| Reservas fijas / solapamiento / ahorro | 150 / 0 / 200 | 150 / 0 / 200 |
+| Comprometido | 450 | 525 |
+| Disponible real | 1550 | 1475 |
+| Saldo bancario | 2000 | 2000 |
+
+Validación final: `npm run typecheck` sin diagnósticos; `npm test` **417 pruebas / 34 archivos** (antes 397/33); `npm run test:rules` **435 pruebas / 19 archivos** (antes 433/19); ESLint, build de producción y `git diff --check` correctos. Emulador local y mensajería simulada; el build usa red para Google Fonts. No se modificaron reglas, dependencias, interfaces/persistencia ni helpers de historial.
+
+Una comprobación final sin caché detectó copias locales duplicadas `cache-life.d 2.ts`, `routes.d 2.ts` y `validator 2.ts` en `.next/types` (TS6200/TS2300). Se verificó que sus bytes eran idénticos a los archivos generados normales y se trasladaron a un respaldo temporal fuera del repositorio. La comprobación completa sin caché volvió a pasar; no se excluyeron archivos en TypeScript ni se modificaron fuentes para ocultar errores. La causa de aparición de esas copias locales no se determinó.
+
+**Incidencia pendiente de investigación:** determinar el origen y la recurrencia de los duplicados generados en `.next/types`. La corrección de F-01 no resuelve esa causa; no se cambió `tsconfig.json`, el modo estricto ni las exclusiones para ocultarla. Cualquier investigación posterior requiere su propio alcance autorizado y debe conservar evidencia antes de limpiar artefactos.
+
+La fórmula de cuenta operativa permanece `reservasFijas + tarjetasReservadas - solapamiento + ahorroApartado`, con disponible igual a saldo menos comprometido. Se preservan quincena, reserva fija completa durante parciales, solapamiento por tarjeta, recalibración, ahorro, ventanas, déficits y cargos fijos con tarjeta. No requiere publicación Firebase ni migración. TASK-004 no se inició.
+
 ## Límites y publicación
 
 No se inspeccionaron secretos ni datos financieros de producción; tampoco reglas desplegadas, configuración remota, estado real de Vercel/cron, permisos de cuentas de servicio o entrega push real. La inspección estática identifica riesgos, no mide incidentes ni prueba explotación en producción.
@@ -126,4 +179,4 @@ TASK-001, exclusivamente documental, no requiere publicación Firebase, índices
 
 TASK-002 tampoco requiere publicación Firebase: solo cambia pruebas, un comando de validación y documentación. No modifica reglas, índices o configuración Firebase.
 
-Próxima tarea recomendada: **corregir la reserva de compras pendientes (F-01)** conforme a las reglas existentes, revisando también el caso de pagos externos pendientes (F-02) en su alcance acordado. No se inició esa tarea. Commit y push requieren aprobación explícita del usuario.
+Próxima tarea recomendada: **TASK-004 — corregir la reserva de pagos externos pendientes (F-02)**. No se inició esa tarea. Commit y push requieren aprobación explícita del usuario.

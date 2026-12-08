@@ -1022,7 +1022,7 @@ export function VariableMovementForm({
                         ? origenFondos === "cuenta_externa"
                           ? "El pago procede de otra cuenta. La deuda de la tarjeta se reducirá cuando sea contabilizado."
                           : "El pago todavía aparece en tu cuenta bancaria. Se reservará en Comprometido hasta que sea contabilizado."
-                        : "El cargo todavía no forma parte del saldo oficial de la tarjeta, pero se incluirá en Comprometido."
+                        : "El cargo está pendiente: no modifica el saldo oficial de la tarjeta ni el dinero comprometido hasta contabilizarse."
                       : tipo === "pago"
                         ? origenFondos === "cuenta_externa"
                           ? "El pago fue aplicado por la tarjeta y no descuenta dinero de la cuenta configurada."

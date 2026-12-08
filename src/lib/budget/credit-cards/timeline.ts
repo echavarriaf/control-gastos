@@ -2,6 +2,7 @@
 import type { GastoVariable, PagoFijo, PagoTarjeta, TarjetaCredito } from "@/lib/budget/types";
 import type { MovimientoCronologicoTarjeta } from "./types";
 import { redondearMoneda } from "./money";
+import { esTransaccionTarjetaContabilizada } from "./transaction-state";
 
 /**
  * Devuelve YYYY-MM-DD.
@@ -69,6 +70,8 @@ export function construirMovimientosTarjeta(
       (
         gasto,
       ) => {
+        // Coverage calculations must also be safe with an unclassified purchase list.
+        if (!esTransaccionTarjetaContabilizada(gasto)) return [];
         if (
           gasto.tarjetaId !==
           tarjeta.id

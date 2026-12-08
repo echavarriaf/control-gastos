@@ -4,6 +4,7 @@ import type { ResumenTarjetaActual } from "./types";
 import { sumarCargosFijosDesdeSaldo, sumarComprasDesdeSaldo, sumarPagosDesdeSaldo } from "./timeline";
 import { TOLERANCIA_SALDO, redondearMoneda } from "./money";
 import { evaluarActividadPosteriorCobertura, evaluarCoberturaCorte } from "./payment-coverage";
+import { esTransaccionTarjetaContabilizada } from "./transaction-state";
 import {
   calcularCalendarioPagoTarjeta,
   evaluarVentanaPagoTarjeta,
@@ -16,16 +17,12 @@ export function clasificarTransaccionesTarjeta(
 ) {
   const gastosContabilizados =
     gastos.filter(
-      (gasto) =>
-        gasto.estadoTarjeta !==
-        "pendiente",
+      esTransaccionTarjetaContabilizada,
     );
 
   const gastosPendientes =
     gastos.filter(
-      (gasto) =>
-        gasto.estadoTarjeta ===
-        "pendiente",
+      (gasto) => !esTransaccionTarjetaContabilizada(gasto),
     );
 
   /**
@@ -37,16 +34,12 @@ export function clasificarTransaccionesTarjeta(
 
   const pagosContabilizados =
     pagos.filter(
-      (pago) =>
-        pago.estadoTarjeta !==
-        "pendiente",
+      esTransaccionTarjetaContabilizada,
     );
 
   const pagosPendientesTarjeta =
     pagos.filter(
-      (pago) =>
-        pago.estadoTarjeta ===
-        "pendiente",
+      (pago) => !esTransaccionTarjetaContabilizada(pago),
     );
 
   return {
@@ -245,10 +238,10 @@ export function crearResumenTarjeta(
 * 1. deuda contabilizada que ya está dentro de su ventana
 *    de pago;
 *
-* 2. cargos pendientes, que todavía no forman parte del
-*    saldo oficial pero ya representan dinero comprometido;
+* Las compras pendientes solo participan en los importes pendientes
+* y proyectados; no requieren reserva bancaria hasta contabilizarse.
 *
-* 3. pagos pendientes, que todavía no han salido del banco
+* 2. pagos pendientes, que todavía no han salido del banco
 *    pero ya deben considerarse comprometidos.
 */
 
@@ -333,10 +326,10 @@ export function crearResumenTarjeta(
 
   /**
    * ============================================================
-   * 2B.2B — RESERVA INCLUYENDO TRANSACCIONES PENDIENTES
+   * RESERVA DE DEUDA EXIGIBLE Y PAGOS PENDIENTES
    * ============================================================
    *
-   * Los cargos pendientes aumentan el dinero comprometido.
+   * Los cargos pendientes no aumentan el dinero comprometido.
    *
    * Los pagos pendientes representan dinero que todavía
    * aparece en el banco, pero que ya está en proceso de salir.
@@ -357,8 +350,7 @@ export function crearResumenTarjeta(
   const montoReservarCuenta =
     redondearMoneda(
       Math.max(
-        montoReservaContabilizada +
-        totalCargosPendientes,
+        montoReservaContabilizada,
 
         pagosPendientes,
 

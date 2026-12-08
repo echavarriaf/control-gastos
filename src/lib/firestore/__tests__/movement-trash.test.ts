@@ -58,6 +58,35 @@ beforeEach(async () => {
 afterAll(async () => { await env.cleanup(); await db.terminate(); await deleteApp(app); });
 
 describe("Persistent movement trash API", () => {
+  it("deletes and restores a pending purchase without changing official debt, bank cash or available money", async () => {
+    const tarjeta: TarjetaCredito = { id: "card", nombre: "Visa", ultimosCuatro: "1234", saldoInicial: 100, fechaSaldoInicial: "2026-11-01",
+      diaCorte: 25, diaPago: 20, activa: true, estrategiaPago: "saldo_completo", pagoObjetivo: null, limiteCredito: 1000, notas: "" };
+    const cuenta: CuentaGastos = { id: "cuenta-gastos", nombre: "Banco", saldoInicial: 2000, fechaSaldoInicial: "2026-11-01", activa: true,
+      ingresosIncluidosEnSaldoInicial: [], gastosIncluidosEnSaldoInicial: [], pagosFijosIncluidosEnSaldoInicial: [], pagosTarjetaIncluidosEnSaldoInicial: [] };
+    const gasto: GastoVariable = { id: "movement", concepto: "Compra pendiente", monto: 75, categoria: null, fecha: "2026-11-03",
+      creadoEn: "2026-11-03T12:00:00Z", metodoPago: "tarjeta_credito", tarjetaId: tarjeta.id, estadoTarjeta: "pendiente", comentario: "Compra" };
+    await db.doc(`users/${uid}/tarjetasCredito/card`).set(tarjeta);
+    await db.doc(`users/${uid}/cuentas/cuenta-gastos`).set(cuenta);
+    await source().set(gasto);
+    const saldos = async () => {
+      const data = (await source().get()).data();
+      const gastos = data ? [gasto] : [];
+      const card = crearResumenTarjeta(tarjeta, gastos, [], [], new Date(2026, 10, 22, 12));
+      const bank = calcularResumenCuentaGastos(cuenta, [], gastos, [], [], [],
+        [{ tarjetaId: tarjeta.id, montoReservarCuenta: card.montoReservarCuenta }], 2, new Date(2026, 10, 22, 12));
+      return { saldo: card.saldoActual, pendiente: card.comprasPendientes, reserva: card.montoReservarCuenta,
+        banco: bank.saldoActual, disponible: bank.disponibleReal };
+    };
+    expect(await saldos()).toEqual({ saldo: 100, pendiente: 75, reserva: 100, banco: 2000, disponible: 1900 });
+    const item = await eliminar();
+    expect(await saldos()).toEqual({ saldo: 100, pendiente: 0, reserva: 100, banco: 2000, disponible: 1900 });
+    expect((await archive(item.id).get()).data()?.datos).toEqual(gasto);
+    expect((await POST(request("POST", { id: item.id }))).status).toBe(200);
+    expect((await source().get()).data()).toEqual(gasto);
+    expect(await saldos()).toEqual({ saldo: 100, pendiente: 75, reserva: 100, banco: 2000, disponible: 1900 });
+    const history = await db.collection(`users/${uid}/historialCambios`).orderBy("fecha", "asc").get();
+    expect(history.docs.map(documento => documento.data().accion)).toEqual(["eliminado", "recuperado"]);
+  });
   it("restores the same bank balance after deleting and recovering a debit expense", async () => {
     const cuenta: CuentaGastos = { id: "cuenta-gastos", nombre: "Banco", saldoInicial: 1000, fechaSaldoInicial: "2026-11-01", activa: true,
       ingresosIncluidosEnSaldoInicial: [], gastosIncluidosEnSaldoInicial: [], pagosFijosIncluidosEnSaldoInicial: [], pagosTarjetaIncluidosEnSaldoInicial: [] };

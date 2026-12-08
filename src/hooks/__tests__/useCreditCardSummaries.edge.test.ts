@@ -199,7 +199,7 @@ describe(
 
         expect(
           resumen.montoReservarCuenta,
-        ).toBe(60);
+        ).toBe(40); // Pending payments remain reserved; pending purchases do not.
 
         expect(
           resumen.montoReservarCuenta,
