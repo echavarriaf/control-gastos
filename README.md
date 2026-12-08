@@ -6,7 +6,7 @@ Construida con Next.js 16, React 19, TypeScript, Tailwind CSS 4, Firebase Authen
 
 El baseline auditado es `6dab6c7618cd1f7013985e8aafddc2cce11608bc`. Consulta el [inventario, riesgos y roadmap](ROADMAP.md) y los [hitos verificados](CHANGELOG.md). La auditoría comprueba el repositorio local, no el estado desplegado. Las reglas de trabajo, las aprobaciones y la creación obligatoria de una rama dedicada antes de cada funcionalidad, corrección o refactorización sustancial están en [AGENTS.md](AGENTS.md).
 
-Para retomar el desarrollo, lee [AGENTS.md](AGENTS.md) y [TASKS.md](TASKS.md). TASKS es el registro operativo autoritativo de tareas, dependencias, validaciones y publicación Git/Firebase; el roadmap conserva los hallazgos estratégicos y el changelog los hitos. Se puede pedir: «Read AGENTS.md and TASKS.md. Continue with the current task, or identify and implement the next READY task.» El modo continuo autorizado permite especificar tareas PLANNED desde reglas existentes e implementarlas secuencialmente sin otro prompt por tarea. Cada publicación Git requiere aprobación, así como cualquier commit adicional del registro de finalización; Firebase se autoriza por separado. Tras resolver esas decisiones y dejar el árbol listo se continúa automáticamente; un rechazo Git pausa la secuencia. Las decisiones materiales de negocio no deducibles deben consultarse.
+Para retomar el desarrollo, lee [AGENTS.md](AGENTS.md) y [TASKS.md](TASKS.md). El modo continuo permite especificar e implementar tareas secuencialmente desde requisitos existentes. La aprobación Git de cada implementación validada incluye su seguimiento documental de finalización limitado a esa tarea. Firebase y merge a main requieren autorizaciones independientes. Se continúa automáticamente con árbol listo y decisiones de publicación resueltas; un rechazo Git pausa la secuencia.
 
 ## Requisitos
 
@@ -73,7 +73,7 @@ La recalibración lee la cuenta y las cinco colecciones de movimientos dentro de
 
 Las reglas de negocio y compatibilidad se detallan en [AGENTS.md](AGENTS.md). Los cálculos principales están en `src/lib/budget/`, incluidos `credit-cards/` y `expense-account/`; `src/hooks/useCreditCardSummaries.ts` conecta el dominio con React.
 
-Al registrar o editar un pago a tarjeta se puede elegir la cuenta configurada u **Otra cuenta externa**. El origen externo reduce la deuda al contabilizarse, sin descontar efectivo de la cuenta configurada ni incluirse en su recalibración. No administra un saldo externo. El historial muestra el origen y los pagos anteriores sin `origenFondos` conservan la cuenta configurada como origen. El campo opcional acepta `cuenta_gastos` o `cuenta_externa`; el código de reserva todavía incluye pagos externos pendientes (F-02). Las reglas compatibles deben estar publicadas antes de usar el campo; esta auditoría no verificó si ya lo están.
+Al registrar o editar un pago a tarjeta se puede elegir la cuenta configurada u **Otra cuenta externa**. El origen externo reduce la deuda al contabilizarse, sin descontar efectivo de la cuenta configurada ni incluirse en su recalibración. No administra un saldo externo. El historial muestra el origen y los pagos anteriores sin `origenFondos` conservan la cuenta configurada como origen. El campo opcional acepta `cuenta_gastos` o `cuenta_externa`; TASK-004 excluye pagos externos pendientes de la reserva operativa, sin anticipar la reducción de deuda oficial. Las reglas compatibles deben estar publicadas antes de usar el campo; esta auditoría no verificó si ya lo están.
 
 ### Historial de cambios
 
@@ -253,3 +253,7 @@ Si la pantalla permanece en «Verificando acceso»:
 4. En desarrollo, la consola del navegador muestra pasos con el prefijo `[Acceso ...]`. Los efectos de autenticación se ejecutan en el navegador; los logs de render en la terminal no confirman que se hayan ejecutado allí.
 
 Las consultas de acceso tienen límite de espera y permiten reintentar cuando fallan. Estos límites no conceden acceso sin verificar permisos.
+
+### Política vigente de registro de finalización Git
+
+La política anterior de aprobación separada del registro queda sustituida por instrucción explícita del usuario: cuando autorice commit y push de una implementación validada, esa autorización incluirá su commit documental de finalización, limitado al registro de la misma tarea. Verificar primero el push de implementación, registrar el hash real y publicar ese seguimiento sin otra pregunta; no incluir cambios independientes ni generar cadenas de autorreferencia. Firebase y merge a main mantienen autorizaciones completamente independientes. No se autoriza publicar una implementación antes de la aprobación Git correspondiente.

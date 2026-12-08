@@ -68,3 +68,10 @@ El estado operativo y las publicaciones se consultan en [TASKS.md](TASKS.md). Es
 - `7998c31` y `aec0f29`: edición de movimientos/pagos fijos y estados de transacciones; implementación actual en `useBudgetData.ts`, formularios e historial. La función de pendientes permanece parcial según el roadmap.
 
 El historial anterior contiene otros cambios; este documento no intenta reconstruir fechas de lanzamiento de autenticación, aislamiento, categorías o notificaciones sin una revisión histórica específica.
+
+## TASK-004 — reserva por origen de pagos pendientes
+
+- Reserva bancaria considera solo pagos pendientes operativos; totales pendientes/proyectados conservan pagos externos. Deuda contabilizada sigue las ventanas existentes. Seis regresiones nuevas y corrección del test que preservaba F-02 durante TASK-003.
+- Nueva política autorizada: aprobación de implementación Git incluye seguimiento documental de cierre limitado a esa tarea; Firebase y merge a main independientes.
+
+Validación TASK-004: 423 unitarias, 435 Firestore, cero diagnósticos TypeScript, ESLint/build/diff correctos; publicación Git pendiente de aprobación y Firebase no requerida.

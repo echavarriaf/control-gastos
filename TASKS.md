@@ -6,14 +6,14 @@ Este archivo es la fuente autoritativa del estado de tareas. Última revisión: 
 
 - **Último baseline verificado:** commit `a7acf956b0d8d26cc1a8b002548f6cdf330e8efc` de TASK-003, publicado en `origin/fix/pending-card-reservations`. Su código/pruebas coincide byte a byte con el árbol validado: TypeScript 0 diagnósticos, 417 pruebas unitarias, 435 de Firestore/emulador, ESLint/build correctos. Antes de publicar se repitió TypeScript completo sin caché, nuevamente con cero diagnósticos; las suites completas se ejecutaron durante la implementación, sin cambios posteriores de código.
 - **Modo continuo:** ACTIVO por instrucción explícita del usuario, persistente entre sesiones hasta pausa/revocación. Autoriza definir e implementar tareas sucesivas desde requisitos existentes; no autoriza commit/push, Firebase, merges a main, despliegues de producción, reescritura de historial ni cambios a datos financieros de producción.
-- **Tarea actual en cierre:** TASK-MGMT-001, `COMPLETED`, publicada y verificada en GitHub; pendiente de autorización independiente para publicar este registro de finalización. Rama `docs/persistent-task-management`, alineada por fast-forward con TASK-003. No comenzar TASK-004 hasta resolver publicación y seguimiento de cierre de esta configuración inicial.
-- **Última tarea validada:** TASK-MGMT-001 (documentación); última funcional validada: TASK-003.
+- **Tarea actual:** TASK-004, VALIDATED, en `fix/external-pending-payment-reservations`; cierre MGMT publicado en `435615966af9fcfabd9403e5a8f7c2bf7291280d`, hash remoto confirmado y árbol limpio antes de iniciar.
+- **Última tarea validada:** TASK-004: 423 unitarias, 435 Firestore, TypeScript 0, lint/build/diff pasan.
 - **Última tarea completada:** TASK-MGMT-001, commit `b3786c171ff97b735ba2d2fe64bc0d65ec2237f9`, comprobado remotamente el 2026-12-08. Última implementación funcional: TASK-003 (`a7acf95`).
-- **Próxima candidata:** TASK-004 / F-02, todavía `PLANNED`, con TASK-003 `COMPLETED`. Tras publicar TASK-MGMT-001 y resolver sus decisiones de publicación/registro, especificarla desde el código, roadmap e invariantes, marcarla READY si es suficiente y comenzar automáticamente en su propia rama. No se requiere otro prompt de implementación; solo consultar si queda una decisión material indeterminable. No se inició TASK-004 durante la configuración inicial.
+- **Próxima candidata:** TASK-005/F-03, PLANNED; se especificará automáticamente tras publicar TASK-004 y su registro. No iniciada.
 - **Tareas `BLOCKED`:** ninguna. TASK-004 espera especificación; TASK-005 a TASK-010 esperan especificación y dependencias. Eso no cambia su estado `PLANNED` a `BLOCKED`.
-- **Publicación Git pendiente:** únicamente este seguimiento de finalización en TASKS.md. Los cinco documentos de TASK-MGMT-001 ya se publicaron; solicitar autorización separada para el commit/push de este registro antes de iniciar TASK-004.
+- **Publicación Git pendiente:** TASK-004 al finalizar validación; requiere aprobación de implementación, que también cubrirá su registro de cierre limitado a la misma tarea.
 - **Publicación Firebase pendiente:** ninguna verificada para estas tareas. Las tareas futuras no tienen recursos implementados que publicar; reevaluar cuando se especifiquen/implementen. El estado de publicaciones históricas ajenas a este registro no se verificó (F-10); no se presume `DEPLOYED`.
-- **Cambios locales preservados:** los archivos de aplicación/pruebas de TASK-003 están comprometidos y publicados en `a7acf95`. La rama `docs/persistent-task-management` se alineó desde `9bce734` hasta `a7acf95` mediante fast-forward, sin tocar main ni reescribir historial. Los cinco documentos locales se resguardaron y restauraron byte a byte antes de ampliar el flujo continuo. El commit documental ya se publicó; solo queda este registro de finalización local.
+- **Cambios locales:** exclusivamente TASK-004 y actualización autorizada de política Git; sin cambios ajenos ni Firebase.
 
 ## Estados y operación
 
@@ -37,14 +37,14 @@ La preparación (`READY`) no sustituye dependencias. Por defecto, una dependenci
 3. Crear una rama dedicada desde la última implementación validada que incluya las dependencias completadas. Preservar trabajo ajeno; no comenzar si quedan decisiones de publicación o cambios pendientes que se mezclarían con la tarea nueva.
 4. Marcar IN_PROGRESS, inspeccionar e implementar el cambio acotado. Ejecutar typecheck completo, pruebas unitarias, emulador cuando corresponda, lint, build y diff; corregir fallos introducidos y registrar los preexistentes por separado. No declarar VALIDATED si faltan comprobaciones requeridas.
 5. Actualizar TASKS/ROADMAP/CHANGELOG y documentación relevante con resultados y límites; marcar VALIDATED, informar concisamente en español y pedir aprobación de commit/push. No comenzar la siguiente tarea mientras se espera.
-6. Tras autorización Git, revisar y publicar solo el alcance aprobado, verificar el commit remoto, registrar hash real/evidencia y marcar COMPLETED. Cualquier commit adicional para publicar ese registro requiere **otra autorización explícita**; no se presume incluida en el primer permiso.
+6. Tras autorización Git, publicar solo la tarea aprobada, verificar hash remoto y registrar COMPLETED. La misma autorización cubre el commit/push documental de cierre limitado a esa tarea; no pedir aprobación adicional ni incorporar cambios independientes.
 7. Seguir por separado la aprobación Firebase de AGENTS §22 si corresponde. Resueltas las decisiones de publicación y con el working tree listo, comenzar automáticamente la siguiente candidata. Si se rechaza Git, conservar los cambios y pausar para no mezclar tareas ni perder historia de dependencias.
 
 Pausar únicamente por aprobación Git necesaria (incluido seguimiento), aprobación Firebase necesaria, una decisión material financiera/de negocio indeterminable, un bloqueo técnico que no pueda resolverse con seguridad, todas las tareas elegibles completadas o pausa explícita del usuario. La configuración inicial se detiene para pedir la publicación de TASK-MGMT-001; no inicia TASK-004 antes de resolver esa publicación y su seguimiento.
 
 Firebase se registra por separado con `NOT_REQUIRED`, `PENDING_APPROVAL`, `PENDING_DEPLOYMENT`, `DEPLOYED` o `DEPLOYMENT_FAILED`. En tareas `PLANNED`, `NOT_REQUIRED` significa que **actualmente no hay recursos implementados pendientes**, no que se haya decidido el alcance futuro de Firebase. Cuando aparezcan cambios que requieran publicación, actualizar el campo, registrar recursos/proyecto verificado y seguir AGENTS §22. Solicitar aprobación solo después de validar; `PENDING_DEPLOYMENT` exige aprobación explícita previa, `DEPLOYED` exige resultado comprobado. Git y Firebase no se autorizan mutuamente.
 
-No se puede registrar el hash de un commit dentro de ese mismo commit sin crear una referencia circular. Tras obtener un hash o resultado de push/deploy, actualizar este registro con evidencia real y solicitar autorización separada si hace falta otro commit para publicarlo. El commit de seguimiento registra el hash de implementación ya conocido; no generar una cadena infinita de cambios solo para incluir su propio hash. Verificar el seguimiento con Git/remotos; si cambia algún resultado real, registrarlo explícitamente. Una sesión nueva debe reconciliar Git/remoto con el registro si quedó pendiente ese seguimiento. No continuar a la siguiente implementación hasta resolver las decisiones y dejar el árbol listo.
+No incrustar un hash futuro en su propio commit. Tras verificar el push, guardar el hash de implementación en un seguimiento documental limitado a esa tarea, incluido en la aprobación Git de implementación. Verificar ese seguimiento en remoto sin generar una cadena infinita de autorreferencias.
 
 ## Índice de tareas
 
@@ -53,7 +53,7 @@ No se puede registrar el hash de un commit dentro de ese mismo commit sin crear 
 | TASK-001 | Project baseline audit and documentation | P1 | COMPLETED | Baseline (sin ID F) | Ninguna |
 | TASK-002 | TypeScript baseline stabilization | P1 | COMPLETED | F-04 | TASK-001 |
 | TASK-003 | Correct pending credit-card purchase reservations | P1 | COMPLETED | F-01 | TASK-002 |
-| TASK-004 | Correct external pending-payment reservations | P1 | PLANNED | F-02 | TASK-003 |
+| TASK-004 | Correct external pending-payment reservations | P1 | VALIDATED | F-02 | TASK-003 |
 | TASK-005 | Correct push notification financial calculations | P1 | PLANNED | F-03 | TASK-004 |
 | TASK-006 | Validate credit-card ownership in fixed-payment edits | P1 | PLANNED | F-05 | TASK-005 |
 | TASK-007 | Strengthen financial audit guarantees | P2 | PLANNED | F-06 | TASK-006 |
@@ -111,17 +111,16 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 
 ## TASK-004
 
-- **Título / prioridad / estado:** Correct external pending-payment reservations / P1 / PLANNED.
-- **Hallazgos / dependencias:** F-02 / TASK-003.
-- **Objetivo:** corregir la reserva operativa atribuida a pagos pendientes de cuenta externa.
-- **Alcance propuesto:** origen de fondos en reserva de tarjetas y regresiones de cuenta/estado; no administrar un saldo externo ni rediseñar push.
-- **Requisitos de implementación:** por especificar: alcance exacto y casos de interacción con deuda exigible, pagos propios/externos mixtos, estado y datos legacy, a partir de F-02 y del código vigente.
-- **Aceptación:** pendiente de especificación desde evidencia bajo el modo continuo; no inferir una fórmula nueva para mezclas ambiguas. No convertir a READY solo por aparecer en ROADMAP; consultar únicamente una decisión material que el código/reglas existentes no permitan determinar.
-- **Validación requerida:** definir escenarios financieros y aceptación antes de implementar; después typecheck, suites completas unitarias/emulador, lint, build y diff según AGENTS; no hay resultados de implementación propia.
-- **Git:** rama y commit no creados; dependencia TASK-003 completada y publicada en `a7acf95`.
-- **Firebase:** NOT_REQUIRED actualmente (sin recursos implementados); reevaluar al definir el alcance.
-- **Limitaciones:** falta especificación completa, que se definirá automáticamente después de la publicación/seguimiento inicial de TASK-MGMT-001. Dependencia TASK-003 satisfecha y autorización de implementación continua vigente; no hace falta otro prompt de inicio.
-- **Fecha de finalización:** no disponible.
+- **Título / prioridad / estado:** Correct external pending-payment reservations / P1 / VALIDATED.
+- **Hallazgos / dependencias:** F-02 / TASK-003 COMPLETED.
+- **Objetivo y alcance:** excluir pagos externos pendientes de la reserva operativa, conservándolos en pendientes y proyección; sin tocar persistencia, ventanas, push ni reglas.
+- **Requisitos:** reutilizar `pagoTarjetaSaleDeCuenta`, aplicar filtro solo al importe pendiente reservado. Deuda contabilizada exigible permanece reservada hasta contabilización; históricos sin origen siguen siendo operativos. Mantener saldo bancario, ahorro, fijos, solapamiento y F-01.
+- **Aceptación:** externos fuera de ventana reserva 0; dentro de ventana reserva deuda exigible 100 aunque pago externo pendiente sea 150; contabilización externa elimina deuda sin egreso bancario; mezclas propios120/externos300 reservan120, pendientes totales420; tarjeta ajena no aporta reserva. Ningún cambio de reglas de negocio adicional.
+- **Validación requerida:** typecheck, suites unitarias/emulador completas, lint, build y diff; resultados: cero diagnósticos; 423 unitarias/34 archivos; 435 de Firestore/19 archivos; ESLint/build/diff correctos. No se requiere Firebase.
+- **Git:** `fix/external-pending-payment-reservations`, base `435615966af9fcfabd9403e5a8f7c2bf7291280d`; sin commit propio ni push.
+- **Firebase:** NOT_REQUIRED.
+- **Limitaciones:** F-03 y demás hallazgos siguen abiertos; investigación `.next` pendiente. Política Git de cierre actualizada por instrucción del usuario en esta modificación documental.
+- **Fecha de finalización:** no disponible; pendiente de validación/publicación.
 
 ## TASK-005
 
@@ -220,3 +219,13 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 - **Firebase:** NOT_REQUIRED.
 - **Limitaciones:** publicación principal verificada; queda aprobar/publicar este registro de finalización antes de comenzar TASK-004 automáticamente. No hay ninguna tarea READY todavía, pero la autorización continua permitirá especificar la candidata sin otro prompt una vez cerrado el paso inicial. Despliegues históricos no verificados; incidencia de duplicados `.next` pendiente de investigación, sin cambiar configuración para ocultarla.
 - **Fecha de validación:** 2026-12-08. **Fecha de finalización verificada:** 2026-12-08, tras comprobar el push remoto.
+
+### Especificación técnica TASK-004 (READY → IN_PROGRESS)
+
+Dependencia TASK-003 publicada; registro MGMT publicado en `435615966af9fcfabd9403e5a8f7c2bf7291280d`, árbol limpio antes de crear `fix/external-pending-payment-reservations`. Filtrar por `pagoTarjetaSaleDeCuenta` solo el importe de pagos pendientes usado como reserva; conservar todos los pagos pendientes para presentación/proyección. Mantener la reserva contabilizada exigible, sin anticipar cobertura por pagos externos pendientes. Históricos sin origen siguen siendo cuenta operativa. Aceptación: externos fuera de ventana no reservan; dentro de ventana conservan deuda exigible; mezclas solo reservan pendientes propios, sin duplicar deuda; transiciones/origen y múltiples tarjetas coherentes. Sin persistencia, reglas, push ni saldo externo nuevos. Validación: typecheck, unitarias, emulador, lint, build y diff completos.
+
+### Política vigente de registro de finalización Git
+
+La política anterior de aprobación separada del registro queda sustituida por instrucción explícita del usuario: cuando autorice commit y push de una implementación validada, esa autorización incluirá su commit documental de finalización, limitado al registro de la misma tarea. Verificar primero el push de implementación, registrar el hash real y publicar ese seguimiento sin otra pregunta; no incluir cambios independientes ni generar cadenas de autorreferencia. Firebase y merge a main mantienen autorizaciones completamente independientes. No se autoriza publicar una implementación antes de la aprobación Git correspondiente.
+
+Validación final TASK-004: 423 pruebas unitarias (+6), 435 Firestore, typecheck 0, ESLint/build/diff correctos. Próxima candidata tras publicar TASK-004: TASK-005/F-03. No se inició. Firebase NOT_REQUIRED.

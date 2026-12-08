@@ -1,3 +1,4 @@
+import { pagoTarjetaSaleDeCuenta } from "../payment-origin";
 // Resumen financiero determinista de una tarjeta, sin React ni acceso a datos.
 import type { GastoVariable, PagoFijo, PagoTarjeta, TarjetaCredito } from "@/lib/budget/types";
 import type { ResumenTarjetaActual } from "./types";
@@ -331,7 +332,7 @@ export function crearResumenTarjeta(
    *
    * Los cargos pendientes no aumentan el dinero comprometido.
    *
-   * Los pagos pendientes representan dinero que todavía
+   * Solo los pagos pendientes de la cuenta operativa representan dinero que todavía
    * aparece en el banco, pero que ya está en proceso de salir.
    *
    * Usamos Math.max para evitar contar dos veces un pago
@@ -352,7 +353,7 @@ export function crearResumenTarjeta(
       Math.max(
         montoReservaContabilizada,
 
-        pagosPendientes,
+        sumarPagosDesdeSaldo(tarjeta, pagosPendientesTarjeta.filter(pagoTarjetaSaleDeCuenta)),
 
         0,
       ),

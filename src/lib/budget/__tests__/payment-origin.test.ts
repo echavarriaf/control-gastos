@@ -68,3 +68,31 @@ describe("Card payment funding source", () => {
     expect(normalizarOrigenFondosPago(value)).toBe("cuenta_gastos");
   });
 });
+
+
+describe("Pending payment bank reservations", () => {
+  it.each([undefined, "cuenta_gastos", "cuenta_externa"] as const)("reserves only operating payments outside the window: %s", origenFondos => {
+    const pagos = [payment({ monto: 150, origenFondos, estadoTarjeta: "pendiente" })];
+    const card = crearResumenTarjeta(tarjeta, [], [], pagos, new Date(2026, 9, 10, 12));
+    expect(card).toMatchObject({ saldoActual: 100, pagosPendientes: 150, saldoProyectado: 0, montoReservarCuenta: origenFondos === "cuenta_externa" ? 0 : 150 });
+  });
+  it("keeps posted debt reserved inside the window until the external payment posts", () => {
+    const pending = payment({ monto: 150, origenFondos: "cuenta_externa", estadoTarjeta: "pendiente" });
+    expect(balances([pending]).card).toMatchObject({ saldoActual: 100, montoReservarCuenta: 100, corteCubierto: false });
+    const posted = balances([{ ...pending, estadoTarjeta: "contabilizada" }]);
+    expect(posted.card).toMatchObject({ saldoActual: 0, creditoAFavor: 50, montoReservarCuenta: 0 });
+    expect(posted.bank).toMatchObject({ saldoActual: 1000, disponibleReal: 1000 });
+  });
+  it("reserves mixed own pending payments once without including external amounts", () => {
+    const own = payment({ id: "own", monto: 120, estadoTarjeta: "pendiente" });
+    const external = payment({ id: "external", monto: 300, origenFondos: "cuenta_externa", estadoTarjeta: "pendiente" });
+    const result = balances([own, external]);
+    expect(result.card).toMatchObject({ pagosPendientes: 420, saldoActual: 100, montoReservarCuenta: 120 });
+    expect(result.bank).toMatchObject({ saldoActual: 1000, totalDeudaTarjetas: 120, disponibleReal: 880 });
+    expect(balances([{ ...own, origenFondos: "cuenta_externa" }, external]).card.montoReservarCuenta).toBe(100);
+  });
+  it("does not attribute another card's external pending payment to this card", () => {
+    expect(balances([payment({ tarjetaId: "other", monto: 900, origenFondos: "cuenta_externa", estadoTarjeta: "pendiente" })]).card)
+      .toMatchObject({ pagosPendientes: 0, montoReservarCuenta: 100 });
+  });
+});

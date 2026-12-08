@@ -1058,7 +1058,7 @@ For every development session:
 8. Record exact validation commands/results, scope, remaining limitations and verified dates. Do not fabricate historical evidence, deployment results or passing checks. If required validation fails, use `VALIDATION_FAILED` and resolve/report it before claiming validation.
 9. Ask for explicit permission before committing and pushing, following section 38. A previous task's authorization does not authorize publishing a new task. Inspect the diff and include only the approved scope.
 10. Track Firebase independently with its task publication status and follow section 22: finish and validate first, verify resources/project, ask once and wait for explicit approval. Git publication is not Firebase authorization.
-11. Record the actual resulting implementation commit hash, verified remote push evidence, separate Firebase publication status and completion date after successful publication; then mark the task `COMPLETED`. Request separate explicit authorization for any additional commit/push needed to publish this completion record. Do not presume that authorization from the implementation commit approval.
+11. Record the actual implementation hash, verified remote publication and COMPLETED status. User approval of a validated implementation also authorizes its completion-record commit/push, limited to that same task. Verify both publications; Firebase and merge to main remain independent.
 12. Identify the next eligible task from TASKS and verify its dependencies. In continuous mode, use ROADMAP, AGENTS, current repository evidence and existing business rules to specify a `PLANNED` task's technical requirements, scope, regression tests, acceptance criteria and validation. Mark it `READY` only when sufficiently defined; never invent material financial/business decisions.
 13. Follow the continuous development policy below. Once publication decisions are resolved and the working tree is ready, automatically start the next eligible task without requesting a separate implementation prompt. Keep tasks sequential; never implement several tasks in one patch or bypass per-task validation/publication approvals.
 
@@ -1068,13 +1068,13 @@ The user has authorized sequential backlog implementation, including technical s
 
 For each task: select it and verify dependencies; derive and record missing technical details from evidence; set `READY`; create a dedicated branch from the latest validated implementation containing completed dependencies; set `IN_PROGRESS`; inspect and implement the smallest correct change; run appropriate tests, full TypeScript validation, complete unit/emulator suites when applicable, ESLint, production build and diff checks; resolve introduced failures; update TASKS, ROADMAP, CHANGELOG and other relevant docs; set `VALIDATED`; report concisely in Spanish and request commit/push approval.
 
-When Git publication is authorized, inspect the final scope, commit/push only that task, verify the actual remote commit, and synchronize TASKS with the resulting implementation hash/evidence and `COMPLETED` status. If publishing that completion record requires an additional commit, request its own authorization and wait. The completion-record commit records the already-known implementation hash; do not create an endless chain of self-hash updates solely to embed the record commit's own hash. Verify that follow-up through Git/remotes. Keep any needed pending follow-up explicit.
+When Git publication is authorized, commit/push only the approved task, verify its remote hash, update TASKS to COMPLETED and publish the completion-record follow-up under the same authorization, limited to that task. Do not recursively record the follow-up commit itself. Continue when publication decisions are resolved and the working tree is ready.
 
 Firebase approval is independent and follows section 22. Resolve required Firebase publication decisions before starting another task; never treat Git approval, continuous mode or silence as deployment approval. Once decisions and approved record publication are resolved and the working tree is ready, automatically proceed with the next task. If Git publication is declined, preserve the changes and pause rather than proceeding on unpublished dependencies.
 
 Pause only for:
 
-- required Git publication approval, including a separate completion-record commit;
+- required Git implementation publication approval (its same-task completion-record follow-up is included);
 - required independent Firebase publication approval;
 - a material financial/business decision that cannot be determined from existing requirements and evidence;
 - a technical blocker that cannot be resolved safely;
@@ -1114,3 +1114,7 @@ Test the result.
 Preserve existing business rules unless the task explicitly changes them.
 
 After each completed and validated change, ask whether the user wants it committed and pushed to Git.
+
+## Git completion-record policy — current user authorization
+
+La política anterior de aprobación separada del registro queda sustituida por instrucción explícita del usuario: cuando autorice commit y push de una implementación validada, esa autorización incluirá su commit documental de finalización, limitado al registro de la misma tarea. Verificar primero el push de implementación, registrar el hash real y publicar ese seguimiento sin otra pregunta; no incluir cambios independientes ni generar cadenas de autorreferencia. Firebase y merge a main mantienen autorizaciones completamente independientes. No se autoriza publicar una implementación antes de la aprobación Git correspondiente.

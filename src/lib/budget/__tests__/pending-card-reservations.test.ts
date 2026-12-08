@@ -210,12 +210,12 @@ describe("Pending purchases never reserve operating cash", () => {
     expect(current.banco).toMatchObject({ saldoActual: 2000, disponibleReal: 1550 });
   });
 
-  it("preserves pending payment reservations independently of pending purchase amounts", () => {
+  it("excludes external pending payments independently of pending purchase amounts", () => {
     const pagos = [{ ...pago, monto: 60, estadoTarjeta: "pendiente" as const, origenFondos: "cuenta_externa" as const }];
     const before = calcular([], { pagos, fecha: fueraVentana });
     const result = calcular([compra({ monto: 500 })], { pagos, fecha: fueraVentana });
-    // External pending payment reservations remain F-02 / TASK-004, outside this fix.
-    expect(result.tarjeta).toMatchObject({ montoReservarCuenta: 60, pagosPendientes: 60 });
+    // External pending payments remain projected, but never reserve operating cash.
+    expect(result.tarjeta).toMatchObject({ montoReservarCuenta: 0, pagosPendientes: 60 });
     expect(result.banco).toEqual(before.banco);
   });
 });
