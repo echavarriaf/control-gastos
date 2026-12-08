@@ -9,11 +9,11 @@ Este archivo es la fuente autoritativa del estado de tareas. Última revisión: 
 - **Tarea actual:** TASK-006, COMPLETED en Git; Firebase pendiente, rama `fix/fixed-payment-card-ownership`, base `1f166c17bbc2e6e9d7d9c0a337c91b0c0f4b6beb` con TASK-005 y cierre publicados/verificados.
 - **Última tarea validada:** TASK-006; Git publicado y Firebase pendiente.
 - **Última tarea completada:** TASK-006, `911372725819efa8bcbe17693634353283575141`, remoto confirmado el 2026-12-08.
-- **Próxima candidata:** TASK-007/F-06, PLANNED; no iniciada, requiere cierre de decisiones Git/Firebase de TASK-006.
-- **Tareas `BLOCKED`:** ninguna; TASK-006 espera aprobación de publicación, TASK-007 a TASK-010 esperan especificación/dependencias.
-- **Publicación Git pendiente:** solo registro de cierre de TASK-006, autorizado junto a su implementación.
-- **Publicación Firebase pendiente:** TASK-006, reglas Firestore, PENDING_APPROVAL. Proyecto verificado en configuración cliente/Admin: `control-gastos-f89e4`. Sin índices ni otros recursos nuevos. Despliegue previo de reglas legacy no verificado; no se presume publicado.
-- **Cambios locales:** registro de finalización de TASK-006; implementación publicada, sin cambios de aplicación, dependencias o datos de producción.
+- **Próxima candidata:** TASK-011, P1/PLANNED; dependencia TASK-006 completada en Git. Espera decisión Firebase de TASK-006 antes de iniciar implementación.
+- **Tareas `BLOCKED`:** ninguna; TASK-006 espera aprobación de publicación, TASK-011 y TASK-007 a TASK-010 esperan especificación/dependencias.
+- **Publicación Git pendiente:** ninguna de TASK-006; implementación y cierre remoto `7d5cae888ff22a02ebb5b67924467e4fa0c3b85b` verificados. Registro independiente TASK-011 y comparación remota locales, pendientes de autorización Git.
+- **Publicación Firebase pendiente:** TASK-006, reglas Firestore, PENDING_APPROVAL. Proyecto verificado en configuración cliente/Admin: `control-gastos-f89e4`. Sin índices ni otros recursos nuevos. Comparación de solo lectura verificada: única diferencia frente al remoto es TASK-006; detalles al final.
+- **Cambios locales:** solo TASKS.md y ROADMAP.md en `docs/register-independent-payment-states`: registro TASK-011 y evidencia remota; sin cambios de producción.
 
 ## Estados y operación
 
@@ -56,7 +56,8 @@ No incrustar un hash futuro en su propio commit. Tras verificar el push, guardar
 | TASK-004 | Correct external pending-payment reservations | P1 | COMPLETED | F-02 | TASK-003 |
 | TASK-005 | Correct push notification financial calculations | P1 | COMPLETED | F-03 | TASK-004 |
 | TASK-006 | Validate credit-card ownership in fixed-payment edits | P1 | COMPLETED | F-05 | TASK-005 |
-| TASK-007 | Strengthen financial audit guarantees | P2 | PLANNED | F-06 | TASK-006 |
+| TASK-011 | Independent Credit Card Payment and Bank Settlement States | P1 | PLANNED | Requisito del usuario, sin ID F nuevo | TASK-006 |
+| TASK-007 | Strengthen financial audit guarantees | P2 | PLANNED | F-06 | TASK-011 |
 | TASK-008 | Display pending and projected card amounts | P2 | PLANNED | F-07 | TASK-007 |
 | TASK-009 | Continuous integration and end-to-end testing | P2 | PLANNED | F-09 | TASK-008 |
 | TASK-010 | One-click pending transaction confirmation | P3 | PLANNED | F-07 (mejora opcional P3 del mismo hallazgo) | TASK-008, TASK-009 |
@@ -146,14 +147,14 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 - **Aceptación:** propia existente permite edición y cambio válido a transferencia; ajena/inexistente rechaza sin mutar; banco con referencia inválida rechaza; legacy sin campos opcionales y sin documento de compromiso admite edición; UID ajeno y cambio de creación rechazan.
 - **Validación requerida:** typecheck, unitarias y emulador completos, lint, build, diff. Resultados: 423 unitarias, 452 Firestore (+8), TypeScript sin caché 0 tras build, ESLint/build/diff correctos.
 - **Git:** `fix/fixed-payment-card-ownership`, base `1f166c17bbc2e6e9d7d9c0a337c91b0c0f4b6beb`; commit `911372725819efa8bcbe17693634353283575141` publicado en `origin/fix/fixed-payment-card-ownership`; `git ls-remote --heads origin fix/fixed-payment-card-ownership` confirmó el mismo hash el 2026-12-08.
-- **Firebase:** PENDING_APPROVAL; solo `firestore:rules`, archivo completo vigente `firestore.rules`, proyecto `control-gastos-f89e4` coincidente en configuración cliente/Admin. Publicar con `npm run deploy:rules -- --project control-gastos-f89e4` únicamente tras aprobación independiente. Ninguna nueva publicación Firebase de TASK-001 a TASK-005; no se verificó la publicación de cambios legacy previos de ahorro/historial incluidos en el archivo completo.
+- **Firebase:** PENDING_APPROVAL; solo `firestore:rules`, archivo completo vigente `firestore.rules`, proyecto `control-gastos-f89e4` coincidente en configuración cliente/Admin. Publicar con `npm run deploy:rules -- --project control-gastos-f89e4` únicamente tras aprobación independiente. Ninguna nueva publicación Firebase de TASK-001 a TASK-005; la comparación remota posterior confirmó que las reglas legacy de ahorro/historial ya coinciden; solo falta la comprobación de TASK-006.
 - **Limitaciones:** referencias huérfanas deberán corregirse a tarjeta válida o método sin tarjeta antes de editar; registros previos no se migran ni borran. Existencia de compromiso referenciado permanece fuera de alcance para preservar legacy. La protección nueva no está publicada aún.
 - **Fecha de finalización:** 2026-12-08 (Git verificado; Firebase no desplegado).
 
 ## TASK-007
 
 - **Título / prioridad / estado:** Strengthen financial audit guarantees / P2 / PLANNED.
-- **Hallazgos / dependencias:** F-06 / TASK-006.
+- **Hallazgos / dependencias:** F-06 / TASK-011.
 - **Objetivo:** definir y reforzar garantías de auditoría frente a escrituras no realizadas por helpers.
 - **Alcance propuesto:** evaluación de reglas/servidor, creación inmutable y compatibilidad con clientes antiguos; mantener atomicidad existente.
 - **Requisitos de implementación:** sin definir. Revisar primero requisitos/código para determinar el nivel de garantía y compatibilidad; consultar al usuario si subsiste una decisión material de negocio antes de elegir arquitectura o endurecimiento.
@@ -241,3 +242,24 @@ Validación final TASK-005: 423 unitarias, 444 Firestore (+9), TypeScript 0, ESL
 Rama `fix/fixed-payment-card-ownership`, base `1f166c17bbc2e6e9d7d9c0a337c91b0c0f4b6beb`, TASK-005 y cierre remotos verificados; primer push de cierre tuvo timeout y reintento explícito funcionó antes de editar código. Reutilizar `tarjetaIdUsuarioValido` en update de pagosFijos igual que create. Aceptación: propia existente permite edición; ajena/inexistente rechaza sin mutación; métodos bancarios requieren null y conservan compatibilidad de campos ausentes; cambios de método válidos y aislamiento UID/timestamp siguen protegidos. No exigir existencia de compromiso ni migrar históricos; edición de referencias huérfanas requiere seleccionar tarjeta válida. Validación completa y emulador; publicar exclusivamente reglas en proyecto verificado solo tras aprobación Firebase independiente.
 
 Incidencia local durante validación TASK-006: typecheck ejecutado junto al build encontró TS6053 para `cache-life.d 2.ts`, `routes.d 2.ts`, `validator 2.ts` ausentes en `.next/types`; repetición secuencial sin caché tras build pasó con cero diagnósticos. No se cambió configuración ni se ocultaron fuentes/pruebas. Origen/recurrencia de duplicados sigue pendiente de investigación.
+
+## TASK-011
+
+- **Título:** Independent Credit Card Payment and Bank Settlement States.
+- **Prioridad / estado:** P1 / PLANNED; no iniciada.
+- **Hallazgos / dependencias:** requisito explícito del usuario, sin identificador F inventado / TASK-006. Se programa después de las correcciones P1 de seguridad y antes de TASK-007; TASK-008, TASK-009 y TASK-010 dependen transitivamente de ella. No reabre F-02 ni sustituye sus garantías sobre pagos externos.
+- **Objetivo:** separar reconocimiento del pago por el emisor y liquidación del retiro bancario, que pueden ocurrir en cualquier orden.
+- **Alcance:** modelo/normalización/persistencia de pagos, resúmenes oficiales, reservas y efectivo, ventanas/cobertura, proyecciones, recalibración, push, formulario e historial, reglas y auditoría; solo los cambios necesarios para estados independientes.
+- **Requisitos de implementación:** inspeccionar primero los campos y capacidades actuales antes de elegir persistencia; no presuponer campos nuevos. Admitir pago de tarjeta pendiente/contabilizado y retiro bancario pendiente/completado, actualizables de forma independiente sobre el mismo documento. Reducir deuda oficial solo al contabilizar en tarjeta y efectivo real solo al completar retiro. Reservar fondos operativos mientras el retiro permanezca pendiente, evitando doble reserva/débito y exigir nuevamente fondos ya debitados. Mostrar ambos estados claramente en formulario/historial. Pagos externos no reservan ni retiran efectivo operativo. Preservar documentos históricos, límites de recalibración, proyecciones e historial atómico/inmutable; revisar reglas, esquemas, normalización, push y todos los resúmenes afectados.
+- **Aceptación:** cubrir las cuatro combinaciones de estados; probar pagos parciales/múltiples, transiciones en ambos órdenes, edición de importe, externos, documentos históricos, eliminación/restauración, recalibración, proyecciones y disponible. Verificar que cada importe se reserva o debita exactamente cuando corresponde, sin duplicados; no borrar/recrear pagos para cambiar estados.
+- **Validación requerida:** regresiones focalizadas de dominio, persistencia, UI, auditoría y reglas según el modelo elegido; typecheck completo, suite unitaria y emulador completas, ESLint, build y diff. No se han ejecutado validaciones de implementación de esta tarea.
+- **Git:** sin rama de implementación ni commit; este registro documental se prepara en `docs/register-independent-payment-states`.
+- **Firebase:** NOT_REQUIRED actualmente (sin recursos implementados); reevaluar tras revisar persistencia/reglas y solicitar aprobación independiente si requiere publicación.
+- **Limitaciones:** falta investigar modelo y compatibilidad para especificar técnicamente y pasar a READY; no inventar reglas financieras adicionales. No se implementa durante la espera de publicación Firebase de TASK-006. TASK-007 a TASK-010 conservan sus alcances, pero deben revisar compatibilidad con estos estados al especificarse.
+- **Fecha de finalización:** no disponible.
+
+### Comparación de reglas desplegadas — TASK-006, 2026-12-08
+
+Consulta de solo lectura a Firebase Rules API del proyecto `control-gastos-f89e4`, release `cloud.firestore`, ruleset `4a92f261-d77e-4773-9952-6d82b793e7ff`, actualizado `2026-11-03T14:16:12.069049Z`. Comparación completa con el archivo local: una sola línea adicional en update de `users/{userId}/pagosFijos/{pagoFijoId}`: `tarjetaIdUsuarioValido(request.resource.data.get("tarjetaId", null), userId)`. No hay otras diferencias pendientes, incluidas reglas previas de ahorro/historial.
+
+Efecto al publicar: rechazar ediciones cliente que dejen tarjeta ajena/inexistente; permitir tarjeta propia válida y métodos sin tarjeta compatibles con legacy. Una referencia huérfana existente deberá corregirse antes de guardar. No migra documentos, no cambia cálculos ni restringe directamente escrituras Admin. La protección aún no está activa remotamente. Firebase sigue PENDING_APPROVAL; no se desplegó nada. Publicación Git de TASK-006 y su cierre verificada en `origin/fix/fixed-payment-card-ownership`, HEAD `7d5cae888ff22a02ebb5b67924467e4fa0c3b85b`.
