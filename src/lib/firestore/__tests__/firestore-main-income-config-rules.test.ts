@@ -1012,7 +1012,7 @@ describe.sequential(
                 USER_A,
               );
 
-            const data =
+            const data: Partial<ReturnType<typeof ingresoPrincipalBase>> =
               ingresoPrincipalBase();
 
             delete data.intervaloDias;

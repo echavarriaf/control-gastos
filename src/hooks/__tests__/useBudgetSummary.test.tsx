@@ -177,13 +177,12 @@ function ejecutarHook({
   periodoActual =
     "2026-10",
 }: Args = {}) {
-  let resultado:
-    ReturnType<
-      typeof useBudgetSummary
-    > | null = null;
+  const captura: {
+    resultado?: ReturnType<typeof useBudgetSummary>;
+  } = {};
 
   function Probe() {
-    resultado =
+    captura.resultado =
       useBudgetSummary({
         gastos,
         pagos,
@@ -205,13 +204,13 @@ function ejecutarHook({
     <Probe />,
   );
 
-  if (!resultado) {
+  if (!captura.resultado) {
     throw new Error(
       "No se pudo ejecutar useBudgetSummary.",
     );
   }
 
-  return resultado;
+  return captura.resultado;
 }
 
 describe(

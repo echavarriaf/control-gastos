@@ -2,6 +2,13 @@
 
 Hitos comprobados mediante el historial Git y el árbol en `6dab6c7618cd1f7013985e8aafddc2cce11608bc`. Las fechas son las registradas por Git (`git log --date=short`); no son fechas de despliegue. No se asignan versiones retrospectivas ni se afirma que las funciones estén libres de defectos. El inventario y las limitaciones están en [ROADMAP.md](ROADMAP.md).
 
+## Sin publicar — TASK-002
+
+- Reproducción de los 44 diagnósticos TypeScript en cinco archivos de pruebas y corrección de sus causas: captura del resultado de un hook React, tablas de parámetros de exportación, instancia Firestore modular y fixture incompleto de una prueba negativa.
+- Nuevo comando `npm run typecheck` (`tsc --noEmit`) que incluye las pruebas y conserva la configuración estricta.
+- Validación: cero diagnósticos TypeScript, 397 pruebas unitarias y 433 de emulador, ESLint y build correctos; sin reducción de pruebas.
+- Resolución de F-04 del roadmap; los demás hallazgos siguen abiertos. Sin cambios en código de producción, aserciones, reglas, dependencias ni comportamiento financiero. Pendiente de autorización para commit/push.
+
 ## Sin publicar — TASK-001
 
 - Auditoría del baseline, inventario con evidencias y roadmap priorizado.

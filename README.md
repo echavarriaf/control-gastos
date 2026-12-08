@@ -193,7 +193,7 @@ La comprobación reutiliza la fecha calendario para la parte anterior a `T` y va
 | Comando | Función |
 | --- | --- |
 | `npm run lint` | ESLint sobre el proyecto. |
-| `./node_modules/.bin/tsc --noEmit --incremental false` | Comprobación completa de tipos, incluidas pruebas; no hay script `typecheck`. |
+| `npm run typecheck` | Comprobación completa de tipos, incluidas pruebas (`tsc --noEmit`). |
 | `npm test` | Pruebas unitarias y de componentes con Vitest, excluyendo reglas. |
 | `npm run test:watch` | Pruebas unitarias en modo observación. |
 | `npm run test:rules` | Arranca el emulador, prueba reglas y consistencia transaccional de la cuenta, y lo detiene. |
@@ -203,7 +203,7 @@ La comprobación reutiliza la fecha calendario para la parte anterior a `T` y va
 
 Las pruebas de reglas usan `demo-presupuesto` y Firestore en `127.0.0.1:8080`. El emulador también necesita sus puertos auxiliares libres y puede descargar su binario la primera vez. No despliegan reglas ni modifican el proyecto Firebase real.
 
-TASK-001: 397 pruebas unitarias y 433 de emulador pasan, al igual que ESLint y el build. La comprobación completa de TypeScript falla con 44 diagnósticos preexistentes en cinco archivos de pruebas, detallados en [ROADMAP.md](ROADMAP.md). El build de Next no sustituye esa comprobación. La compilación utiliza Google Fonts y requiere acceso de red para descargar Geist/Geist Mono cuando no estén disponibles localmente.
+TASK-002 corrigió los 44 diagnósticos de tipos detectados en cinco archivos de pruebas durante TASK-001. Ejecuta `npm run typecheck` para comprobar también las pruebas; el build de Next no sustituye esa comprobación. Las causas y la validación están documentadas en [ROADMAP.md](ROADMAP.md). La compilación utiliza Google Fonts y requiere acceso de red para descargar Geist/Geist Mono cuando no estén disponibles localmente.
 
 Las pruebas de evaluación push también se ejecutan con `npm run test:rules`: usan Firestore emulado y mensajería simulada, sin enviar notificaciones reales. Cubren deduplicación, dispositivos inválidos, reintentos y ventanas de pago. Los tests y sus fixtures sintéticos se versionan junto con el código; credenciales, logs y resultados generados permanecen fuera de Git.
 

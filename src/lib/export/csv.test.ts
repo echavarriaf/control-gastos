@@ -11,7 +11,7 @@ describe("CSV export options and dates", () => {
     expect(validarOpcionesExportacion(new URLSearchParams({ desde: "2024-01-01", hasta: "2024-12-31" })))
       .toMatchObject({ desde: "2024-01-01", hasta: "2024-12-31", zonaHoraria: "America/New_York", formato: "movimientos" });
   });
-  it.each([
+  it.each<Record<string, string>>([
     { desde: "2026-02-30", hasta: "2026-03-01" }, { desde: "2026-11-03", hasta: "2026-11-02" },
     { desde: "2024-01-01", hasta: "2025-01-01" }, { desde: "2026-11-01", hasta: "2026-11-30", zonaHoraria: "invalid/zone" },
     { desde: "2026-11-01", hasta: "2026-11-30", formato: "xlsx" },

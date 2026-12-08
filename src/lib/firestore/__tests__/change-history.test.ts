@@ -25,7 +25,9 @@ beforeAll(async () => {
   } });
 });
 beforeEach(async () => {
-  await env.clearFirestore(); state.client = env.authenticatedContext(uid).firestore();
+  await env.clearFirestore();
+  // Modular references expose the delegate of the authenticated compat client.
+  state.client = collection(env.authenticatedContext(uid).firestore(), "users").firestore;
   await env.withSecurityRulesDisabled(async context => {
     for (const user of [uid, "other"]) await setDoc(doc(context.firestore(), "allowedUsers", user), { activo: true });
     await setDoc(doc(context.firestore(), "users", uid, "tarjetasCredito", "card"), { nombre: "Visa" });

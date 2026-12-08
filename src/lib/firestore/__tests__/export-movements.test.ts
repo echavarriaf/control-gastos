@@ -106,7 +106,8 @@ describe("Financial CSV export API", () => {
     expect((await GET(request())).status).toBe(403);
   });
   it("rejects invalid dates and unsupported formats without producing a download", async () => {
-    for (const params of [{ desde: "2026-02-30" }, { desde: "2020-01-01" }, { formato: "xlsx" }]) {
+    const casos: Record<string, string>[] = [{ desde: "2026-02-30" }, { desde: "2020-01-01" }, { formato: "xlsx" }];
+    for (const params of casos) {
       const result = await GET(request(params)); expect(result.status).toBe(400);
       expect(result.headers.get("Content-Type")).toContain("application/json");
       expect(result.headers.get("Content-Disposition")).toBeNull();
