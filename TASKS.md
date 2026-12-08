@@ -6,12 +6,12 @@ Este archivo es la fuente autoritativa del estado de tareas. Última revisión: 
 
 - **Último baseline verificado:** TASK-004 en `2d3c17802a5de0606f8e17c8777d36437c64ab86`, cierre publicado `37b7cab91d9d6d001dbda1434b68c56e18dcdec6`. Cambios locales TASK-005 validados: 423 unitarias, 444 Firestore, TypeScript 0, lint/build/diff correctos.
 - **Modo continuo:** ACTIVO por instrucción explícita del usuario, persistente entre sesiones hasta pausa/revocación. Autoriza definir e implementar tareas sucesivas desde requisitos existentes; no autoriza commit/push, Firebase, merges a main, despliegues de producción, reescritura de historial ni cambios a datos financieros de producción.
-- **Tarea actual:** TASK-005, VALIDATED, en `fix/push-financial-calculations`; base `37b7cab91d9d6d001dbda1434b68c56e18dcdec6`, dependencia TASK-004 publicada y árbol limpio verificados.
+- **Tarea actual:** TASK-005, COMPLETED, en `fix/push-financial-calculations`; base `37b7cab91d9d6d001dbda1434b68c56e18dcdec6`, dependencia TASK-004 publicada y árbol limpio verificados.
 - **Última tarea validada:** TASK-005, pendiente de aprobación Git.
-- **Última tarea completada:** TASK-004, commit `2d3c17802a5de0606f8e17c8777d36437c64ab86`, publicación remota verificada el 2026-12-08.
+- **Última tarea completada:** TASK-005, `1bc973e9fc263678e2657dbba34fa15ad6a315ab`, remoto confirmado el 2026-12-08.
 - **Próxima candidata:** TASK-006/F-05, PLANNED, después de publicar TASK-005; no iniciada.
 - **Tareas `BLOCKED`:** ninguna; TASK-006 a TASK-010 esperan especificación y dependencias. TASK-005 está VALIDATED, esperando aprobación Git.
-- **Publicación Git pendiente:** TASK-005 al quedar validada; TASK-004 y su seguimiento `37b7cab` ya publicados/verificados. No hay permiso para publicar TASK-005 todavía.
+- **Publicación Git pendiente:** ninguna después de publicar este seguimiento autorizado; verificar el hash remoto y árbol limpio antes de iniciar TASK-006.
 - **Publicación Firebase pendiente:** ninguna verificada para estas tareas. Las tareas futuras no tienen recursos implementados que publicar; reevaluar cuando se especifiquen/implementen. El estado de publicaciones históricas ajenas a este registro no se verificó (F-10); no se presume `DEPLOYED`.
 - **Cambios locales:** exclusivamente selección de datos push de TASK-005, nueve casos de regresión y documentación; sin cambios de reglas o datos de producción.
 
@@ -54,7 +54,7 @@ No incrustar un hash futuro en su propio commit. Tras verificar el push, guardar
 | TASK-002 | TypeScript baseline stabilization | P1 | COMPLETED | F-04 | TASK-001 |
 | TASK-003 | Correct pending credit-card purchase reservations | P1 | COMPLETED | F-01 | TASK-002 |
 | TASK-004 | Correct external pending-payment reservations | P1 | COMPLETED | F-02 | TASK-003 |
-| TASK-005 | Correct push notification financial calculations | P1 | VALIDATED | F-03 | TASK-004 |
+| TASK-005 | Correct push notification financial calculations | P1 | COMPLETED | F-03 | TASK-004 |
 | TASK-006 | Validate credit-card ownership in fixed-payment edits | P1 | PLANNED | F-05 | TASK-005 |
 | TASK-007 | Strengthen financial audit guarantees | P2 | PLANNED | F-06 | TASK-006 |
 | TASK-008 | Display pending and projected card amounts | P2 | PLANNED | F-07 | TASK-007 |
@@ -124,17 +124,17 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 
 ## TASK-005
 
-- **Título / prioridad / estado:** Correct push notification financial calculations / P1 / VALIDATED.
+- **Título / prioridad / estado:** Correct push notification financial calculations / P1 / COMPLETED.
 - **Hallazgos / dependencias:** F-03 / TASK-004 COMPLETED.
 - **Objetivo:** paridad de datos financieros oficiales para recordatorios de tarjeta.
 - **Alcance:** `push/repository.ts` y regresiones de emulador; sin rediseñar entrega/deduplicación o consumo variable.
 - **Requisitos:** excluir compras y pagos explícitamente pendientes usando normalización/definición central del dominio; legacy sin estado sigue contabilizado. Cargar pagos fijos con método tarjeta, ID prefijado y orden conservador de inicio de día igual al timeline oficial. Otros métodos no generan deuda de tarjeta.
 - **Aceptación:** saldos y cobertura push coinciden con dominio UI en casos posted/pending/legacy; pagos pendientes no cubren principal; compras pendientes no originan alertas; fijos contabilizados sí originan deuda/adicional; no duplicar notificaciones ni enviar mensajes reales en pruebas.
 - **Validación requerida:** typecheck, unitarias y emulador completos, lint, build y diff. Resultados: typecheck 0; 423 unitarias/34 archivos; 444 Firestore/19 archivos (+9); ESLint, build y diff pasan.
-- **Git:** `fix/push-financial-calculations`, base `37b7cab91d9d6d001dbda1434b68c56e18dcdec6`; sin commit propio/push.
+- **Git:** `fix/push-financial-calculations`, base `37b7cab91d9d6d001dbda1434b68c56e18dcdec6`; commit `1bc973e9fc263678e2657dbba34fa15ad6a315ab`, publicado en `origin/fix/push-financial-calculations` y verificado mediante `git ls-remote`; seguimiento autorizado con la implementación.
 - **Firebase:** NOT_REQUIRED; no cambian reglas, índices o configuración Firebase. El cambio de API necesita el despliegue habitual de aplicación, no ejecutado en esta tarea.
 - **Limitaciones:** cálculos UI/push siguen separados (F-08); esta tarea corrige la selección de datos comprobada en F-03, no una unificación arquitectónica. Entrega FCM real no probada.
-- **Fecha de finalización:** no disponible; pendiente de validación/publicación.
+- **Fecha de finalización:** 2026-12-08; push remoto verificado.
 
 ## TASK-006
 
