@@ -4,6 +4,8 @@ Aplicación privada de presupuesto con ingresos recurrentes y manuales, compromi
 
 Construida con Next.js 16, React 19, TypeScript, Tailwind CSS 4, Firebase Authentication, Firestore y Firebase Cloud Messaging. Las versiones y comandos exactos están en [package.json](package.json).
 
+El baseline auditado es `6dab6c7618cd1f7013985e8aafddc2cce11608bc`. Consulta el [inventario, riesgos y roadmap](ROADMAP.md) y los [hitos verificados](CHANGELOG.md). La auditoría comprueba el repositorio local, no el estado desplegado. Las reglas de trabajo, las aprobaciones y la creación obligatoria de una rama dedicada antes de cada funcionalidad, corrección o refactorización sustancial están en [AGENTS.md](AGENTS.md).
+
 ## Requisitos
 
 - Node.js 22 o superior y npm.
@@ -61,15 +63,15 @@ Sin `--execute`, el script muestra los cambios previstos. Añade esa opción ún
 - **Cuenta de gastos:** representa efectivo bancario. Parte de un saldo inicial y su fecha; incluye depósitos, gastos bancarios, pagos fijos bancarios, pagos reales a tarjetas y movimientos manuales.
 - **Recalibración:** conserva identificadores de movimientos ya incluidos en la fotografía del saldo para evitar contabilizarlos nuevamente. Los registros históricos se conservan.
 - **Tarjetas:** una compra contabilizada aumenta deuda sin descontar inmediatamente efectivo del banco. Un pago contabilizado reduce deuda y, cuando sale de la cuenta configurada, también su efectivo.
-- **Compras pendientes:** se muestran por separado y no afectan el saldo oficial ni la reserva bancaria hasta contabilizarse. Las compras históricas de tarjeta sin `estadoTarjeta` se interpretan como contabilizadas.
+- **Compras pendientes:** el saldo oficial las excluye y el historial las identifica; se pueden contabilizar editando el mismo movimiento. Las compras históricas de tarjeta sin `estadoTarjeta` se interpretan como contabilizadas. **Discrepancia abierta:** el código actual sí añade compras pendientes a la reserva bancaria, contrario a la regla requerida de no afectar el disponible hasta contabilizarse. Las métricas pendientes/proyectadas existen en dominio, pero faltan en la vista resumen de tarjetas. Véanse F-01 y F-07 del roadmap.
 - **Disponible real:** `saldoActual - totalComprometido`, donde `totalComprometido = reservasFijas + tarjetasReservadas - solapamiento + ahorroApartado`. Las reservas respetan la quincena presupuestaria y las ventanas de pago de tarjetas; no equivalen a toda la deuda existente. Solo se reserva el importe apartado en metas, no sus objetivos sin financiar.
 - **Pagos fijos parciales:** mantienen la reserva completa del compromiso hasta completarlo. El solapamiento evita reservar dos veces lo que también corresponda a una tarjeta.
 
 La recalibración lee la cuenta y las cinco colecciones de movimientos dentro de una transacción de Firestore. El saldo base y sus listas se confirman juntos o no se guarda ninguno. Las cuentas antiguas que necesitan completar esas listas también se actualizan dentro de una transacción, para que una lectura no sobrescriba una recalibración concurrente. Si coinciden dos recalibraciones, se procesan como operaciones completas; la que se confirme al final determina la fotografía vigente.
 
-Las reglas de negocio y compatibilidad se detallan en [AGENTS.md](AGENTS.md). Los cálculos principales están en `src/lib/budget/` y los resúmenes de tarjetas en `src/hooks/useCreditCardSummaries.ts`.
+Las reglas de negocio y compatibilidad se detallan en [AGENTS.md](AGENTS.md). Los cálculos principales están en `src/lib/budget/`, incluidos `credit-cards/` y `expense-account/`; `src/hooks/useCreditCardSummaries.ts` conecta el dominio con React.
 
-Al registrar o editar un pago a tarjeta se puede elegir la cuenta configurada u **Otra cuenta externa**. El origen externo reduce la deuda al contabilizarse, sin descontar efectivo de la cuenta configurada ni incluirse en su recalibración. No administra un saldo externo. El historial muestra el origen y los pagos anteriores sin `origenFondos` conservan la cuenta configurada como origen. El campo opcional acepta `cuenta_gastos` o `cuenta_externa`; publicar estas reglas de Firestore es necesario antes de guardar pagos desde la nueva versión.
+Al registrar o editar un pago a tarjeta se puede elegir la cuenta configurada u **Otra cuenta externa**. El origen externo reduce la deuda al contabilizarse, sin descontar efectivo de la cuenta configurada ni incluirse en su recalibración. No administra un saldo externo. El historial muestra el origen y los pagos anteriores sin `origenFondos` conservan la cuenta configurada como origen. El campo opcional acepta `cuenta_gastos` o `cuenta_externa`; el código de reserva todavía incluye pagos externos pendientes (F-02). Las reglas compatibles deben estar publicadas antes de usar el campo; esta auditoría no verificó si ya lo están.
 
 ### Historial de cambios
 
@@ -142,13 +144,16 @@ src/contexts/             Estado de autenticación
 src/hooks/                Suscripciones, operaciones y resúmenes
 src/lib/budget/           Tipos, normalización y cálculos financieros
 src/lib/firestore/        Rutas por usuario y pruebas de reglas
+src/lib/history/          Escrituras auditadas, lectura e imágenes de cambios
+src/lib/movement-trash/   Eliminación y restauración transaccional
+src/lib/export/           Lectura de movimientos y generación CSV
 src/lib/push/             Evaluación y envío de alertas del servidor
 scripts/                  Administración y mantenimiento explícito
 public/                   Recursos y service worker de notificaciones
 firestore.rules           Validación y aislamiento de datos
 ```
 
-Los documentos financieros residen bajo `users/{uid}/`: `gastos`, `pagosTarjeta`, `pagosFijos`, `compromisosFijos`, `tarjetasCredito`, `categoriasTarjeta`, `ingresos`, `movimientosCuenta`, `configuracion` y `cuentas`. Los dispositivos y estados de alertas también pertenecen al usuario. El SDK cliente construye las rutas privadas mediante `src/lib/firestore/user-paths.ts`.
+Los documentos financieros residen bajo `users/{uid}/`: `gastos`, `pagosTarjeta`, `pagosFijos`, `compromisosFijos`, `tarjetasCredito`, `categoriasTarjeta`, `ingresos`, `movimientosCuenta`, `metasAhorro`, `historialCambios`, `papeleraMovimientos`, `configuracion` y `cuentas`. Los dispositivos y estados de alertas también pertenecen al usuario. El SDK cliente construye las rutas privadas mediante `src/lib/firestore/user-paths.ts`; cuentas y papelera se gestionan mediante API servidor.
 
 Firebase Admin omite las reglas de Firestore; sus rutas deben autenticar y autorizar cada solicitud. La configuración de la cuenta se gestiona desde `/api/account/expense`.
 
@@ -188,6 +193,7 @@ La comprobación reutiliza la fecha calendario para la parte anterior a `T` y va
 | Comando | Función |
 | --- | --- |
 | `npm run lint` | ESLint sobre el proyecto. |
+| `./node_modules/.bin/tsc --noEmit --incremental false` | Comprobación completa de tipos, incluidas pruebas; no hay script `typecheck`. |
 | `npm test` | Pruebas unitarias y de componentes con Vitest, excluyendo reglas. |
 | `npm run test:watch` | Pruebas unitarias en modo observación. |
 | `npm run test:rules` | Arranca el emulador, prueba reglas y consistencia transaccional de la cuenta, y lo detiene. |
@@ -197,7 +203,11 @@ La comprobación reutiliza la fecha calendario para la parte anterior a `T` y va
 
 Las pruebas de reglas usan `demo-presupuesto` y Firestore en `127.0.0.1:8080`. El emulador también necesita sus puertos auxiliares libres y puede descargar su binario la primera vez. No despliegan reglas ni modifican el proyecto Firebase real.
 
+TASK-001: 397 pruebas unitarias y 433 de emulador pasan, al igual que ESLint y el build. La comprobación completa de TypeScript falla con 44 diagnósticos preexistentes en cinco archivos de pruebas, detallados en [ROADMAP.md](ROADMAP.md). El build de Next no sustituye esa comprobación. La compilación utiliza Google Fonts y requiere acceso de red para descargar Geist/Geist Mono cuando no estén disponibles localmente.
+
 Las pruebas de evaluación push también se ejecutan con `npm run test:rules`: usan Firestore emulado y mensajería simulada, sin enviar notificaciones reales. Cubren deduplicación, dispositivos inválidos, reintentos y ventanas de pago. Los tests y sus fixtures sintéticos se versionan junto con el código; credenciales, logs y resultados generados permanecen fuera de Git.
+
+Hay una brecha abierta de paridad de tarjetas: la carga push no filtra transacciones pendientes y omite cargos de pagos fijos a tarjetas (F-03). Las pruebas actuales no garantizan esos casos.
 
 Hay excepciones locales documentadas a `react-hooks/set-state-in-effect` en cargas iniciales y reinicios de datos por sesión. La regla sigue activa donde no existe una excepción local o una configuración previa en `eslint.config.mjs`.
 
@@ -210,10 +220,10 @@ El repositorio incluye configuración para Vercel. Configura allí las variables
 El despliegue de Next.js no publica las reglas de Firestore. Después de comprobarlas, su publicación es una operación independiente:
 
 ```bash
-npx firebase deploy --only firestore:rules --project TU_PROJECT_ID
+npm run deploy:rules -- --project PROYECTO_VERIFICADO
 ```
 
-Revisa el proyecto destino antes de ejecutar el comando.
+Verifica primero el proyecto destino y las reglas pendientes de tareas anteriores. No hay `.firebaserc` versionado. Después de validar, solicita aprobación explícita según AGENTS §22 y espera la respuesta antes de publicar únicamente los recursos aprobados. Commit/push no autorizan despliegues Firebase. TASK-001 solo cambia documentación y no requiere publicación.
 
 ## Mantenimiento
 

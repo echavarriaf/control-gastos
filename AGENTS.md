@@ -53,6 +53,8 @@ Inspect `package.json` before assuming exact dependency versions.
 
 ## Act directly
 
+Before starting any new feature, bug fix, or substantial refactor, inspect Git status and create a dedicated Git branch with a descriptive name. Preserve existing user changes. If the intended branch already exists, inspect its state before switching or continuing. Do not implement directly on `main`. Creating a branch does not authorize committing, pushing, or publishing Firebase resources.
+
 For normal development tasks:
 
 - inspect the relevant files;
@@ -399,13 +401,15 @@ When the card enters the payment window, the existing payment-calendar logic det
 
 ---
 
-# 16. Credit-card pending transactions — current feature
+# 16. Credit-card pending transactions — verified baseline
 
-Current active work:
+TASK-001 inspected commit `6dab6c7618cd1f7013985e8aafddc2cce11608bc`. The verified inventory, open findings and priorities are in [ROADMAP.md](ROADMAP.md); recorded implementation milestones are in [CHANGELOG.md](CHANGELOG.md).
 
-## 2B.3 — Pending credit-card transactions
+Pending transaction types, normalization, persistence, state selection, history badges and state editing already exist. Official card summaries separate posted and pending amounts. Do not rebuild those features.
 
-Goal:
+The feature is only partially compliant with the rules below: `src/lib/budget/credit-cards/summary.ts` includes pending purchases in `montoReservarCuenta`, and push normalization does not filter pending transactions. The card summary UI also lacks pending/projected metrics and an aggregate pending total. These are open findings, not approved changes to the business rules. Resolve them through the roadmap with focused regression tests.
+
+Required behavior:
 
 Allow the user to register transactions that are still shown as pending by the card issuer.
 
@@ -470,84 +474,14 @@ The normalization layer should provide compatibility.
 
 ---
 
-# 19. 2B.3 implementation sequence
+# 19. Pending transactions — existing implementation and remaining work
 
-Work incrementally.
+- Domain/persistence: `EstadoTransaccionTarjeta`, expense/payment models, legacy normalization and explicit rules already exist.
+- Calculations: `useCreditCardSummaries.ts` delegates to `src/lib/budget/credit-cards/`; `summary.ts` separates posted/pending transactions and exposes `comprasPendientes`, `pagosPendientes` and `saldoProyectado`. The bank reservation discrepancy remains open; passing tests currently preserve that discrepancy.
+- UI: `VariableMovementForm.tsx` selects the state (default `contabilizada`), and `VariableMovementsSection.tsx` shows badges. Per-card pending/projected metrics and an aggregate pending metric remain absent from `CreditCardsView.tsx`.
+- Confirmation: editing an existing movement changes its state through `useBudgetData.actualizarMovimiento`, using the audited update helper without deleting/recreating the document. There is no separate one-click confirmation action in the current movement list.
 
-## 2B.3A — Domain/persistence
-
-Add:
-
-`EstadoTransaccionTarjeta`
-
-to the budget domain.
-
-Extend:
-
-- `GastoVariable`
-- `NuevoGastoVariable`
-
-Persist `estadoTarjeta` in `useBudgetData`.
-
-Historical documents without the field must normalize to `"contabilizada"` when they represent credit-card transactions.
-
-Non-card expenses should use `null`.
-
-Update Firestore rules.
-
-Do not change calculations yet during 2B.3A.
-
-## 2B.3B — Calculations
-
-Update `useCreditCardSummaries.ts`.
-
-Separate:
-
-- posted/contabilized purchases;
-- pending purchases.
-
-Pending purchases must be excluded from all official card timelines and balances.
-
-Expose useful derived fields, for example:
-
-- `comprasPendientes`
-- `cantidadComprasPendientes`
-- `saldoProyectado`
-
-Use the existing naming style where possible.
-
-## 2B.3C — UI
-
-Add transaction state selection when recording a credit-card expense.
-
-Suggested choices:
-
-- Contabilizada
-- Pendiente
-
-Default:
-
-`Contabilizada`
-
-unless existing UX makes a different choice clearly preferable.
-
-Display per-card information such as:
-
-- Saldo actual
-- Pendiente
-- Saldo proyectado
-
-Also show an aggregate pending amount in the credit-card summary.
-
-Clearly differentiate pending money from official debt.
-
-## 2B.3D — Confirmation action
-
-Allow a pending transaction to be changed to contabilized without deleting and recreating it.
-
-Use a direct Firestore update.
-
-After confirmation, all dependent calculations should update automatically through existing real-time listeners.
+Keep state changes atomic with their history entry and preserve the original creation timestamp. Real-time listeners must update dependent calculations. Fixed payments are immediately posted and have no pending state. See [ROADMAP.md](ROADMAP.md) for the next scoped tasks; request Git upload approval after each completed and validated task.
 
 ---
 
@@ -1098,27 +1032,15 @@ The user decides whether the completed change should be uploaded.
 
 ---
 
-# 45. Current priority
+# 45. Current roadmap and baseline
 
-The current development priority is:
+Use [ROADMAP.md](ROADMAP.md) as the prioritized work list. Inspect the current tree before choosing a task; the baseline is not proof of deployed behavior.
 
-**2B.3 — Pending credit-card transactions**
+Savings goals, cash-flow projections, bank reconciliation, movement editing, persistent trash/restoration, CSV export and atomic change history already have implementations and tests. Do not recreate them as new features.
 
-Continue from the current working tree.
+TASK-001 identified open issues in pending bank reservations, external pending payment reservations, push parity, fixed-payment reference validation, audit enforcement boundaries and full TypeScript validation. No production fixes were authorized by that documentation audit.
 
-Do not rebuild older completed work.
-
-The intended sequence is:
-
-1. 2B.3A — types, normalization, persistence, Firestore rules;
-2. 2B.3B — card calculations;
-3. 2B.3C — UI;
-4. 2B.3D — mark pending transaction as contabilized;
-5. run regression tests for cards and Expense Account.
-
-After EACH completed and validated step above, ask whether the user wants that step committed and pushed to Git before beginning the next one.
-
-Do not skip backwards compatibility.
+Create a dedicated branch before new implementation work. Preserve backwards compatibility and the financial rules above. After EACH completed and validated task, ask whether the user wants it committed and pushed before beginning the next one. Firebase publication requires its separate approval under section 22.
 
 ---
 
