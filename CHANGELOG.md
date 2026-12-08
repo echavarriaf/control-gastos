@@ -83,3 +83,11 @@ Validación TASK-004: 423 unitarias, 435 Firestore, cero diagnósticos TypeScrip
 - Nueve casos nuevos en emulador con mensajería simulada; sin publicación de recursos Firebase.
 
 Validación TASK-005: 423 unitarias, 444 de emulador, cero diagnósticos TypeScript, ESLint/build/diff correctos. Pendiente de autorización Git.
+
+## TASK-006 — pertenencia de tarjeta al editar pagos fijos
+
+- Update reutiliza la misma comprobación de referencia privada de tarjeta que create; sin cambiar fórmulas, esquema o historial.
+- Ocho regresiones de edición propias/ajenas/inexistentes, cambios de método, legacy, UID y creación inmutable. Registros históricos conservados; sin validación nueva de existencia del compromiso.
+- Publicación Firebase pendiente de autorización, exclusivamente reglas de Firestore en el proyecto verificado.
+
+Validación TASK-006: 423 unitarias, 452 Firestore (+8), TypeScript 0 tras repetir secuencialmente sin caché por incidencia local `.next`, ESLint/build/diff correctos. Git y Firebase pendientes de aprobaciones independientes.

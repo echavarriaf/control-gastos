@@ -1318,6 +1318,7 @@ function pagoFijoValido(data) {
     && pagoFijoValido(
       request.resource.data
     )
+    && tarjetaIdUsuarioValido(request.resource.data.get("tarjetaId", null), userId)
     && request.resource.data.creadoEn ==
       resource.data.creadoEn
     && request.resource.data.actualizadoEn

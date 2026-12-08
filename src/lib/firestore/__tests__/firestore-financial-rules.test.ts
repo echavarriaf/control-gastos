@@ -3,6 +3,7 @@ import {
     beforeAll,
     beforeEach,
     describe,
+    expect,
     it,
 } from "vitest";
 
@@ -15,6 +16,8 @@ import {
 
 import {
     doc,
+    getDoc,
+    updateDoc,
     setDoc,
     Timestamp,
 } from "firebase/firestore";
@@ -679,6 +682,54 @@ describe.sequential(
                 );
             },
         );
+
+        describe("fixed-payment editing references", () => {
+            it.each([CARD_B, "missing-card"])("rejects edited foreign or missing card %s without mutating the record", async tarjetaId => {
+                const ref = doc(dbUsuario(USER_A), "users", USER_A, "pagosFijos", "edit");
+                await setDoc(ref, pagoFijoBase());
+                const before = (await getDoc(ref)).data();
+                await assertFails(updateDoc(ref, { metodo: "tarjeta", tarjetaId, estadoTarjeta: "contabilizada", actualizadoEn: Timestamp.now() }));
+                expect((await getDoc(ref)).data()).toEqual(before);
+            });
+            it("accepts an owned existing card and preserves creation time", async () => {
+                const ref = doc(dbUsuario(USER_A), "users", USER_A, "pagosFijos", "edit");
+                await setDoc(ref, pagoFijoBase());
+                const original = (await getDoc(ref)).data()?.creadoEn;
+                await assertSucceeds(updateDoc(ref, { metodo: "tarjeta", tarjetaId: CARD_A, estadoTarjeta: "contabilizada", actualizadoEn: Timestamp.now() }));
+                expect((await getDoc(ref)).data()).toMatchObject({ metodo: "tarjeta", tarjetaId: CARD_A, creadoEn: original });
+                await assertSucceeds(updateDoc(ref, { monto: 125, actualizadoEn: Timestamp.now() }));
+            });
+            it("accepts a card payment converted to bank method with null references", async () => {
+                const ref = doc(dbUsuario(USER_A), "users", USER_A, "pagosFijos", "edit");
+                await setDoc(ref, pagoFijoBase({ metodo: "tarjeta", tarjetaId: CARD_A, estadoTarjeta: "contabilizada" }));
+                await assertSucceeds(updateDoc(ref, { metodo: "transferencia", tarjetaId: null, estadoTarjeta: null, actualizadoEn: Timestamp.now() }));
+            });
+            it("rejects a bank method retaining a card reference", async () => {
+                const ref = doc(dbUsuario(USER_A), "users", USER_A, "pagosFijos", "edit");
+                await setDoc(ref, pagoFijoBase({ metodo: "tarjeta", tarjetaId: CARD_A, estadoTarjeta: "contabilizada" }));
+                await assertFails(updateDoc(ref, { metodo: "transferencia", actualizadoEn: Timestamp.now() }));
+            });
+            it("preserves legacy bank payments without optional card fields or existing commitment document", async () => {
+                const ref = doc(dbUsuario(USER_A), "users", USER_A, "pagosFijos", "legacy");
+                const legacy = pagoFijoBase();
+                const { tarjetaId, estadoTarjeta, ...datos } = legacy;
+                expect(tarjetaId).toBeNull(); expect(estadoTarjeta).toBeNull();
+                await setDoc(ref, datos);
+                await assertSucceeds(updateDoc(ref, { monto: 125, actualizadoEn: Timestamp.now() }));
+            });
+            it("rejects another user's edit even when their own card exists", async () => {
+                const ref = doc(dbUsuario(USER_A), "users", USER_A, "pagosFijos", "edit");
+                await setDoc(ref, pagoFijoBase());
+                await assertFails(updateDoc(doc(dbUsuario(USER_B), "users", USER_A, "pagosFijos", "edit"),
+                    { metodo: "tarjeta", tarjetaId: CARD_B, estadoTarjeta: "contabilizada", actualizadoEn: Timestamp.now() }));
+            });
+            it("still rejects creation timestamp changes on an otherwise valid owned reference", async () => {
+                const ref = doc(dbUsuario(USER_A), "users", USER_A, "pagosFijos", "edit");
+                await setDoc(ref, pagoFijoBase());
+                await assertFails(updateDoc(ref, { metodo: "tarjeta", tarjetaId: CARD_A, estadoTarjeta: "contabilizada",
+                    creadoEn: Timestamp.fromMillis(1), actualizadoEn: Timestamp.now() }));
+            });
+        });
 
         describe(
             "pagos fijos",
