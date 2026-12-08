@@ -6,13 +6,13 @@ Este archivo es la fuente autoritativa del estado de tareas. Última revisión: 
 
 - **Último baseline verificado:** TASK-006 `911372725819efa8bcbe17693634353283575141` publicada/verificada: 423 unitarias, 452 Firestore, TypeScript 0 tras build, ESLint/build/diff correctos.
 - **Modo continuo:** ACTIVO por instrucción explícita del usuario, persistente entre sesiones hasta pausa/revocación. Autoriza definir e implementar tareas sucesivas desde requisitos existentes; no autoriza commit/push, Firebase, merges a main, despliegues de producción, reescritura de historial ni cambios a datos financieros de producción.
-- **Tarea actual:** TASK-006, COMPLETED en Git; Firebase pendiente, rama `fix/fixed-payment-card-ownership`, base `1f166c17bbc2e6e9d7d9c0a337c91b0c0f4b6beb` con TASK-005 y cierre publicados/verificados.
-- **Última tarea validada:** TASK-006; Git publicado y Firebase pendiente.
+- **Tarea actual:** TASK-006, COMPLETED en Git y Firebase, rama `fix/fixed-payment-card-ownership`, base `1f166c17bbc2e6e9d7d9c0a337c91b0c0f4b6beb` con TASK-005 y cierre publicados/verificados.
+- **Última tarea validada:** TASK-006; Git y reglas Firebase publicados/verificados.
 - **Última tarea completada:** TASK-006, `911372725819efa8bcbe17693634353283575141`, remoto confirmado el 2026-12-08.
-- **Próxima candidata:** TASK-011, P1/PLANNED; dependencia TASK-006 completada en Git. Espera decisión Firebase de TASK-006 antes de iniciar implementación.
-- **Tareas `BLOCKED`:** ninguna; TASK-006 espera aprobación de publicación, TASK-011 y TASK-007 a TASK-010 esperan especificación/dependencias.
-- **Publicación Git pendiente:** ninguna de TASK-006; implementación y cierre remoto `7d5cae888ff22a02ebb5b67924467e4fa0c3b85b` verificados. Registro independiente TASK-011 y comparación remota locales, pendientes de autorización Git.
-- **Publicación Firebase pendiente:** TASK-006, reglas Firestore, PENDING_APPROVAL. Proyecto verificado en configuración cliente/Admin: `control-gastos-f89e4`. Sin índices ni otros recursos nuevos. Comparación de solo lectura verificada: única diferencia frente al remoto es TASK-006; detalles al final.
+- **Próxima candidata:** TASK-011, P1/PLANNED; dependencia TASK-006 completada en Git. Publicaciones de TASK-006 resueltas; lista para investigación técnica.
+- **Tareas `BLOCKED`:** ninguna; TASK-006 publicada también en Firebase, TASK-011 y TASK-007 a TASK-010 esperan especificación/dependencias.
+- **Publicación Git pendiente:** registro TASK-011 publicado/verificado en `8c14550adc4a8077435f0fd7676128d2afe87b27`, `origin/docs/register-independent-payment-states`; este seguimiento documental registra las publicaciones autorizadas.
+- **Publicación Firebase pendiente:** ninguna. TASK-006 DEPLOYED en `control-gastos-f89e4`; coincidencia exacta del archivo remoto/local verificada por lectura.
 - **Cambios locales:** solo TASKS.md y ROADMAP.md en `docs/register-independent-payment-states`: registro TASK-011 y evidencia remota; sin cambios de producción.
 
 ## Estados y operación
@@ -147,9 +147,9 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 - **Aceptación:** propia existente permite edición y cambio válido a transferencia; ajena/inexistente rechaza sin mutar; banco con referencia inválida rechaza; legacy sin campos opcionales y sin documento de compromiso admite edición; UID ajeno y cambio de creación rechazan.
 - **Validación requerida:** typecheck, unitarias y emulador completos, lint, build, diff. Resultados: 423 unitarias, 452 Firestore (+8), TypeScript sin caché 0 tras build, ESLint/build/diff correctos.
 - **Git:** `fix/fixed-payment-card-ownership`, base `1f166c17bbc2e6e9d7d9c0a337c91b0c0f4b6beb`; commit `911372725819efa8bcbe17693634353283575141` publicado en `origin/fix/fixed-payment-card-ownership`; `git ls-remote --heads origin fix/fixed-payment-card-ownership` confirmó el mismo hash el 2026-12-08.
-- **Firebase:** PENDING_APPROVAL; solo `firestore:rules`, archivo completo vigente `firestore.rules`, proyecto `control-gastos-f89e4` coincidente en configuración cliente/Admin. Publicar con `npm run deploy:rules -- --project control-gastos-f89e4` únicamente tras aprobación independiente. Ninguna nueva publicación Firebase de TASK-001 a TASK-005; la comparación remota posterior confirmó que las reglas legacy de ahorro/historial ya coinciden; solo falta la comprobación de TASK-006.
-- **Limitaciones:** referencias huérfanas deberán corregirse a tarjeta válida o método sin tarjeta antes de editar; registros previos no se migran ni borran. Existencia de compromiso referenciado permanece fuera de alcance para preservar legacy. La protección nueva no está publicada aún.
-- **Fecha de finalización:** 2026-12-08 (Git verificado; Firebase no desplegado).
+- **Firebase:** DEPLOYED; solo `firestore:rules`, archivo completo vigente `firestore.rules`, proyecto `control-gastos-f89e4` coincidente en configuración cliente/Admin. Publicar con `npm run deploy:rules -- --project control-gastos-f89e4` únicamente tras aprobación independiente. Ninguna nueva publicación Firebase de TASK-001 a TASK-005; la comparación remota posterior confirmó que las reglas legacy de ahorro/historial ya coinciden; solo falta la comprobación de TASK-006.
+- **Limitaciones:** referencias huérfanas deberán corregirse a tarjeta válida o método sin tarjeta antes de editar; registros previos no se migran ni borran. Existencia de compromiso referenciado permanece fuera de alcance para preservar legacy. La protección nueva está publicada y verificada.
+- **Fecha de finalización:** 2026-12-08 (Git y Firebase verificados).
 
 ## TASK-007
 
@@ -263,3 +263,9 @@ Incidencia local durante validación TASK-006: typecheck ejecutado junto al buil
 Consulta de solo lectura a Firebase Rules API del proyecto `control-gastos-f89e4`, release `cloud.firestore`, ruleset `4a92f261-d77e-4773-9952-6d82b793e7ff`, actualizado `2026-11-03T14:16:12.069049Z`. Comparación completa con el archivo local: una sola línea adicional en update de `users/{userId}/pagosFijos/{pagoFijoId}`: `tarjetaIdUsuarioValido(request.resource.data.get("tarjetaId", null), userId)`. No hay otras diferencias pendientes, incluidas reglas previas de ahorro/historial.
 
 Efecto al publicar: rechazar ediciones cliente que dejen tarjeta ajena/inexistente; permitir tarjeta propia válida y métodos sin tarjeta compatibles con legacy. Una referencia huérfana existente deberá corregirse antes de guardar. No migra documentos, no cambia cálculos ni restringe directamente escrituras Admin. La protección aún no está activa remotamente. Firebase sigue PENDING_APPROVAL; no se desplegó nada. Publicación Git de TASK-006 y su cierre verificada en `origin/fix/fixed-payment-card-ownership`, HEAD `7d5cae888ff22a02ebb5b67924467e4fa0c3b85b`.
+
+### Publicaciones autorizadas verificadas — 2026-12-08
+
+Registro TASK-011: commit `8c14550adc4a8077435f0fd7676128d2afe87b27` publicado con upstream `origin/docs/register-independent-payment-states`; `git ls-remote` confirmó el hash. Solo TASKS.md y ROADMAP.md.
+
+TASK-006 Firebase: autorización explícita del usuario para publicar exclusivamente reglas en `control-gastos-f89e4`. `npm run deploy:rules -- --project control-gastos-f89e4` terminó con compilación y release correctos. Lectura posterior del release `cloud.firestore`: ruleset `5156459e-6a70-4710-99c4-2fbc6ac83d7c`, updateTime `2026-12-08T19:49:42.001003Z`; `cmp` confirmó bytes idénticos al `firestore.rules` local. No se publicaron índices ni otros recursos, no se modificaron datos ni se hizo merge a main. La comparación anterior es evidencia previa al despliegue; queda sustituida para el estado actual por esta verificación.
