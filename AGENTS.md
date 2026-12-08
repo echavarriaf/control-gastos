@@ -883,6 +883,8 @@ If the user answers no:
 - leave the working tree unchanged;
 - continue with the next requested task when appropriate.
 
+In continuous development mode, a declined Git publication pauses the sequence with the validated changes preserved. Do not begin another backlog task or mix its changes into the unpublished work.
+
 Do not repeatedly ask about Git while a task is still in progress.
 
 Ask only after the change is fully implemented and validated.
@@ -1034,13 +1036,66 @@ The user decides whether the completed change should be uploaded.
 
 # 45. Current roadmap and baseline
 
-Use [ROADMAP.md](ROADMAP.md) as the prioritized work list. Inspect the current tree before choosing a task; the baseline is not proof of deployed behavior.
+Use [TASKS.md](TASKS.md) as the authoritative operational task registry and [ROADMAP.md](ROADMAP.md) for strategic findings and priorities. Inspect the current tree before choosing a task; the baseline is not proof of deployed behavior. Do not infer a task's Git or Firebase status from a milestone or a resolved finding alone.
 
 Savings goals, cash-flow projections, bank reconciliation, movement editing, persistent trash/restoration, CSV export and atomic change history already have implementations and tests. Do not recreate them as new features.
 
 TASK-001 identified open issues in pending bank reservations, external pending payment reservations, push parity, fixed-payment reference validation, audit enforcement boundaries and full TypeScript validation. No production fixes were authorized by that documentation audit.
 
-Create a dedicated branch before new implementation work. Preserve backwards compatibility and the financial rules above. After EACH completed and validated task, ask whether the user wants it committed and pushed before beginning the next one. Firebase publication requires its separate approval under section 22.
+Create a dedicated branch before new implementation work, based on the latest validated implementation and including all completed dependencies. Preserve backwards compatibility and the financial rules above. After EACH validated task, ask whether the user wants it committed and pushed; resolve publication decisions and pending completion-record updates before automatically continuing in continuous mode. Firebase publication requires its separate approval under section 22.
+
+## Mandatory persistent task management
+
+For every development session:
+
+1. Read AGENTS, [TASKS.md](TASKS.md), ROADMAP, README and CHANGELOG before starting work; inspect TASKS' summary, task record, status definitions and validation evidence.
+2. Inspect the current Git status, branch, latest commit and relevant upstream evidence. Preserve unrelated and previously validated local changes.
+3. Identify unfinished work and pending Git/Firebase publication. A `VALIDATED` task awaiting approval must not be reported as `COMPLETED` or silently abandoned.
+4. Verify dependencies. Normally they must be `COMPLETED`; an explicit user instruction can authorize a scoped task on a preserved `VALIDATED` dependency, with the exception recorded. A `READY` label alone does not satisfy dependencies.
+5. Create a dedicated branch before implementing a new task, including documentation tasks when safe. If local work must accompany the branch, record its origin and ownership; do not mix unrelated files into a commit.
+6. Set the current task to `IN_PROGRESS` when implementation begins. Use only the statuses defined in TASKS; record a concrete blocker or failed command when applicable.
+7. After implementation and required validation, update the task record and the summary. Use `VALIDATED` only when the acceptance criteria and checks are satisfied; use `COMPLETED` only after successful commit and push.
+8. Record exact validation commands/results, scope, remaining limitations and verified dates. Do not fabricate historical evidence, deployment results or passing checks. If required validation fails, use `VALIDATION_FAILED` and resolve/report it before claiming validation.
+9. Ask for explicit permission before committing and pushing, following section 38. A previous task's authorization does not authorize publishing a new task. Inspect the diff and include only the approved scope.
+10. Track Firebase independently with its task publication status and follow section 22: finish and validate first, verify resources/project, ask once and wait for explicit approval. Git publication is not Firebase authorization.
+11. Record the actual resulting implementation commit hash, verified remote push evidence, separate Firebase publication status and completion date after successful publication; then mark the task `COMPLETED`. Request separate explicit authorization for any additional commit/push needed to publish this completion record. Do not presume that authorization from the implementation commit approval.
+12. Identify the next eligible task from TASKS and verify its dependencies. In continuous mode, use ROADMAP, AGENTS, current repository evidence and existing business rules to specify a `PLANNED` task's technical requirements, scope, regression tests, acceptance criteria and validation. Mark it `READY` only when sufficiently defined; never invent material financial/business decisions.
+13. Follow the continuous development policy below. Once publication decisions are resolved and the working tree is ready, automatically start the next eligible task without requesting a separate implementation prompt. Keep tasks sequential; never implement several tasks in one patch or bypass per-task validation/publication approvals.
+
+### Continuous development mode — enabled by the user
+
+The user has authorized sequential backlog implementation, including technical specification of PLANNED tasks from existing requirements. This persistent authorization remains active across sessions until the user pauses, revokes or changes it. It authorizes implementation, not Git/Firebase publication, merges to main, production deployment, history rewriting or production-data changes.
+
+For each task: select it and verify dependencies; derive and record missing technical details from evidence; set `READY`; create a dedicated branch from the latest validated implementation containing completed dependencies; set `IN_PROGRESS`; inspect and implement the smallest correct change; run appropriate tests, full TypeScript validation, complete unit/emulator suites when applicable, ESLint, production build and diff checks; resolve introduced failures; update TASKS, ROADMAP, CHANGELOG and other relevant docs; set `VALIDATED`; report concisely in Spanish and request commit/push approval.
+
+When Git publication is authorized, inspect the final scope, commit/push only that task, verify the actual remote commit, and synchronize TASKS with the resulting implementation hash/evidence and `COMPLETED` status. If publishing that completion record requires an additional commit, request its own authorization and wait. The completion-record commit records the already-known implementation hash; do not create an endless chain of self-hash updates solely to embed the record commit's own hash. Verify that follow-up through Git/remotes. Keep any needed pending follow-up explicit.
+
+Firebase approval is independent and follows section 22. Resolve required Firebase publication decisions before starting another task; never treat Git approval, continuous mode or silence as deployment approval. Once decisions and approved record publication are resolved and the working tree is ready, automatically proceed with the next task. If Git publication is declined, preserve the changes and pause rather than proceeding on unpublished dependencies.
+
+Pause only for:
+
+- required Git publication approval, including a separate completion-record commit;
+- required independent Firebase publication approval;
+- a material financial/business decision that cannot be determined from existing requirements and evidence;
+- a technical blocker that cannot be resolved safely;
+- completion of all eligible tasks;
+- an explicit user request to pause.
+
+Do not request separate permission to start each subsequent task or merely to specify technical details that can be determined from the repository. For a genuine unresolved business decision, document the evidence, decision needed and affected scope before asking. Preserve atomic financial history, user isolation, legacy compatibility and all financial invariants throughout.
+
+The user can start a session with:
+
+> Read AGENTS.md and TASKS.md. Continue with the current task, or identify and implement the next READY task.
+
+If the current work is validated but waiting for publication approval, report that state and request the needed authorization before starting another task. Otherwise, with continuous mode enabled, specify the next PLANNED candidate from evidence and proceed when it becomes READY; pause for a missing material business decision, not merely for a missing task-specific prompt. The initial continuous-mode setup must publish TASK-MGMT-001 and resolve its completion-record publication before starting TASK-004.
+
+Documentation responsibilities:
+
+- `AGENTS.md`: permanent development instructions and financial invariants.
+- `README.md`: application documentation.
+- `ROADMAP.md`: strategic direction, risks, findings and priorities; resolving a finding does not prove a commit/push/deploy.
+- `CHANGELOG.md`: verified implementation milestones and historical evidence, not live operational statuses.
+- `TASKS.md`: authoritative operational status, dependencies, current task, validations, hashes and separate publication tracking. Update its summary and records together; link to it from other documents instead of duplicating live task statuses.
 
 ---
 

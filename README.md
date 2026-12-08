@@ -6,6 +6,8 @@ Construida con Next.js 16, React 19, TypeScript, Tailwind CSS 4, Firebase Authen
 
 El baseline auditado es `6dab6c7618cd1f7013985e8aafddc2cce11608bc`. Consulta el [inventario, riesgos y roadmap](ROADMAP.md) y los [hitos verificados](CHANGELOG.md). La auditoría comprueba el repositorio local, no el estado desplegado. Las reglas de trabajo, las aprobaciones y la creación obligatoria de una rama dedicada antes de cada funcionalidad, corrección o refactorización sustancial están en [AGENTS.md](AGENTS.md).
 
+Para retomar el desarrollo, lee [AGENTS.md](AGENTS.md) y [TASKS.md](TASKS.md). TASKS es el registro operativo autoritativo de tareas, dependencias, validaciones y publicación Git/Firebase; el roadmap conserva los hallazgos estratégicos y el changelog los hitos. Se puede pedir: «Read AGENTS.md and TASKS.md. Continue with the current task, or identify and implement the next READY task.» El modo continuo autorizado permite especificar tareas PLANNED desde reglas existentes e implementarlas secuencialmente sin otro prompt por tarea. Cada publicación Git requiere aprobación, así como cualquier commit adicional del registro de finalización; Firebase se autoriza por separado. Tras resolver esas decisiones y dejar el árbol listo se continúa automáticamente; un rechazo Git pausa la secuencia. Las decisiones materiales de negocio no deducibles deben consultarse.
+
 ## Requisitos
 
 - Node.js 22 o superior y npm.

@@ -2,26 +2,37 @@
 
 Hitos comprobados mediante el historial Git y el árbol en `6dab6c7618cd1f7013985e8aafddc2cce11608bc`. Las fechas son las registradas por Git (`git log --date=short`); no son fechas de despliegue. No se asignan versiones retrospectivas ni se afirma que las funciones estén libres de defectos. El inventario y las limitaciones están en [ROADMAP.md](ROADMAP.md).
 
-## Sin publicar — TASK-003
+El estado operativo y las publicaciones se consultan en [TASKS.md](TASKS.md). Este documento registra hitos; un resultado de validación no acredita por sí solo commit, push ni publicación Firebase.
+
+## Hito documental — TASK-MGMT-001
+
+- Registro persistente TASKS con diez tareas de desarrollo, sus dependencias y esta tarea de gestión; hallazgos enlazados a los IDs existentes del roadmap.
+- Instrucciones permanentes para leer el registro, preservar trabajo local, mantener estados/evidencia y trabajar en rama dedicada desde dependencias completadas. Modo continuo solicitado por el usuario: especificación técnica desde evidencia e implementación secuencial sin un prompt nuevo por tarea.
+- Aprobación Git por tarea y por cualquier commit adicional para publicar el registro de finalización; Firebase independiente. Continuación automática después de resolver las decisiones de publicación y dejar el árbol listo; pausa ante rechazo Git, decisión material indeterminable, bloqueo no resoluble con seguridad, fin de tareas elegibles o pausa explícita.
+- Seguimiento Git y Firebase independiente. Encabezados de TASK-001/TASK-002 corregidos a hitos con sus commits comprobados, sin duplicar estados operativos.
+- Validación documental: IDs únicos, dependencias existentes/acíclicas, estados y referencias coherentes, enlaces locales válidos, invariantes financieros/aprobaciones preservados y archivos de aplicación/pruebas previos sin alteración. Sin cambios de producción ni publicación Firebase.
+
+## Hito Git — TASK-003 (`a7acf95`)
 
 - F-01: las compras de tarjeta pendientes permanecen guardadas y visibles, pero ya no aumentan la reserva bancaria, el comprometido ni reducen el disponible real. La deuda contabilizada sigue reservándose según sus ventanas de pago.
 - Definición compartida de transacción contabilizada y protección de la línea cronológica oficial de compras; históricos sin estado mantienen compatibilidad. Pendientes/proyecciones conservan sus importes separados.
 - Texto del formulario corregido para explicar la reserva; sin nuevas funciones de UI. Sin cambios a persistencia, historial atómico, reglas, datos o consumo del presupuesto variable.
 - Regresiones para ejemplos A/B, ventanas, cobertura principal/adicional, edición/contabilización, eliminación/restauración, múltiples tarjetas, pagos fijos, crédito a favor, recalibración, ahorro y déficits. F-02 y F-03 permanecen abiertos.
 - Validación: cero diagnósticos TypeScript, 417 pruebas unitarias (+20), 435 de emulador (+2), ESLint, build y diff correctos. No requiere publicación Firebase.
+- Commit `a7acf956b0d8d26cc1a8b002548f6cdf330e8efc` publicado y comprobado en `origin/fix/pending-card-reservations`; gestión TASK-MGMT-001 separada. La incidencia de duplicados generados en `.next/types` permanece pendiente de investigación, sin cambios de configuración para ocultarla.
 
-## Sin publicar — TASK-002
+## Hito Git — TASK-002 (`9bce734`)
 
 - Reproducción de los 44 diagnósticos TypeScript en cinco archivos de pruebas y corrección de sus causas: captura del resultado de un hook React, tablas de parámetros de exportación, instancia Firestore modular y fixture incompleto de una prueba negativa.
 - Nuevo comando `npm run typecheck` (`tsc --noEmit`) que incluye las pruebas y conserva la configuración estricta.
 - Validación: cero diagnósticos TypeScript, 397 pruebas unitarias y 433 de emulador, ESLint y build correctos; sin reducción de pruebas.
-- Resolución de F-04 del roadmap; los demás hallazgos siguen abiertos. Sin cambios en código de producción, aserciones, reglas, dependencias ni comportamiento financiero. Pendiente de autorización para commit/push.
+- Resolución de F-04 del roadmap; los demás hallazgos siguen abiertos. Sin cambios en código de producción, aserciones, reglas, dependencias ni comportamiento financiero. Commit `9bce734565dc659fd1b7367ef87b9bb35e0a85b9`, comprobado en Git y en `origin/fix/typescript-test-baseline`.
 
-## Sin publicar — TASK-001
+## Hito Git — TASK-001 (`ef14d11`)
 
 - Auditoría del baseline, inventario con evidencias y roadmap priorizado.
 - Sincronización de AGENTS y README; requisito de rama dedicada antes de funcionalidades, correcciones o refactorizaciones sustanciales.
-- Solo documentación; sin cambios de comportamiento, datos o reglas. Pendiente de autorización para commit/push.
+- Solo documentación; sin cambios de comportamiento, datos o reglas. Commit `ef14d11d683cbbc12dde74cd1b6114b51693ec5e`, ancestro de `9bce734` en la rama remota verificada `fix/typescript-test-baseline`.
 
 ## 2026-11-03
 

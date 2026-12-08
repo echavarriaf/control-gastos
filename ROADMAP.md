@@ -2,6 +2,8 @@
 
 Auditoría TASK-001 realizada el 2026-12-08 sobre `6dab6c7618cd1f7013985e8aafddc2cce11608bc` (`feat: add atomic financial change history with immutable records`). Fecha de auditoría tomada del entorno; las fechas de hitos se toman de Git.
 
+Este documento mantiene hallazgos, riesgos, prioridades y evidencia histórica. El estado operativo actual, las dependencias, la elegibilidad y la publicación de cada tarea se mantienen exclusivamente en [TASKS.md](TASKS.md). «RESUELTO» en un hallazgo significa resolución técnica verificada, no que se haya hecho commit, push o despliegue.
+
 ## Alcance y estado de Git
 
 - Inicio: `main`, árbol limpio; últimos 20 commits inspeccionados. `HEAD` coincide con el último commit facilitado. La referencia local `origin/main` coincidía; no se consultó GitHub para verificar cambios remotos posteriores.
@@ -179,4 +181,4 @@ TASK-001, exclusivamente documental, no requiere publicación Firebase, índices
 
 TASK-002 tampoco requiere publicación Firebase: solo cambia pruebas, un comando de validación y documentación. No modifica reglas, índices o configuración Firebase.
 
-Próxima tarea recomendada: **TASK-004 — corregir la reserva de pagos externos pendientes (F-02)**. No se inició esa tarea. Commit y push requieren aprobación explícita del usuario.
+La siguiente prioridad estratégica es **F-02 — reserva de pagos externos pendientes**, seguida de F-03 y F-05. Consultar [TASKS.md](TASKS.md) para su especificación, dependencias y elegibilidad; una prioridad estratégica no autoriza iniciar trabajo. Commit y push requieren aprobación explícita del usuario.

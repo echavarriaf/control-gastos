@@ -1,0 +1,222 @@
+# Registro operativo de desarrollo
+
+Este archivo es la fuente autoritativa del estado de tareas. Última revisión: **2026-12-08**. Los hallazgos y prioridades estratégicas viven en [ROADMAP.md](ROADMAP.md); las reglas permanentes y financieras en [AGENTS.md](AGENTS.md). El modo continuo autoriza implementación secuencial del backlog, manteniendo validación por tarea y aprobaciones independientes de publicación.
+
+## Estado actual
+
+- **Último baseline verificado:** commit `a7acf956b0d8d26cc1a8b002548f6cdf330e8efc` de TASK-003, publicado en `origin/fix/pending-card-reservations`. Su código/pruebas coincide byte a byte con el árbol validado: TypeScript 0 diagnósticos, 417 pruebas unitarias, 435 de Firestore/emulador, ESLint/build correctos. Antes de publicar se repitió TypeScript completo sin caché, nuevamente con cero diagnósticos; las suites completas se ejecutaron durante la implementación, sin cambios posteriores de código.
+- **Modo continuo:** ACTIVO por instrucción explícita del usuario, persistente entre sesiones hasta pausa/revocación. Autoriza definir e implementar tareas sucesivas desde requisitos existentes; no autoriza commit/push, Firebase, merges a main, despliegues de producción, reescritura de historial ni cambios a datos financieros de producción.
+- **Tarea actual en cierre:** TASK-MGMT-001, `VALIDATED`, con el flujo continuo incorporado y validado; pendiente de aprobación de publicación separada. Rama `docs/persistent-task-management`, alineada por fast-forward con TASK-003. No comenzar TASK-004 hasta resolver publicación y seguimiento de cierre de esta configuración inicial.
+- **Última tarea validada:** TASK-MGMT-001 (documentación); última funcional validada: TASK-003.
+- **Última tarea completada:** TASK-003, commit `a7acf956b0d8d26cc1a8b002548f6cdf330e8efc`; push y coincidencia remota comprobados el 2026-12-08.
+- **Próxima candidata:** TASK-004 / F-02, todavía `PLANNED`, con TASK-003 `COMPLETED`. Tras publicar TASK-MGMT-001 y resolver sus decisiones de publicación/registro, especificarla desde el código, roadmap e invariantes, marcarla READY si es suficiente y comenzar automáticamente en su propia rama. No se requiere otro prompt de implementación; solo consultar si queda una decisión material indeterminable. No se inició TASK-004 durante la configuración inicial.
+- **Tareas `BLOCKED`:** ninguna. TASK-004 espera especificación; TASK-005 a TASK-010 esperan especificación y dependencias. Eso no cambia su estado `PLANNED` a `BLOCKED`.
+- **Publicación Git pendiente:** TASK-MGMT-001, cinco documentos revisados incluyendo el registro de TASK-003; solicitar aprobación de su commit/push separado al terminar la validación. El modo continuo no concede esa aprobación. Después de comprobar su publicación, cualquier commit adicional para guardar el registro de finalización requiere autorización independiente. No hacer merge a `main` por inferencia.
+- **Publicación Firebase pendiente:** ninguna verificada para estas tareas. Las tareas futuras no tienen recursos implementados que publicar; reevaluar cuando se especifiquen/implementen. El estado de publicaciones históricas ajenas a este registro no se verificó (F-10); no se presume `DEPLOYED`.
+- **Cambios locales preservados:** los archivos de aplicación/pruebas de TASK-003 están comprometidos y publicados en `a7acf95`. La rama `docs/persistent-task-management` se alineó desde `9bce734` hasta `a7acf95` mediante fast-forward, sin tocar main ni reescribir historial. Los cinco documentos locales se resguardaron y restauraron byte a byte antes de ampliar el flujo continuo. Solo hay cambios documentales pendientes.
+
+## Estados y operación
+
+| Estado | Significado |
+| --- | --- |
+| PLANNED | Trabajo identificado; requisitos o aceptación aún incompletos. |
+| READY | Objetivo, alcance, requisitos y aceptación definidos; revisar dependencias antes de ejecutar. |
+| IN_PROGRESS | Implementación iniciada. |
+| BLOCKED | Una condición concreta impide progresar; registrar condición y desbloqueo necesario. |
+| VALIDATION_FAILED | Hay implementación, pero falló una validación requerida; registrar comando/error. |
+| VALIDATED | Implementación y validación requerida completas; puede esperar autorización Git. |
+| COMPLETED | Implementación validada, comprometida y subida con éxito; registrar hash y evidencia remota. |
+| CANCELLED | Retirada explícitamente del plan por el usuario. |
+
+La preparación (`READY`) no sustituye dependencias. Por defecto, una dependencia se satisface con `COMPLETED`; trabajar sobre una dependencia solo `VALIDATED` requiere autorización explícita del usuario y registrar su parche/contexto local. El modo continuo proporciona autorización permanente para especificar e implementar **una tarea a la vez**, respetando el ciclo y las pausas siguientes. Si la candidata está `PLANNED`, derivar requisitos técnicos y aceptación del roadmap, AGENTS, código vigente y reglas existentes; marcar READY únicamente cuando sea suficiente. No inventar reglas financieras ni pedir un prompt nuevo por una definición técnica que pueda deducirse con evidencia.
+
+### Flujo continuo autorizado
+
+1. Leer los cinco documentos de desarrollo, verificar Git y elegir la próxima candidata con dependencias satisfechas.
+2. Si está PLANNED, definir objetivo, alcance, requisitos técnicos, regresiones y aceptación desde evidencia. Si queda una decisión financiera/material de negocio que no puede deducirse, documentarla y consultar; de lo contrario pasar a READY sin otro permiso de inicio.
+3. Crear una rama dedicada desde la última implementación validada que incluya las dependencias completadas. Preservar trabajo ajeno; no comenzar si quedan decisiones de publicación o cambios pendientes que se mezclarían con la tarea nueva.
+4. Marcar IN_PROGRESS, inspeccionar e implementar el cambio acotado. Ejecutar typecheck completo, pruebas unitarias, emulador cuando corresponda, lint, build y diff; corregir fallos introducidos y registrar los preexistentes por separado. No declarar VALIDATED si faltan comprobaciones requeridas.
+5. Actualizar TASKS/ROADMAP/CHANGELOG y documentación relevante con resultados y límites; marcar VALIDATED, informar concisamente en español y pedir aprobación de commit/push. No comenzar la siguiente tarea mientras se espera.
+6. Tras autorización Git, revisar y publicar solo el alcance aprobado, verificar el commit remoto, registrar hash real/evidencia y marcar COMPLETED. Cualquier commit adicional para publicar ese registro requiere **otra autorización explícita**; no se presume incluida en el primer permiso.
+7. Seguir por separado la aprobación Firebase de AGENTS §22 si corresponde. Resueltas las decisiones de publicación y con el working tree listo, comenzar automáticamente la siguiente candidata. Si se rechaza Git, conservar los cambios y pausar para no mezclar tareas ni perder historia de dependencias.
+
+Pausar únicamente por aprobación Git necesaria (incluido seguimiento), aprobación Firebase necesaria, una decisión material financiera/de negocio indeterminable, un bloqueo técnico que no pueda resolverse con seguridad, todas las tareas elegibles completadas o pausa explícita del usuario. La configuración inicial se detiene para pedir la publicación de TASK-MGMT-001; no inicia TASK-004 antes de resolver esa publicación y su seguimiento.
+
+Firebase se registra por separado con `NOT_REQUIRED`, `PENDING_APPROVAL`, `PENDING_DEPLOYMENT`, `DEPLOYED` o `DEPLOYMENT_FAILED`. En tareas `PLANNED`, `NOT_REQUIRED` significa que **actualmente no hay recursos implementados pendientes**, no que se haya decidido el alcance futuro de Firebase. Cuando aparezcan cambios que requieran publicación, actualizar el campo, registrar recursos/proyecto verificado y seguir AGENTS §22. Solicitar aprobación solo después de validar; `PENDING_DEPLOYMENT` exige aprobación explícita previa, `DEPLOYED` exige resultado comprobado. Git y Firebase no se autorizan mutuamente.
+
+No se puede registrar el hash de un commit dentro de ese mismo commit sin crear una referencia circular. Tras obtener un hash o resultado de push/deploy, actualizar este registro con evidencia real y solicitar autorización separada si hace falta otro commit para publicarlo. El commit de seguimiento registra el hash de implementación ya conocido; no generar una cadena infinita de cambios solo para incluir su propio hash. Verificar el seguimiento con Git/remotos; si cambia algún resultado real, registrarlo explícitamente. Una sesión nueva debe reconciliar Git/remoto con el registro si quedó pendiente ese seguimiento. No continuar a la siguiente implementación hasta resolver las decisiones y dejar el árbol listo.
+
+## Índice de tareas
+
+| ID | Título | Prioridad | Estado | Hallazgo | Dependencias |
+| --- | --- | --- | --- | --- | --- |
+| TASK-001 | Project baseline audit and documentation | P1 | COMPLETED | Baseline (sin ID F) | Ninguna |
+| TASK-002 | TypeScript baseline stabilization | P1 | COMPLETED | F-04 | TASK-001 |
+| TASK-003 | Correct pending credit-card purchase reservations | P1 | COMPLETED | F-01 | TASK-002 |
+| TASK-004 | Correct external pending-payment reservations | P1 | PLANNED | F-02 | TASK-003 |
+| TASK-005 | Correct push notification financial calculations | P1 | PLANNED | F-03 | TASK-004 |
+| TASK-006 | Validate credit-card ownership in fixed-payment edits | P1 | PLANNED | F-05 | TASK-005 |
+| TASK-007 | Strengthen financial audit guarantees | P2 | PLANNED | F-06 | TASK-006 |
+| TASK-008 | Display pending and projected card amounts | P2 | PLANNED | F-07 | TASK-007 |
+| TASK-009 | Continuous integration and end-to-end testing | P2 | PLANNED | F-09 | TASK-008 |
+| TASK-010 | One-click pending transaction confirmation | P3 | PLANNED | F-07 (mejora opcional P3 del mismo hallazgo) | TASK-008, TASK-009 |
+| TASK-MGMT-001 | Persistent development task management | P2 | VALIDATED | Gestión solicitada; sin ID F | Ninguna |
+
+La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no un nuevo hallazgo del roadmap. F-08 (deuda técnica) y F-10 (verificación de despliegues) permanecen en el roadmap sin una tarea de implementación asignada; no se crean IDs financieros nuevos.
+
+## TASK-001
+
+- **Título / prioridad / estado:** Project baseline audit and documentation / P1 / COMPLETED.
+- **Hallazgos / dependencias:** Baseline, sin identificador F propio / ninguna.
+- **Objetivo:** establecer inventario y arquitectura comprobados, y sincronizar instrucciones/documentación.
+- **Alcance:** AGENTS, README, ROADMAP y CHANGELOG; inspección local y validación, sin correcciones de producción.
+- **Requisitos:** verificar Git, implementación y pruebas; conservar reglas financieras, compatibilidad y aprobaciones; documentar riesgos y ramas dedicadas.
+- **Aceptación:** inventario con evidencia, riesgos priorizados, documentación revisada y fallos preexistentes separados. No exigía corregir los errores TypeScript detectados por la auditoría.
+- **Validación requerida y resultado:** TypeScript completo ejecutado (44 diagnósticos preexistentes documentados); 397 unitarias y 433 de emulador pasan; lint/build/diff correctos. Véase la sección histórica de TASK-001 en ROADMAP.
+- **Git:** rama de trabajo original `docs/project-baseline-audit`; commit documental `ef14d11d683cbbc12dde74cd1b6114b51693ec5e`, creado y subido en `fix/typescript-test-baseline`.
+- **Evidencia:** `git show ef14d11`, ancestro de `9bce734`; `git ls-remote --heads origin fix/typescript-test-baseline` confirmó `9bce734565dc659fd1b7367ef87b9bb35e0a85b9` en esta revisión. No se infiere merge a main.
+- **Firebase:** NOT_REQUIRED.
+- **Limitaciones:** auditoría no certifica producción ni corrige hallazgos; el fallo TypeScript fue resuelto después en TASK-002.
+- **Fecha de finalización verificada:** 2026-12-08; commits y subida confirmados en esta fecha, sin atribuir una hora remota de publicación.
+
+## TASK-002
+
+- **Título / prioridad / estado:** TypeScript baseline stabilization / P1 / COMPLETED.
+- **Hallazgos / dependencias:** F-04 / TASK-001.
+- **Objetivo:** restaurar comprobación completa de tipos sin alterar producción o reglas financieras.
+- **Alcance:** cinco archivos de pruebas, script `typecheck` y documentación.
+- **Requisitos:** corregir capturas React, parámetros opcionales, cliente Firestore y fixture incompleto; no suprimir errores, excluir tests, debilitar aserciones ni cambiar modo estricto.
+- **Aceptación:** cero diagnósticos, suites completas y lint/build/diff correctos; sin reducción de cobertura ni cambios de comportamiento.
+- **Validación requerida y resultado:** `npm run typecheck` 0; `npm test` 397/33 archivos; `npm run test:rules` 433/19; `npm run lint`, `npm run build`, `git diff --check` pasan. Detalle en ROADMAP.
+- **Git:** `fix/typescript-test-baseline`; commit `9bce734565dc659fd1b7367ef87b9bb35e0a85b9`; upstream `origin/fix/typescript-test-baseline`.
+- **Evidencia:** historial local y hash remoto confirmado con `git ls-remote` en esta revisión; incluye el commit de TASK-001.
+- **Firebase:** NOT_REQUIRED.
+- **Limitaciones:** hallazgos financieros restantes fuera del alcance; build requiere fuentes de Google; no implica despliegue de la app.
+- **Fecha de finalización verificada:** 2026-12-08.
+
+## TASK-003
+
+- **Título / prioridad / estado:** Correct pending credit-card purchase reservations / P1 / COMPLETED.
+- **Hallazgos / dependencias:** F-01 / TASK-002.
+- **Objetivo:** que una compra pendiente no modifique reserva bancaria ni disponible real, conservando importes pendientes/proyectados explícitos.
+- **Alcance:** clasificación/resumen/timeline de tarjetas, explicación del formulario, regresiones y documentación. Excluye F-02/F-03, reglas de seguridad, nuevas funciones UI y consumo variable.
+- **Requisitos:** excluir compras pendientes de saldos oficiales, compras contabilizadas, corte, cobertura principal/adicional y reservas; conservar históricos sin estado como contabilizados; al contabilizar aplicar una vez. Preservar quincena y reservas fijas completas, solapamiento por tarjeta, recalibración, ahorro, ventanas, déficits e historial atómico.
+- **Aceptación:** ejemplos A/B derivados: banco 2000 en ambos; reserva 100/175, comprometido 450/525 y disponible 1550/1475; 16 escenarios requeridos cubiertos, sin migraciones ni cambio de reglas.
+- **Validación requerida y resultado:** `npm run typecheck` y comprobación sin caché 0; unitarias 417/34 archivos (+20); emulador 435/19 (+2); lint/build/diff pasan. Pruebas en `src/lib/budget/__tests__/pending-card-reservations.test.ts`, dos suites de resúmenes, `change-history.test.ts` y `movement-trash.test.ts`. Resultados registrados en ROADMAP/CHANGELOG y ejecutados antes de esta tarea documental sobre los mismos archivos de código/pruebas.
+- **Git:** rama `fix/pending-card-reservations`, base `9bce734565dc659fd1b7367ef87b9bb35e0a85b9`; commit `a7acf956b0d8d26cc1a8b002548f6cdf330e8efc` (`fix: exclude pending card purchases from bank reservations`), 13 archivos propios de TASK-003; upstream `origin/fix/pending-card-reservations`. Se excluyó la gestión independiente de TASK-MGMT-001 restaurando las copias documentales previas a esa tarea para el staging. No hubo merge a main ni Firebase.
+- **Evidencia:** `git push --set-upstream origin fix/pending-card-reservations` terminó correctamente; `git ls-remote --heads origin fix/pending-card-reservations` devolvió exactamente `a7acf956b0d8d26cc1a8b002548f6cdf330e8efc` el 2026-12-08. El commit contiene la eliminación de `totalCargosPendientes` de la reserva, helper, regresiones y documentación de la incidencia `.next` pendiente de investigación.
+- **Firebase:** NOT_REQUIRED; no cambia reglas, índices o configuración Firebase.
+- **Limitaciones:** F-02/F-03 permanecen abiertos. **Incidencia pendiente de investigación:** copias idénticas `cache-life.d 2.ts`, `routes.d 2.ts` y `validator 2.ts` en `.next/types` provocaron TS6200/TS2300; se preservaron fuera del repositorio y se repitió TypeScript correctamente. Su origen/recurrencia no se determinó. No se cambió configuración ni se excluyeron archivos para ocultarla. El registro operativo actualizado sigue local hasta que se autorice la gestión documental pendiente.
+- **Fecha de validación:** 2026-12-08. **Fecha de finalización verificada:** 2026-12-08, después del push y comprobación remota.
+
+## TASK-004
+
+- **Título / prioridad / estado:** Correct external pending-payment reservations / P1 / PLANNED.
+- **Hallazgos / dependencias:** F-02 / TASK-003.
+- **Objetivo:** corregir la reserva operativa atribuida a pagos pendientes de cuenta externa.
+- **Alcance propuesto:** origen de fondos en reserva de tarjetas y regresiones de cuenta/estado; no administrar un saldo externo ni rediseñar push.
+- **Requisitos de implementación:** por especificar: alcance exacto y casos de interacción con deuda exigible, pagos propios/externos mixtos, estado y datos legacy, a partir de F-02 y del código vigente.
+- **Aceptación:** pendiente de especificación desde evidencia bajo el modo continuo; no inferir una fórmula nueva para mezclas ambiguas. No convertir a READY solo por aparecer en ROADMAP; consultar únicamente una decisión material que el código/reglas existentes no permitan determinar.
+- **Validación requerida:** definir escenarios financieros y aceptación antes de implementar; después typecheck, suites completas unitarias/emulador, lint, build y diff según AGENTS; no hay resultados de implementación propia.
+- **Git:** rama y commit no creados; dependencia TASK-003 completada y publicada en `a7acf95`.
+- **Firebase:** NOT_REQUIRED actualmente (sin recursos implementados); reevaluar al definir el alcance.
+- **Limitaciones:** falta especificación completa, que se definirá automáticamente después de la publicación/seguimiento inicial de TASK-MGMT-001. Dependencia TASK-003 satisfecha y autorización de implementación continua vigente; no hace falta otro prompt de inicio.
+- **Fecha de finalización:** no disponible.
+
+## TASK-005
+
+- **Título / prioridad / estado:** Correct push notification financial calculations / P1 / PLANNED.
+- **Hallazgos / dependencias:** F-03 / TASK-004.
+- **Objetivo:** alinear cálculo financiero de alertas de tarjeta con datos contabilizados y cargos fijos.
+- **Alcance propuesto:** carga/normalización y cálculo push, con pruebas de paridad; no enviar alertas reales para validar.
+- **Requisitos de implementación:** por definir: contrato de paridad, casos de pendientes/pagos/cargos fijos, principal/adicional y alcance de reutilización de dominio sin rediseño innecesario de entrega.
+- **Aceptación:** pendiente de especificación de alertas y resultados esperados; no inventar reglas de notificación.
+- **Validación requerida:** especificar regresiones de paridad y emulador con mensajería simulada, más validación completa de AGENTS; sin resultados propios aún.
+- **Git:** rama/commit no creados.
+- **Firebase:** NOT_REQUIRED actualmente (sin recursos implementados); reevaluar según cambios.
+- **Limitaciones:** requisitos incompletos y dependencia pendiente; F-03 sigue abierto.
+- **Fecha de finalización:** no disponible.
+
+## TASK-006
+
+- **Título / prioridad / estado:** Validate credit-card ownership in fixed-payment edits / P1 / PLANNED.
+- **Hallazgos / dependencias:** F-05 / TASK-005.
+- **Objetivo:** validar en edición que la tarjeta referenciada pertenezca al usuario.
+- **Alcance propuesto:** regla de update de `pagosFijos`, paridad con create y pruebas adversariales. Revisión de compromiso referenciado solo tras delimitar compatibilidad.
+- **Requisitos de implementación:** especificar alcance exacto de referencias y compatibilidad legacy; verificar reglas actuales antes de editar.
+- **Aceptación:** pendiente de definir matriz autorizada de referencias propias/ajenas/inexistentes y resultados de rechazo/éxito.
+- **Validación requerida:** emulador de reglas obligatorio, typecheck, unitarias, lint, build y diff; sin implementación ni resultados propios.
+- **Git:** rama/commit no creados.
+- **Firebase:** NOT_REQUIRED actualmente (sin reglas nuevas implementadas). Se prevé publicación de reglas al implementar; registrar entonces recursos y proyecto verificado, pasar a PENDING_APPROVAL y seguir aprobación independiente de AGENTS §22 después de validar.
+- **Limitaciones:** dependencia y especificación pendientes; no hay paquete de despliegue ni aprobación Firebase.
+- **Fecha de finalización:** no disponible.
+
+## TASK-007
+
+- **Título / prioridad / estado:** Strengthen financial audit guarantees / P2 / PLANNED.
+- **Hallazgos / dependencias:** F-06 / TASK-006.
+- **Objetivo:** definir y reforzar garantías de auditoría frente a escrituras no realizadas por helpers.
+- **Alcance propuesto:** evaluación de reglas/servidor, creación inmutable y compatibilidad con clientes antiguos; mantener atomicidad existente.
+- **Requisitos de implementación:** sin definir. Revisar primero requisitos/código para determinar el nivel de garantía y compatibilidad; consultar al usuario si subsiste una decisión material de negocio antes de elegir arquitectura o endurecimiento.
+- **Aceptación:** pendiente; no se asume WORM, cobertura universal, migración ni obligación retrospectiva de eventos.
+- **Validación requerida:** definir amenazas y matriz de escrituras/concurrencia/legacy; después pruebas relevantes, emulador cuando afecte Firestore y comandos completos de AGENTS.
+- **Git:** rama/commit no creados.
+- **Firebase:** NOT_REQUIRED actualmente (sin recursos implementados); puede requerir reglas según la decisión futura, con aprobación separada.
+- **Limitaciones:** ambigüedad de garantías y dependencia pendientes; no es una autorización para rediseñar el historial.
+- **Fecha de finalización:** no disponible.
+
+## TASK-008
+
+- **Título / prioridad / estado:** Display pending and projected card amounts / P2 / PLANNED.
+- **Hallazgos / dependencias:** F-07 / TASK-007.
+- **Objetivo:** presentar importes pendientes/proyectados claramente separados de deuda oficial.
+- **Alcance propuesto:** resumen por tarjeta y agregado; preservar el sistema visual y cálculos del dominio.
+- **Requisitos de implementación:** definir métricas y etiquetas exactas, tratamiento de pagos pendientes/crédito a favor y estados de carga antes de implementar.
+- **Aceptación:** pendiente de especificar presentación y valores esperados; no recalcular negocio en JSX ni introducir una confirmación nueva en este alcance.
+- **Validación requerida:** pruebas de UI y agregados según especificación, typecheck, unitarias/emulador, lint, build y diff conforme a AGENTS.
+- **Git:** rama/commit no creados.
+- **Firebase:** NOT_REQUIRED actualmente (sin recursos implementados); reevaluar si el alcance propone persistencia.
+- **Limitaciones:** diseño/aceptación y dependencia pendientes; métricas de dominio existentes no equivalen a UI terminada.
+- **Fecha de finalización:** no disponible.
+
+## TASK-009
+
+- **Título / prioridad / estado:** Continuous integration and end-to-end testing / P2 / PLANNED.
+- **Hallazgos / dependencias:** F-09 / TASK-008.
+- **Objetivo:** automatizar comprobaciones e incorporar validación integral de los flujos prioritarios.
+- **Alcance propuesto:** CI y E2E con datos sintéticos; evaluar herramientas existentes primero.
+- **Requisitos de implementación:** definir proveedor/ejecución CI, entorno E2E, flujos prioritarios y límites de secretos/servicios; no elegir nuevas dependencias sin análisis del proyecto.
+- **Aceptación:** pendiente de especificar flujos y condiciones de éxito reproducibles; el paso a READY requiere un plan concreto.
+- **Validación requerida:** comandos de AGENTS más ejecución real de la automatización/E2E acordados; sin resultados propios.
+- **Git:** rama/commit no creados.
+- **Firebase:** NOT_REQUIRED actualmente (sin recursos implementados); usar emulador salvo autorización específica de otro entorno.
+- **Limitaciones:** infraestructura/aceptación y dependencia pendientes; las pruebas simuladas actuales no prueban un navegador completo.
+- **Fecha de finalización:** no disponible.
+
+## TASK-010
+
+- **Título / prioridad / estado:** One-click pending transaction confirmation / P3 / PLANNED.
+- **Hallazgos / dependencias:** F-07, mejora opcional P3 / TASK-008 y TASK-009.
+- **Objetivo:** facilitar contabilizar un movimiento pendiente desde una acción directa.
+- **Alcance propuesto:** acción de UI reutilizando actualización auditada del mismo ID, sin recrear el movimiento.
+- **Requisitos de implementación:** definir ubicación, interacción, errores, concurrencia y comprobaciones de repetición; no rediseñar deuda ni crear otro sistema de confirmación.
+- **Aceptación:** pendiente de especificar comportamiento de la acción y sus casos; conservar compatibilidad e historial atómico.
+- **Validación requerida:** pruebas de UI/persistencia y E2E acordadas, más comandos completos de AGENTS; sin resultados propios.
+- **Git:** rama/commit no creados.
+- **Firebase:** NOT_REQUIRED actualmente (sin recursos implementados); reevaluar según alcance.
+- **Limitaciones:** dos dependencias, especificación pendiente y prioridad opcional; la edición manual actual ya permite contabilizar.
+- **Fecha de finalización:** no disponible.
+
+## TASK-MGMT-001
+
+- **Título / prioridad / estado:** Persistent development task management / P2 (documental) / VALIDATED.
+- **Hallazgos / dependencias:** solicitud de gestión, sin nuevo ID F / ninguna. La configuración inicial del modo continuo exige revisar y publicar separadamente esta documentación antes de pasar a TASK-004; TASK-003 ya completada.
+- **Objetivo:** permitir retomar el desarrollo leyendo el repositorio, sin conversaciones externas.
+- **Alcance:** TASKS, AGENTS, referencias de README/ROADMAP y milestones de CHANGELOG. No modificar archivos de aplicación/pruebas ya validados.
+- **Requisitos:** estados solicitados y Firebase separado; diez tareas iniciales y esta tarea documental; verificación de Git/remoto y de hallazgos; flujo continuo persistente para especificar e implementar secuencialmente, sin nuevos prompts salvo decisión material. Aprobación Git por tarea y por commit adicional del registro de cierre, aprobación independiente Firebase, pausa si se rechaza Git y continuación automática solo con decisiones resueltas/árbol listo. Ramas dedicadas e invariantes intactos.
+- **Aceptación:** IDs únicos, dependencias existentes y acíclicas, estados respaldados por evidencia, enlaces válidos, resumen coherente, invariantes financieros intactos y fuentes previas preservadas byte a byte.
+- **Validación requerida y resultado:** revisión del diff y validación estructural de 11 IDs/registros únicos, dependencias existentes/acíclicas, estados/índice, hallazgos y enlaces; política continua coherente, aprobaciones separadas y condiciones de pausa comprobadas. Comparación con snapshot de entrada e inspección Git confirman solo cinco documentos, sin cambios de aplicación/configuración ni invariantes; `git diff --check` pasa. TASK-003 remoto reconfirmado como `a7acf956b0d8d26cc1a8b002548f6cdf330e8efc`. No se repiten tests/build financieros para esta tarea documental; se conservan 417 unitarias, 435 de emulador y 0 diagnósticos del código validado.
+- **Git:** `docs/persistent-task-management`, basada ahora en `a7acf956b0d8d26cc1a8b002548f6cdf330e8efc` mediante fast-forward desde su referencia original `9bce734`. Los cinco documentos previos se restauraron íntegros antes de actualizar el modo continuo; sin commit propio ni push. Pedir aprobación para publicar estos cinco documentos por separado; después registrar el hash/evidencia y pedir autorización independiente para cualquier commit adicional de finalización.
+- **Firebase:** NOT_REQUIRED.
+- **Limitaciones:** pendiente de aprobación Git y luego de resolver su registro de finalización; no empezar TASK-004 durante esa espera. No hay ninguna tarea READY todavía, pero la autorización continua permitirá especificar la candidata sin otro prompt una vez cerrado el paso inicial. Despliegues históricos no verificados; incidencia de duplicados `.next` pendiente de investigación, sin cambiar configuración para ocultarla.
+- **Fecha de validación:** 2026-12-08. **Fecha de finalización:** no disponible; no es COMPLETED.
