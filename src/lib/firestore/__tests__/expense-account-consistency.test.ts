@@ -206,3 +206,18 @@ describe("Expense account atomic baseline", () => {
     expect((await accountRef().get()).exists).toBe(false);
   });
 });
+
+describe("Bank settlement snapshot boundaries", () => {
+  it.each(["GET", "PUT"] as const)("snapshots completed withdrawals by bank date during %s", async method => {
+    const root = db.collection(`users/${state.uid}/pagosTarjeta`);
+    await root.doc("issuer-only").set({ fecha: "2026-10-09", estadoTarjeta: "contabilizada", estadoBanco: "pendiente", fechaLiquidacionBanco: null, monto: 40 });
+    await root.doc("bank-only").set({ fecha: "2026-10-11", estadoTarjeta: "pendiente", estadoBanco: "completado", fechaLiquidacionBanco: "2026-10-10", monto: 40 });
+    await root.doc("later-bank").set({ fecha: "2026-10-09", estadoTarjeta: "contabilizada", estadoBanco: "completado", fechaLiquidacionBanco: "2026-10-11", monto: 40 });
+    await root.doc("legacy-pending").set({ fecha: "2026-10-09", estadoTarjeta: "pendiente", monto: 40 });
+    await root.doc("external").set({ fecha: "2026-10-09", estadoTarjeta: "contabilizada", estadoBanco: "completado", fechaLiquidacionBanco: "2026-10-10", origenFondos: "cuenta_externa", monto: 40 });
+    if (method === "GET") await accountRef().set(baseline);
+    const response = method === "GET" ? await GET(request("GET")) : await PUT(request("PUT"));
+    expect(response.status).toBe(200);
+    expect((await accountRef().get()).data()?.pagosTarjetaIncluidosEnSaldoInicial).toEqual(["bank-only"]);
+  });
+});

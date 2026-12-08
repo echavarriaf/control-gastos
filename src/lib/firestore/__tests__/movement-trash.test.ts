@@ -249,3 +249,35 @@ describe("Persistent movement trash API", () => {
     }
   });
 });
+
+describe("Independent payment states in persistent trash", () => {
+  it.each([
+    ["pendiente", "pendiente"], ["pendiente", "completado"],
+    ["contabilizada", "pendiente"], ["contabilizada", "completado"],
+  ] as const)("restores exact state and accounting: %s / %s", async (estadoTarjeta, estadoBanco) => {
+    const tarjeta: TarjetaCredito = { id: "card", nombre: "Visa", ultimosCuatro: "1234", saldoInicial: 100, fechaSaldoInicial: "2026-11-01",
+      diaCorte: 10, diaPago: 20, activa: true, estrategiaPago: "saldo_completo", pagoObjetivo: null, limiteCredito: 1000, notas: "" };
+    const cuenta: CuentaGastos = { id: "cuenta-gastos", nombre: "Banco", saldoInicial: 1000, fechaSaldoInicial: "2026-11-01", activa: true,
+      ingresosIncluidosEnSaldoInicial: [], gastosIncluidosEnSaldoInicial: [], pagosFijosIncluidosEnSaldoInicial: [], pagosTarjetaIncluidosEnSaldoInicial: [] };
+    const pago: PagoTarjeta = { id: "movement", concepto: "Pago Visa", monto: 40, fecha: "2026-11-03", creadoEn: "2026-11-03T12:00:00Z",
+      categoria: "general", tarjetaId: "card", estadoTarjeta, estadoBanco, fechaLiquidacionBanco: estadoBanco === "completado" ? "2026-11-04" : null };
+    await source("tarjetasCredito", "card").set(tarjeta); await source("pagosTarjeta").set(pago);
+    await source("cuentas", "cuenta-gastos").set(cuenta);
+    const saldos = async () => {
+      const pagos = (await source("pagosTarjeta").get()).exists ? [pago] : [];
+      const card = crearResumenTarjeta(tarjeta, [], [], pagos, new Date(2026, 10, 5, 12));
+      const bank = calcularResumenCuentaGastos(cuenta, [], [], [], [], pagos,
+        [{ tarjetaId: "card", montoReservarCuenta: card.montoReservarCuenta }], 1, new Date(2026, 10, 5, 12));
+      return { deuda: card.saldoActual, banco: bank.saldoActual, disponible: bank.disponibleReal };
+    };
+    const initial = await saldos();
+    expect(initial).toEqual({ deuda: estadoTarjeta === "contabilizada" ? 60 : 100, banco: estadoBanco === "completado" ? 960 : 1000, disponible: 900 });
+    const item = await eliminar("pagosTarjeta");
+    expect(await saldos()).toEqual({ deuda: 100, banco: 1000, disponible: 900 });
+    expect((await POST(request("POST", { id: item.id }))).status).toBe(200);
+    expect((await source("pagosTarjeta").get()).data()).toEqual(pago);
+    expect(await saldos()).toEqual(initial);
+    const history = await db.collection(`users/${uid}/historialCambios`).orderBy("fecha", "asc").get();
+    expect(history.docs.map(documento => documento.data().accion)).toEqual(["eliminado", "recuperado"]);
+  });
+});

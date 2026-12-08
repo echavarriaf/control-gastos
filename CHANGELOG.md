@@ -91,3 +91,12 @@ Validación TASK-005: 423 unitarias, 444 de emulador, cero diagnósticos TypeScr
 - Publicación Firebase pendiente de autorización, exclusivamente reglas de Firestore en el proyecto verificado.
 
 Validación TASK-006: 423 unitarias, 452 Firestore (+8), TypeScript 0 tras repetir secuencialmente sin caché por incidencia local `.next`, ESLint/build/diff correctos. Git y Firebase pendientes de aprobaciones independientes.
+
+## TASK-011 — estados independientes de pagos y retiros
+
+- Separación del reconocimiento de la tarjeta y liquidación bancaria, con fecha propia para retiros completados y compatibilidad histórica sin migración.
+- Deuda oficial/push siguen al emisor; efectivo sigue al banco. Reserva y proyección evitan exigir o descontar dos veces fondos enviados. Externos conservan su exclusión del efectivo operativo.
+- Formulario e historial muestran ambos estados y permiten edición independiente; recalibración usa fecha bancaria y retiros completados. Se preservan IDs, creación, historial atómico y papelera/restauración.
+- Esquema Firestore revisado con validación conjunta de estado/fecha bancaria y regresiones adversariales. No implica publicación Firebase; evidencia operativa de validación en TASKS.
+
+Validación TASK-011: 455 pruebas unitarias (+32), 484 Firestore (+32), TypeScript 0, ESLint/build/diff correctos. No se eliminaron pruebas previas.

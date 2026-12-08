@@ -774,10 +774,11 @@ A credit-card purchase:
 - increases card debt when contabilized;
 - does not directly reduce bank cash.
 
-A real card payment:
+A card payment has independent issuer and bank states:
 
-- reduces card debt;
-- reduces bank cash.
+- reduces official card debt only when `estadoTarjeta` is posted;
+- reduces operating cash only when its own-account `estadoBanco` is completed;
+- reserves pending operating withdrawals without duplicating debt funding or already debited money.
 
 A pending card purchase:
 
@@ -1118,3 +1119,9 @@ After each completed and validated change, ask whether the user wants it committ
 ## Git completion-record policy — current user authorization
 
 La política anterior de aprobación separada del registro queda sustituida por instrucción explícita del usuario: cuando autorice commit y push de una implementación validada, esa autorización incluirá su commit documental de finalización, limitado al registro de la misma tarea. Verificar primero el push de implementación, registrar el hash real y publicar ese seguimiento sin otra pregunta; no incluir cambios independientes ni generar cadenas de autorreferencia. Firebase y merge a main mantienen autorizaciones completamente independientes. No se autoriza publicar una implementación antes de la aprobación Git correspondiente.
+
+## Independent card-payment and bank-settlement states — TASK-011
+
+`PagoTarjeta.estadoTarjeta` governs official debt, cutoff coverage and push. `estadoBanco` (`pendiente` / `completado`) independently governs the withdrawal; `fechaLiquidacionBanco` is null while pending and a calendar date when completed. Use `card-payment-settlement.ts` for compatibility and bank predicates. Historical documents without bank fields infer pending from pending issuer state, otherwise completed, using `fecha` for bank settlement. Do not migrate historical records or couple explicit states again.
+
+Own-account pending withdrawals remain reserved even after issuer posting. Funds sent but not yet posted reduce additional bank funding required, whether withdrawn or pending; never subtract such payments from official debt early. Preserve payment-window calculation and compute reservation as pending operating withdrawals plus the nonnegative remaining funding of the currently exigible debt. External payments never reserve/withdraw operating cash. Bank snapshots include only completed withdrawals by bank date, preserve previously included IDs, and later withdrawals use their bank date across recalibration. Editing either state preserves the same payment ID, original creation and atomic history. Both states must remain visible in payment form/history. Firebase changes for this implementation require fresh approval separate from TASK-006's completed deployment.

@@ -29,6 +29,7 @@ import type {
 import type {
   CategoriaPago,
   EstadoTransaccionTarjeta,
+  EstadoLiquidacionBanco,
   Movimiento,
   NuevoMovimiento,
   Quincena,
@@ -40,6 +41,7 @@ import type { DireccionCategoria } from "@/hooks/useCardCategories";
 
 import { fechaParaPeriodo, montoSeguro } from "@/lib/budget/utils";
 import { fechaSugeridaParaCobertura, type CoberturaPresupuestaria } from "@/lib/budget/budget-periods";
+import { normalizarEstadoBanco, fechaRetiroTarjeta } from "@/lib/budget/card-payment-settlement";
 import { normalizarOrigenFondosPago } from "@/lib/budget/payment-origin";
 import type { OrigenFondosPago } from "@/lib/budget/types";
 
@@ -248,6 +250,9 @@ export function VariableMovementForm({
   const [estadoTarjeta, setEstadoTarjeta] =
     useState<EstadoTransaccionTarjeta>("contabilizada");
 
+  const [estadoBanco, setEstadoBanco] = useState<EstadoLiquidacionBanco>("completado");
+  const [fechaLiquidacionBanco, setFechaLiquidacionBanco] = useState("");
+
   const [fecha, setFecha] = useState(() =>
     cobertura ? fechaSugeridaParaCobertura(cobertura) : fechaParaPeriodo(mesSeleccionado, quincenaSeleccionada),
   );
@@ -401,6 +406,8 @@ export function VariableMovementForm({
       setComentario(movimientoEditando.comentario ?? "");
     } else {
       setCategoriaPago(movimientoEditando.categoria);
+      setEstadoBanco(normalizarEstadoBanco(movimientoEditando));
+      setFechaLiquidacionBanco(fechaRetiroTarjeta(movimientoEditando));
 
       setOrigenFondos(normalizarOrigenFondosPago(movimientoEditando.origenFondos));
 
@@ -441,6 +448,8 @@ export function VariableMovementForm({
     setEstadoTarjeta("contabilizada");
 
     setOrigenFondos("cuenta_gastos");
+    setEstadoBanco("completado");
+    setFechaLiquidacionBanco("");
 
     if (nuevoTipo === "pago" && !tarjetaId) {
       setTarjetaId(tarjetasDisponibles[0]?.id ?? "");
@@ -552,6 +561,8 @@ export function VariableMovementForm({
             tipo: "pago",
 
             origenFondos,
+            estadoBanco,
+            fechaLiquidacionBanco: estadoBanco === "completado" ? (fechaLiquidacionBanco || fecha) : null,
 
             concepto: concepto.trim(),
 
@@ -578,6 +589,8 @@ export function VariableMovementForm({
     setMonto("");
 
     setOrigenFondos("cuenta_gastos");
+    setEstadoBanco("completado");
+    setFechaLiquidacionBanco("");
 
     setComentario("");
 
@@ -658,6 +671,8 @@ export function VariableMovementForm({
               setErrorLocal(null);
 
               setOrigenFondos("cuenta_gastos");
+              setEstadoBanco("completado");
+              setFechaLiquidacionBanco("");
 
               setEstadoTarjeta("contabilizada");
 
@@ -977,7 +992,7 @@ export function VariableMovementForm({
                   <p className="mt-1.5 text-[11px] font-medium leading-relaxed text-slate-500">
                     {origenFondos === "cuenta_externa"
                       ? "Reduce la deuda de la tarjeta sin descontar dinero de la cuenta configurada."
-                      : "Al contabilizarse, el pago se descuenta de la cuenta configurada."}
+                      : "El efectivo de la cuenta se descuenta cuando el retiro bancario esté completado."}
                   </p>
                 </div>
               )}
@@ -997,7 +1012,7 @@ export function VariableMovementForm({
                     htmlFor="movimiento-estado-tarjeta"
                     className="mb-1.5 block text-xs font-black text-slate-700"
                   >
-                    Estado de la transacción
+                    {tipo === "pago" ? "Estado del pago en la tarjeta" : "Estado de la transacción"}
                   </label>
 
                   <select
@@ -1021,14 +1036,36 @@ export function VariableMovementForm({
                       ? tipo === "pago"
                         ? origenFondos === "cuenta_externa"
                           ? "El pago procede de otra cuenta. La deuda de la tarjeta se reducirá cuando sea contabilizado."
-                          : "El pago todavía aparece en tu cuenta bancaria. Se reservará en Comprometido hasta que sea contabilizado."
+                          : "La tarjeta aún no reconoce el pago. El estado bancario se controla por separado."
                         : "El cargo está pendiente: no modifica el saldo oficial de la tarjeta ni el dinero comprometido hasta contabilizarse."
                       : tipo === "pago"
                         ? origenFondos === "cuenta_externa"
                           ? "El pago fue aplicado por la tarjeta y no descuenta dinero de la cuenta configurada."
-                          : "El pago ya salió de la cuenta y ya fue aplicado por la tarjeta."
+                          : "La tarjeta ya reconoce el pago. El retiro bancario se controla por separado."
                         : "El cargo ya forma parte del saldo oficial de la tarjeta."}
                   </p>
+                </div>
+              )}
+
+              {tipo === "pago" && (
+                <div className="space-y-2">
+                  <label htmlFor="movimiento-estado-banco" className="block text-xs font-black text-slate-700">Estado del retiro bancario</label>
+                  <select id="movimiento-estado-banco" value={estadoBanco} disabled={guardando}
+                    onChange={event => setEstadoBanco(event.target.value as EstadoLiquidacionBanco)}
+                    className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm font-bold">
+                    <option value="pendiente">Pendiente</option>
+                    <option value="completado">Completado</option>
+                  </select>
+                  {estadoBanco === "completado" && <>
+                    <label htmlFor="movimiento-fecha-banco" className="block text-xs font-black text-slate-700">Fecha del retiro bancario</label>
+                    <input id="movimiento-fecha-banco" type="date" required value={fechaLiquidacionBanco || fecha}
+                      disabled={guardando} onChange={event => setFechaLiquidacionBanco(event.target.value)}
+                      className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm font-bold" />
+                  </>}
+                  <p className="text-[11px] text-slate-500">{origenFondos === "cuenta_externa"
+                    ? "Este estado corresponde a la cuenta externa: no reserva ni retira fondos de la cuenta configurada."
+                    : estadoBanco === "pendiente" ? "El dinero sigue en el banco y queda reservado hasta completar el retiro."
+                    : "El retiro ya reduce el efectivo bancario, independientemente del estado de la tarjeta."}</p>
                 </div>
               )}
 

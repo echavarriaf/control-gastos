@@ -211,3 +211,21 @@ describe("Official card accounting parity for push", () => {
     expect(state.send.mock.calls[0][0].data).toMatchObject({ clase: "adicional", monto: "50.00" });
   });
 });
+
+describe("Push ignores independent bank settlement when computing official debt", () => {
+  it.each([
+    ["pendiente", "pendiente"], ["pendiente", "completado"],
+    ["contabilizada", "pendiente"], ["contabilizada", "completado"],
+  ])("uses issuer %s independently of bank %s", async (estadoTarjeta, estadoBanco) => {
+    await card(); await device();
+    await db.doc(`users/${uid}/pagosTarjeta/payment`).set({ monto: 100, fecha: "2026-10-19", creadoEn: "2026-10-19T12:00:00Z",
+      tarjetaId: "card", estadoTarjeta, estadoBanco, fechaLiquidacionBanco: estadoBanco === "completado" ? "2026-10-20" : null });
+    const { cargarDatosTarjetas } = await import("@/lib/push/repository");
+    const { calcularEstadoPagoTarjeta } = await import("@/lib/push/card-calculations");
+    const loaded = await cargarDatosTarjetas(uid);
+    const push = calcularEstadoPagoTarjeta({ tarjeta: loaded.tarjetas[0], movimientos: loaded.movimientos, hoyISO: "2026-10-20" });
+    expect(push.saldoActual).toBe(estadoTarjeta === "pendiente" ? 100 : 0);
+    const result = await evaluarAlertasUsuario(uid, now);
+    expect(result.alertasTarjetas).toBe(estadoTarjeta === "pendiente" ? 1 : 0);
+  });
+});

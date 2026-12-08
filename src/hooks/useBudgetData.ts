@@ -1,5 +1,7 @@
 "use client";
 
+import { normalizarEstadoBanco, fechaRetiroTarjeta } from "@/lib/budget/card-payment-settlement";
+
 import { addDocConHistorial as addDoc, setDocConHistorial as setDoc, updateDocConHistorial as updateDoc } from "@/lib/history/client-writes";
 
 import { useEffect, useState } from "react";
@@ -300,6 +302,8 @@ export function useBudgetData() {
           return {
             id: documento.id,
             origenFondos: normalizarOrigenFondosPago(data.origenFondos),
+            estadoBanco: normalizarEstadoBanco(data),
+            fechaLiquidacionBanco: normalizarEstadoBanco(data) === "completado" ? fechaRetiroTarjeta(data) : null,
             concepto:
               typeof data.concepto === "string"
                 ? data.concepto
@@ -549,6 +553,8 @@ export function useBudgetData() {
       } else {
         await addDoc(getUserCollection(uid, "pagosTarjeta"), {
           origenFondos: validarOrigenFondosPago(movimiento.origenFondos),
+          estadoBanco: normalizarEstadoBanco(movimiento),
+          fechaLiquidacionBanco: normalizarEstadoBanco(movimiento) === "completado" ? fechaRetiroTarjeta(movimiento) : null,
           concepto: movimiento.concepto.trim(),
           tarjeta: movimiento.concepto.trim(),
           monto: movimiento.monto,
@@ -882,6 +888,12 @@ export function useBudgetData() {
             true,
           );
 
+        const estadoBanco = cambios.estadoBanco ?? (movimientoActual.tipo === "pago"
+          ? normalizarEstadoBanco(movimientoActual) : normalizarEstadoBanco(cambios));
+        const fechaLiquidacionBanco = estadoBanco === "completado"
+          ? cambios.fechaLiquidacionBanco ?? (movimientoActual.tipo === "pago" ? movimientoActual.fechaLiquidacionBanco : null) ?? cambios.fecha.slice(0, 10)
+          : null;
+
         await updateDoc(
           getUserDocument(
             uid,
@@ -894,6 +906,9 @@ export function useBudgetData() {
                 ? (movimientoActual.tipo === "pago" ? movimientoActual.origenFondos : undefined)
                 : cambios.origenFondos,
             ),
+
+            estadoBanco,
+            fechaLiquidacionBanco,
 
             concepto:
               cambios.concepto.trim(),

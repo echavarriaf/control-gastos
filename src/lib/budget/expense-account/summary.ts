@@ -1,3 +1,4 @@
+import { retiroTarjetaCompletado, fechaRetiroTarjeta } from "../card-payment-settlement";
 // Resumen bancario y dinero disponible; conserva límites de recalibración y reglas de reserva.
 import type {
   CuentaGastos,
@@ -32,7 +33,6 @@ import {
   construirReservasCompromisos,
 } from "./fixed-reserves";
 import { construirLedger } from "./ledger";
-import { pagoTarjetaSaleDeCuenta } from "../payment-origin";
 import { totalAhorroApartado as sumarAhorros, type MetaAhorro } from "../savings-goals";
 
 export function calcularResumenCuentaGastos(
@@ -318,29 +318,7 @@ export function calcularResumenCuentaGastos(
     pagosTarjeta
       .filter(
         (pago) => {
-          if (!pagoTarjetaSaleDeCuenta(pago)) return false;
-          /**
-           * ============================================================
-           * 2B.2B — PAGOS PENDIENTES A TARJETA
-           * ============================================================
-           *
-           * Si el pago todavía está pendiente:
-           *
-           * - NO ha salido realmente de la cuenta bancaria;
-           * - NO debe reducir Saldo actual;
-           * - sí estará representado dentro de Comprometido
-           *   mediante montoReservarCuenta.
-           *
-           * Cuando cambie a "contabilizada", automáticamente
-           * entrará en los egresos bancarios.
-           */
-          if (
-            pago.estadoTarjeta ===
-            "pendiente"
-          ) {
-            return false;
-          }
-
+          if (!retiroTarjetaCompletado(pago)) return false;
           /**
            * El pago ya estaba incluido en la fotografía
            * del saldo inicial de la cuenta.
@@ -355,7 +333,7 @@ export function calcularResumenCuentaGastos(
 
           const fechaPago =
             obtenerFechaCalendario(
-              pago.fecha,
+              fechaRetiroTarjeta(pago),
             );
 
           /**
@@ -605,7 +583,7 @@ export function calcularResumenCuentaGastos(
 
       fecha:
         obtenerFechaCalendario(
-          pago.fecha,
+          fechaRetiroTarjeta(pago),
         ),
 
       concepto:

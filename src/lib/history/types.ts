@@ -15,7 +15,7 @@ export function esColeccionHistorial(value: unknown): value is ColeccionHistoria
 export const CAMPOS_HISTORIAL: Record<string, string> = {
   concepto: "Concepto", descripcion: "Descripción", nombre: "Nombre", monto: "Monto", fecha: "Fecha", categoria: "Categoría de presupuesto",
   categoriaTarjetaNombre: "Categoría de tarjeta", comentario: "Comentario", metodoPago: "Método de pago", metodo: "Método de pago",
-  estadoTarjeta: "Estado en la tarjeta", origenFondos: "Cuenta de origen", tarjetaId: "Tarjeta", compromisoId: "Compromiso fijo",
+  estadoTarjeta: "Estado en la tarjeta", estadoBanco: "Estado del retiro bancario", fechaLiquidacionBanco: "Fecha del retiro bancario", origenFondos: "Cuenta de origen", tarjetaId: "Tarjeta", compromisoId: "Compromiso fijo",
   referencia: "Referencia", notas: "Notas", fechaProgramada: "Fecha programada", fechaRecibida: "Fecha recibida", estado: "Estado",
   direccion: "Dirección", objetivo: "Objetivo de ahorro", apartado: "Dinero apartado", fechaObjetivo: "Fecha objetivo", archivada: "Archivada",
   saldoInicial: "Saldo base", fechaSaldoInicial: "Fecha del saldo base", limiteCredito: "Límite de crédito", ultimosCuatro: "Últimos cuatro dígitos",

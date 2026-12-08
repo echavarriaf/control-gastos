@@ -71,7 +71,7 @@ async function submit() {
   if (typeof handler !== "function") throw new Error("Missing submit handler");
   await handler({ preventDefault() {} });
 }
-function editedPayment(origenFondos?: "cuenta_gastos" | "cuenta_externa"): Movimiento {
+function editedPayment(origenFondos?: "cuenta_gastos" | "cuenta_externa"): Extract<Movimiento, { tipo: "pago" }> {
   return { tipo: "pago", id: "payment", concepto: "Pago", monto: 50, categoria: "general", fecha: "2026-10-20",
     creadoEn: "2026-10-20T12:00:00Z", tarjetaId: "card", estadoTarjeta: "contabilizada", origenFondos };
 }
@@ -127,5 +127,33 @@ describe("Payment source selector", () => {
 
   it("does not add a funding source to purchase forms", () => {
     expect(walk(settle()).some(element => element.props.id === "movimiento-origen-fondos")).toBe(false);
+  });
+});
+
+describe("Independent payment state controls", () => {
+  it.each(["pendiente", "contabilizada"] as const)("edits bank state without changing issuer %s", async estadoTarjeta => {
+    props.movimientoEditando = { ...editedPayment(), estadoTarjeta, estadoBanco: "pendiente", fechaLiquidacionBanco: null };
+    expect(field("movimiento-estado-banco").props.value).toBe("pendiente");
+    change("movimiento-estado-banco", "completado");
+    change("movimiento-fecha-banco", "2026-10-23");
+    await submit();
+    expect(props.onActualizar).toHaveBeenCalledWith(props.movimientoEditando,
+      expect.objectContaining({ estadoTarjeta, estadoBanco: "completado", fechaLiquidacionBanco: "2026-10-23" }));
+  });
+  it.each(["pendiente", "completado"] as const)("edits issuer state without changing bank %s", async estadoBanco => {
+    props.movimientoEditando = { ...editedPayment(), estadoTarjeta: "pendiente", estadoBanco,
+      fechaLiquidacionBanco: estadoBanco === "completado" ? "2026-10-22" : null };
+    change("movimiento-estado-tarjeta", "contabilizada"); await submit();
+    expect(props.onActualizar).toHaveBeenCalledWith(props.movimientoEditando, expect.objectContaining({ estadoTarjeta: "contabilizada", estadoBanco,
+      fechaLiquidacionBanco: estadoBanco === "completado" ? "2026-10-22" : null }));
+  });
+  it("clears bank settlement date when reverting a withdrawal to pending", async () => {
+    props.movimientoEditando = { ...editedPayment(), estadoBanco: "completado", fechaLiquidacionBanco: "2026-10-22" };
+    change("movimiento-estado-banco", "pendiente"); await submit();
+    expect(props.onActualizar).toHaveBeenCalledWith(props.movimientoEditando,
+      expect.objectContaining({ estadoBanco: "pendiente", fechaLiquidacionBanco: null, estadoTarjeta: "contabilizada" }));
+  });
+  it("does not add bank controls to purchases", () => {
+    expect(walk(settle()).some(element => element.props.id === "movimiento-estado-banco")).toBe(false);
   });
 });

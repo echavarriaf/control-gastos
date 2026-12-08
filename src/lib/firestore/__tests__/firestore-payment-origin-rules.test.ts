@@ -55,3 +55,62 @@ describe("Card payment origin rules", () => {
     await assertFails(setDoc(ref(), { ...base(), origenFondos: "cuenta_externa", tarjetaId: "foreign-card" }));
   });
 });
+
+describe("Independent bank settlement schema", () => {
+  it.each([
+    ["pendiente", "pendiente"], ["pendiente", "completado"],
+    ["contabilizada", "pendiente"], ["contabilizada", "completado"],
+  ])("accepts card %s / bank %s on creation and independent editing", async (estadoTarjeta, estadoBanco) => {
+    const datos = { ...base(), estadoTarjeta, estadoBanco, fechaLiquidacionBanco: estadoBanco === "completado" ? "2026-10-22" : null };
+    await assertSucceeds(setDoc(ref(), datos));
+    const next = estadoTarjeta === "pendiente" ? "contabilizada" : "pendiente";
+    await assertSucceeds(updateDoc(ref(), { estadoTarjeta: next, actualizadoEn: Timestamp.now() }));
+    expect((await getDoc(ref())).data()).toMatchObject({ estadoTarjeta: next, estadoBanco, fechaLiquidacionBanco: datos.fechaLiquidacionBanco });
+  });
+  it.each([
+    { estadoBanco: "other", fechaLiquidacionBanco: null }, { estadoBanco: null, fechaLiquidacionBanco: null },
+    { estadoBanco: "completado", fechaLiquidacionBanco: null }, { estadoBanco: "completado", fechaLiquidacionBanco: "2026-02-30" },
+    { estadoBanco: "pendiente", fechaLiquidacionBanco: "2026-10-22" }, { estadoBanco: "pendiente" },
+    { fechaLiquidacionBanco: "2026-10-22" },
+  ])("rejects invalid or incomplete bank state %j", async campos => {
+    await assertFails(setDoc(ref(), { ...base(), ...campos }));
+    await setDoc(ref(), base());
+    await assertFails(updateDoc(ref(), { ...campos, actualizadoEn: Timestamp.now() }));
+    expect((await getDoc(ref())).data()).not.toHaveProperty("estadoBanco");
+  });
+});
+
+describe("Predeployment compatibility with clients without bank fields", () => {
+  it.each([
+    ["pendiente", undefined], ["contabilizada", undefined],
+    ["pendiente", "cuenta_gastos"], ["contabilizada", "cuenta_gastos"],
+    ["pendiente", "cuenta_externa"], ["contabilizada", "cuenta_externa"],
+  ])("allows old create/update payloads: issuer %s, origin %s", async (estadoTarjeta, origenFondos) => {
+    const datos = { ...base(), estadoTarjeta, ...(origenFondos ? { origenFondos } : {}) };
+    await assertSucceeds(setDoc(ref(), datos));
+    const creadoEn = (await getDoc(ref())).data()!.creadoEn;
+    await assertSucceeds(updateDoc(ref(), { monto: 75, estadoTarjeta: estadoTarjeta === "pendiente" ? "contabilizada" : "pendiente", actualizadoEn: Timestamp.now() }));
+    const stored = (await getDoc(ref())).data()!;
+    expect(stored.monto).toBe(75);
+    expect(stored.creadoEn).toEqual(creadoEn);
+    expect(stored).not.toHaveProperty("estadoBanco");
+    expect(stored).not.toHaveProperty("fechaLiquidacionBanco");
+  });
+  it.each(["pendiente", "completado"])("preserves explicit bank %s during an old-client issuer-only update", async estadoBanco => {
+    const fechaLiquidacionBanco = estadoBanco === "completado" ? "2026-10-22" : null;
+    await setDoc(ref(), { ...base(), estadoBanco, fechaLiquidacionBanco });
+    await assertSucceeds(updateDoc(ref(), { monto: 75, estadoTarjeta: "pendiente", actualizadoEn: Timestamp.now() }));
+    expect((await getDoc(ref())).data()).toMatchObject({ monto: 75, estadoTarjeta: "pendiente", estadoBanco, fechaLiquidacionBanco });
+  });
+  it("reads historical documents without either state and accepts the previous normalized update payload", async () => {
+    const { estadoTarjeta: _estado, ...historico } = base();
+    void _estado;
+    await env.withSecurityRulesDisabled(async context => {
+      await setDoc(doc(context.firestore(), "users", uid, "pagosTarjeta", "payment"), historico);
+    });
+    expect((await assertSucceeds(getDoc(ref()))).data()).not.toHaveProperty("estadoTarjeta");
+    await assertSucceeds(updateDoc(ref(), { monto: 75, estadoTarjeta: "contabilizada", actualizadoEn: Timestamp.now() }));
+    expect((await getDoc(ref())).data()).toMatchObject({ monto: 75, estadoTarjeta: "contabilizada", creadoEn: historico.creadoEn });
+    expect((await getDoc(ref())).data()).not.toHaveProperty("estadoBanco");
+  });
+});

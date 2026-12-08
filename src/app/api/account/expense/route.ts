@@ -1,3 +1,4 @@
+import { retiroTarjetaCompletado, fechaRetiroTarjeta } from "@/lib/budget/card-payment-settlement";
 import {
   FieldValue,
   type Transaction,
@@ -19,7 +20,6 @@ import {
   validarCuentaGastos,
 } from "@/lib/budget/expense-account";
 
-import { pagoTarjetaSaleDeCuenta } from "@/lib/budget/payment-origin";
 import { registrarHistorialServidor } from "@/lib/history/server";
 
 export const runtime =
@@ -421,13 +421,13 @@ async function obtenerIdsPagosFijosIncluidos(
 }
 
 /**
- * Todos los documentos de pagosTarjeta representan
- * pagos reales efectuados a una tarjeta.
+ * La fotografía incluye únicamente retiros bancarios completados.
+ * El reconocimiento del emisor se controla por separado.
  *
  * Solo los pagos de la Cuenta de gastos entran en su fotografía.
  * Los históricos sin origen explícito se consideran de esa cuenta.
  *
- * Los pagos realizados hasta la fecha de la fotografía
+ * Los retiros completados hasta la fecha de la fotografía
  * quedan incluidos en saldoInicial y no se restan nuevamente.
  */
 async function obtenerIdsPagosTarjetaIncluidos(
@@ -437,11 +437,12 @@ async function obtenerIdsPagosTarjetaIncluidos(
   fechaSaldoInicial:
     string,
 ): Promise<string[]> {
+  // Issuer dates cannot bound this read: the bank can settle before or after them.
   const snapshot =
     await transaction.get(obtenerColeccionUsuario(
       uid,
       "pagosTarjeta",
-    ).where("fecha", "<=", `${fechaSaldoInicial}\uf8ff`));
+    ));
 
   return snapshot.docs
     .filter(
@@ -449,11 +450,11 @@ async function obtenerIdsPagosTarjetaIncluidos(
         const data =
           documento.data();
 
-        if (!pagoTarjetaSaleDeCuenta(data)) return false;
+        if (!retiroTarjetaCompletado(data)) return false;
 
         const fecha =
           obtenerFechaCalendario(
-            data.fecha,
+            fechaRetiroTarjeta(data),
           );
 
         return (

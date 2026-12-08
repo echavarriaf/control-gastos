@@ -605,6 +605,8 @@ service cloud.firestore {
           "fecha",
           "tarjetaId",
           "estadoTarjeta",
+          "estadoBanco",
+          "fechaLiquidacionBanco",
           "origenFondos",
           "referencia",
           "notas",
@@ -640,6 +642,11 @@ service cloud.firestore {
           data.get("origenFondos", "cuenta_gastos") == "cuenta_gastos"
           || data.get("origenFondos", "cuenta_gastos") == "cuenta_externa"
         )
+        && (!data.keys().hasAny(["estadoBanco", "fechaLiquidacionBanco"])
+          || (data.keys().hasAll(["estadoBanco", "fechaLiquidacionBanco"])
+            && (data.estadoBanco == "pendiente" || data.estadoBanco == "completado")
+            && ((data.estadoBanco == "pendiente" && data.fechaLiquidacionBanco == null)
+              || (data.estadoBanco == "completado" && fechaCalendarioValida(data.fechaLiquidacionBanco)))))
         && data.referencia is string
         && data.referencia.size() <= 250
         && data.notas is string

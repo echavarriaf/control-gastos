@@ -444,7 +444,11 @@ export type OrigenFondosPago = "cuenta_gastos" | "cuenta_externa";
  * Pago real a una tarjeta. Solo reduce el efectivo de la Cuenta de gastos
  * cuando sale de ella; no vuelve a descontar el presupuesto de la categoría.
  */
+export type EstadoLiquidacionBanco = "pendiente" | "completado";
+
 export interface PagoTarjeta {
+  estadoBanco?: EstadoLiquidacionBanco;
+  fechaLiquidacionBanco?: string | null;
   /** Missing on historical payments means the configured expense account. */
   origenFondos?: OrigenFondosPago;
   id: string;
@@ -619,6 +623,8 @@ export interface NuevoGastoVariable {
 }
 
 export interface NuevoPagoTarjeta {
+  estadoBanco?: EstadoLiquidacionBanco;
+  fechaLiquidacionBanco?: string | null;
   origenFondos?: OrigenFondosPago;
   tipo: "pago";
   concepto: string;

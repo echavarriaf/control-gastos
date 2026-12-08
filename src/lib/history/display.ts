@@ -1,7 +1,7 @@
 const moneda = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const monetarios = new Set(["monto", "objetivo", "apartado", "saldoInicial", "limiteCredito", "pagoObjetivo", "montoEstimado", "limites"]);
-const enumerados = new Set(["categoria", "metodo", "metodoPago", "estado", "estadoTarjeta", "direccion", "origenFondos", "fuente", "frecuencia", "estrategiaPago", "periodicidad", "metodoPagoPreferido"]);
-const etiquetas: Record<string, string> = { cuenta_gastos: "Cuenta configurada", cuenta_externa: "Otra cuenta externa", pendiente: "Pendiente",
+const enumerados = new Set(["categoria", "metodo", "metodoPago", "estado", "estadoTarjeta", "estadoBanco", "direccion", "origenFondos", "fuente", "frecuencia", "estrategiaPago", "periodicidad", "metodoPagoPreferido"]);
+const etiquetas: Record<string, string> = { cuenta_gastos: "Cuenta configurada", cuenta_externa: "Otra cuenta externa", pendiente: "Pendiente", completado: "Completado",
   contabilizada: "Contabilizada", debito: "Débito", cuenta_bancaria: "Cuenta bancaria", efectivo: "Efectivo", tarjeta_credito: "Tarjeta de crédito",
   tarjeta: "Tarjeta", transferencia: "Transferencia", debito_automatico: "Débito automático", comida: "Comida", gas: "Gas", general: "General",
   entrada: "Entrada", salida: "Salida", recibido: "Recibido", proyectado: "Proyectado", cancelado: "Cancelado", cada_2_semanas: "Cada dos semanas",

@@ -1,5 +1,7 @@
 "use client";
 
+import { normalizarEstadoBanco, fechaRetiroTarjeta } from "@/lib/budget/card-payment-settlement";
+
 import { etiquetaOrigenFondosPago } from "@/lib/budget/payment-origin";
 
 /*
@@ -752,7 +754,7 @@ function MovementRow({
               <span className="max-w-[14rem] truncate">{etiquetaPago}</span>
             </span>
             {movimiento.tipo === "pago" ? (
-              <span className="text-slate-500">· Origen: {etiquetaOrigenFondosPago(movimiento.origenFondos)}</span>
+              <span className="text-slate-500">· Origen: {etiquetaOrigenFondosPago(movimiento.origenFondos)} · Retiro bancario: {normalizarEstadoBanco(movimiento) === "pendiente" ? "Pendiente" : `Completado (${fechaRetiroTarjeta(movimiento)})`}</span>
             ) : null}
             {estadoMovimiento && (
               <>
@@ -768,8 +770,8 @@ function MovementRow({
                   }`}
                 >
                   {estadoMovimiento === "pendiente"
-                    ? "Pendiente"
-                    : "Contabilizada"}
+                    ? (movimiento.tipo === "pago" ? "Tarjeta: pendiente" : "Pendiente")
+                    : (movimiento.tipo === "pago" ? "Tarjeta: contabilizado" : "Contabilizada")}
                 </span>
               </>
             )}

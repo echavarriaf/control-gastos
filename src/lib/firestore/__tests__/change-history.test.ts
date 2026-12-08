@@ -196,3 +196,27 @@ describe("Atomic financial history", () => {
     expect(await eventos()).toHaveLength(2);
   });
 });
+
+describe("Independent payment states audited on one document", () => {
+  it.each(["issuer", "bank"])("persists independent transitions %s first and immutable audit images", async first => {
+    const original = { ...pago(), estadoTarjeta: "pendiente", estadoBanco: "pendiente", fechaLiquidacionBanco: null };
+    const source = await addDocConHistorial(collection(state.client!, "users", uid, "pagosTarjeta"), original);
+    const created = (await getDoc(source)).data()!.creadoEn;
+    const card = { estadoTarjeta: "contabilizada", actualizadoEn: serverTimestamp() };
+    const bank = { estadoBanco: "completado", fechaLiquidacionBanco: "2026-11-04", actualizadoEn: serverTimestamp() };
+    await updateDocConHistorial(source, first === "issuer" ? card : bank);
+    expect((await getDoc(source)).data()).toMatchObject(first === "issuer"
+      ? { estadoTarjeta: "contabilizada", estadoBanco: "pendiente", fechaLiquidacionBanco: null }
+      : { estadoTarjeta: "pendiente", estadoBanco: "completado", fechaLiquidacionBanco: "2026-11-04" });
+    await updateDocConHistorial(source, first === "issuer" ? bank : card);
+    await updateDocConHistorial(source, { monto: 75, actualizadoEn: serverTimestamp() });
+    expect((await getDoc(source)).data()).toMatchObject({ estadoTarjeta: "contabilizada", estadoBanco: "completado", fechaLiquidacionBanco: "2026-11-04", monto: 75, creadoEn: created });
+    const history = await eventos();
+    expect(history).toHaveLength(4);
+    expect(history[0].data()).toMatchObject({ documentoId: source.id, despues: { estadoBanco: "pendiente", estadoTarjeta: "pendiente" } });
+    expect(history[3].data()).toMatchObject({ documentoId: source.id, antes: { monto: 100 }, despues: { monto: 75, estadoBanco: "completado", estadoTarjeta: "contabilizada" } });
+    expect((await getDocs(collection(state.client!, "users", uid, "pagosTarjeta"))).size).toBe(1);
+    await assertFails(updateDoc(history[0].ref, { despues: {} }));
+    await assertFails(deleteDoc(history[0].ref));
+  });
+});

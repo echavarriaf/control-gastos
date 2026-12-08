@@ -1,3 +1,4 @@
+import { retiroTarjetaPendiente } from "../card-payment-settlement";
 import { pagoTarjetaSaleDeCuenta } from "../payment-origin";
 // Resumen financiero determinista de una tarjeta, sin React ni acceso a datos.
 import type { GastoVariable, PagoFijo, PagoTarjeta, TarjetaCredito } from "@/lib/budget/types";
@@ -242,8 +243,8 @@ export function crearResumenTarjeta(
 * Las compras pendientes solo participan en los importes pendientes
 * y proyectados; no requieren reserva bancaria hasta contabilizarse.
 *
-* 2. pagos pendientes, que todavía no han salido del banco
-*    pero ya deben considerarse comprometidos.
+* 2. retiros bancarios pendientes, independientemente del estado
+*    del emisor, y fondos ya enviados que no se deben exigir otra vez.
 */
 
   const calendarioPago =
@@ -325,39 +326,16 @@ export function crearResumenTarjeta(
       ),
     );
 
-  /**
-   * ============================================================
-   * RESERVA DE DEUDA EXIGIBLE Y PAGOS PENDIENTES
-   * ============================================================
-   *
-   * Los cargos pendientes no aumentan el dinero comprometido.
-   *
-   * Solo los pagos pendientes de la cuenta operativa representan dinero que todavía
-   * aparece en el banco, pero que ya está en proceso de salir.
-   *
-   * Usamos Math.max para evitar contar dos veces un pago
-   * pendiente que precisamente está cubriendo la deuda
-   * de la tarjeta.
-   *
-   * Ejemplo:
-   *
-   * deuda exigible              $486.45
-   * pago pendiente              $486.45
-   *
-   * reserva real                $486.45
-   *
-   * NO $972.90.
-   */
-  const montoReservarCuenta =
-    redondearMoneda(
-      Math.max(
-        montoReservaContabilizada,
-
-        sumarPagosDesdeSaldo(tarjeta, pagosPendientesTarjeta.filter(pagoTarjetaSaleDeCuenta)),
-
-        0,
-      ),
-    );
+  // Issuer posting and bank settlement are independent. Unposted operating
+  // payments already fund the obligation, whether withdrawn or still reserved.
+  const pagosPropios = pagos.filter(pago => pago.tarjetaId === tarjeta.id && pagoTarjetaSaleDeCuenta(pago)
+    && Number.isFinite(pago.monto) && pago.monto > 0);
+  const retirosPendientes = redondearMoneda(pagosPropios.filter(retiroTarjetaPendiente)
+    .reduce((total, pago) => total + pago.monto, 0));
+  const enviadosSinContabilizar = redondearMoneda(pagosPropios.filter(pago => !esTransaccionTarjetaContabilizada(pago))
+    .reduce((total, pago) => total + pago.monto, 0));
+  const montoReservarCuenta = redondearMoneda(retirosPendientes
+    + Math.max(montoReservaContabilizada - enviadosSinContabilizar, 0));
 
   return {
     tarjeta,

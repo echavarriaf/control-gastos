@@ -1,3 +1,4 @@
+import { retiroTarjetaPendiente, retiroTarjetaCompletado } from "./card-payment-settlement";
 import type { CicloPago, CompromisoFijo, GastoVariable, Ingreso, PagoFijo, PagoTarjeta, TarjetaCredito } from "./types";
 import type { CuentaGastos, ResumenCuentaGastos } from "./expense-account";
 import { pagoFijoSaleDeCuenta } from "./expense-account";
@@ -96,12 +97,12 @@ export function proyectarSaldoCuenta({ hoy, cuenta, resumenCuenta, proximoCiclo,
     periodo = `${year + (month === 12 ? 1 : 0)}-${String(month === 12 ? 1 : month + 1).padStart(2, "0")}`;
   }
 
-  const pendientesHasta = (fecha: string) => pagosTarjeta.filter(pago => pago.estadoTarjeta === "pendiente" && pago.fecha.slice(0, 10) <= fecha);
+  const pendientesHasta = (fecha: string) => pagosTarjeta.filter(pago => retiroTarjetaPendiente(pago) && pago.fecha.slice(0, 10) <= fecha);
   const pagosTarjetaIncluidos = new Set(cuenta.pagosTarjetaIncluidosEnSaldoInicial);
   for (const pago of pendientesHasta(fin)) {
-    if (!pagoTarjetaSaleDeCuenta(pago) || pagosTarjetaIncluidos.has(pago.id) || pago.fecha.slice(0, 10) < cuenta.fechaSaldoInicial) continue;
+    if (!pagoTarjetaSaleDeCuenta(pago) || pagosTarjetaIncluidos.has(pago.id)) continue;
     agregar({ id: `pendiente:${pago.id}`, fecha: pago.fecha.slice(0, 10) < hoy ? hoy : pago.fecha.slice(0, 10),
-      concepto: pago.concepto || "Pago pendiente a tarjeta", detalle: "Se prevé su contabilización; la fecha puede variar",
+      concepto: pago.concepto || "Pago pendiente a tarjeta", detalle: "Retiro bancario pendiente; la fecha puede variar",
       direccion: "salida", tipo: "pago_pendiente", monto: pago.monto });
   }
   for (const tarjeta of tarjetas) {
@@ -109,7 +110,7 @@ export function proyectarSaldoCuenta({ hoy, cuenta, resumenCuenta, proximoCiclo,
     const calendario = calcularCalendarioPagoTarjeta(tarjeta.diaCorte, fechaLocal(hoy));
     const fecha = calendario.fechaObjetivoPagoISO < hoy ? hoy : calendario.fechaObjetivoPagoISO;
     if (fecha > fin) continue;
-    const pagosHastaObjetivo = pagosTarjeta.filter(pago => pago.estadoTarjeta !== "pendiente" || pago.fecha.slice(0, 10) <= fecha);
+    const pagosHastaObjetivo = pagosTarjeta.filter(pago => pago.estadoTarjeta !== "pendiente" || retiroTarjetaCompletado(pago) || pago.fecha.slice(0, 10) <= fecha);
     const resumen = crearResumenTarjeta(tarjeta,
       gastos.filter(gasto => gasto.fecha.slice(0, 10) <= fecha),
       pagosFijos.filter(pago => pago.fecha.slice(0, 10) <= fecha), pagosHastaObjetivo, fechaLocal(hoy));
