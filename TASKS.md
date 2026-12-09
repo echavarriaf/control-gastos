@@ -4,17 +4,17 @@ Este archivo es la fuente autoritativa del estado de tareas. Última revisión: 
 
 ## Estado actual
 
-- **Último baseline publicado:** TASK-013, implementación `319651d282e6e4a6548b146b116fedd2f483a7e1` en `origin/feat/shared-accessible-date-picker`, push y hash remoto exacto verificados. Cierre `212aa923dafecb0e99491aba759a2b69f1590f05` publicado y hash remoto verificado; árbol limpio antes de TASK-014.
+- **Último baseline publicado:** TASK-014 en `origin/feat/historical-biweekly-carry-over-report`. Implementación `ddd42a8f7a4bef96ba38cfa22c5d4d688e317d85` y cierre `de105c002375c1e3acb869a5e2104ba9123a0cce` verificados en remoto.
 - **Modo continuo:** ACTIVO, reanudado explícitamente por el usuario para continuar secuencialmente desde TASK-010. No autoriza Git, Firebase, Vercel, producción ni main de tareas nuevas.
-- **Tarea actual:** TASK-014 COMPLETED en `feat/historical-biweekly-carry-over-report`, desde cierre TASK-013 `212aa92` verificado; implementación remota ddd42a8f7a4bef96ba38cfa22c5d4d688e317d85.
+- **Tarea actual:** TASK-015 VALIDATED como evaluación documental en `docs/release-candidate-readiness`. Recomendación NO-GO.
 - **Validación local:** TASK-013: 554 unitarias/43 archivos; E2E completo 17/17 (11 Chromium, 3 Firefox, 3 WebKit), seguido de9/9 casos afectados de calendario tras ajustar objetivos táctiles/capturas. Lint, build y typecheck sin caché después del build correctos. Reutilizadas 536 Firestore vigentes de TASK-012: reglas, dominio, persistencia y servidor sin cambios; no se repiten suites ajenas al cambio de presentación.
-- **CI alojada:** consulta única autorizada: TASK-012 `cf75f7e`, [run5](https://github.com/echavarriaf/control-gastos/actions/runs/48355012826) completed/success; TASK-013 `319651d282e6e4a6548b146b116fedd2f483a7e1`, [run6](https://github.com/echavarriaf/control-gastos/actions/runs/48364191576) completed/success, verificado al reanudar TASK-014. CI de TASK-014 pendiente de revisión durante la evaluación de lanzamiento.
+- **CI alojada:** consulta única autorizada: TASK-012 `cf75f7e`, [run5](https://github.com/echavarriaf/control-gastos/actions/runs/48355012826) completed/success; TASK-013 `319651d282e6e4a6548b146b116fedd2f483a7e1`, [run6](https://github.com/echavarriaf/control-gastos/actions/runs/48364191576) completed/success, verificado al reanudar TASK-014. [CI de TASK-014](https://github.com/echavarriaf/control-gastos/actions/runs/48400097142) en progreso al cierre de la evaluación.
 - **Secuencia:** TASK-010 → TASK-012 → TASK-013 → TASK-014. TASK-014 está COMPLETED en Git; INV-001 es investigación independiente.
-- **Próxima candidata:** evaluación de lanzamiento solicitada por el usuario tras verificar el cierre Git; TASK-PUB-007 sigue bloqueada por autorización de rollout separada.
+- **Siguiente paso:** autorización Git del expediente TASK-015 y resolución de las puertas de lanzamiento indicadas en el informe. INV-001 requiere aceptación con OAuth real.
 - **Publicación Git:** Implementación/cierre TASK-013 publicados/verificados. TASK-014 publicada y SHA remoto verificado.
 - **Publicación Firebase:** TASK-013 y TASK-014 NOT_REQUIRED: sin cambios en reglas, índices o configuración Firebase. TASK-PUB-007 BLOCKED/PENDING_APPROVAL: transición y definitivo separados bajo docs/AUDIT-ROLLOUT.md, sin ventana iniciada, cambios ni autorizaciones nuevas. Firebase, Vercel, producción y main no publicados.
 - **Producción:** contrato v1 y actualización de clientes NO VERIFICADOS; auditoría obligatoria NO ACTIVADA/VERIFICADA. Último release Firebase registrado corresponde a TASK-011; no se repitió lectura productiva.
-- **Cambios locales:** exclusivamente TASK-014; validaciones y documentación de tareas anteriores no se modificaron.
+- **Cambios locales:** registro e informe TASK-015. Validación local de TASK-014 reutilizada.
 
 ## Estados y operación
 
@@ -70,6 +70,7 @@ No incrustar un hash futuro en su propio commit. Tras verificar el push, guardar
 | TASK-012 | Credit Card Installment Plans | P1 | COMPLETED | Requisito del usuario, sin nuevo ID F | TASK-007, TASK-008, TASK-009, TASK-011 |
 | TASK-013 | Modern Shared Date Picker | P2 | COMPLETED | Requisito del usuario, sin nuevo ID F | TASK-012 |
 | TASK-014 | Historical Biweekly Carry-Over Report | P2 | COMPLETED | Requisito del usuario, sin nuevo ID F | TASK-013, TASK-009 |
+| TASK-015 | Release Candidate and Production Readiness | P1 | VALIDATED | Evaluación solicitada; NO-GO | TASK-014 |
 | INV-001 | Investigate multi-tab logout observed in emulator | P2 | PLANNED | Observación de TASK-009; producción no comprobada | TASK-009 |
 | TASK-MGMT-001 | Persistent development task management | P2 | COMPLETED | Gestión solicitada; sin ID F | Ninguna |
 
@@ -285,7 +286,16 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 - **Validación local:** fallo inicial E2E fue locator `getByLabel()` sin coincidencia con el `combobox` accesible `Mes`; corregido a locator por rol/nombre accesible y E2E focalizado pasa 2/2. `npm test` 579/579 (45 archivos), API Firestore Admin enfocada 7/7, `npm run test:e2e` 19/19 (Chromium, Firefox, WebKit; Auth/Firestore emulados), `npm run lint`, `npm run build`, `npm run typecheck -- --incremental false` y `git diff --check` pasan. No se repite `test:rules`: no cambian reglas/esquemas y la API nueva verifica autorización, auditoría/solo lectura, aislamiento, cobertura y paginación mediante emulador. Revisión visual de capturas desktop y móvil correcta; móvil sin overflow. Sin cambios a motor/cálculos existentes.
 - **Git / Firebase / limitaciones:** rama `feat/historical-biweekly-carry-over-report` desde cierre TASK-013 `212aa923dafecb0e99491aba759a2b69f1590f05`; implementación ddd42a8f7a4bef96ba38cfa22c5d4d688e317d85 publicada en origin y verificada por ls-remote. Cierre bajo la misma autorización. Firebase NOT_REQUIRED: endpoint de lectura privilegiada comprueba revocación del token y usuario activo/autorizado; sin escrituras, reglas, índices ni configuración nuevos. TASK-PUB-007 continúa BLOCKED/PENDING_APPROVAL bajo `docs/AUDIT-ROLLOUT.md`; sin Firebase/Vercel/producción/main. Límites: los gastos actuales pueden reexpresar el pasado, solo se reconstruye la cobertura auditada v1 verificable y no existe registro separado de transferencias; estimaciones son explícitas y no se suman con datos reconstruidos. Estado COMPLETED en Git. Se reutilizó la validación local del mismo código.
 
+## TASK-015
+
+- **Prioridad y estado:** P1. Evaluación documental VALIDATED localmente, candidato NO-GO. Git del expediente pendiente.
+- **Alcance y evidencia:** [Evaluación de lanzamiento](docs/RELEASE-READINESS.md) incluye candidato y comparación con main, cobertura financiera y de seguridad, reglas e índices activos, compatibilidad legacy, requisitos de entorno, CI, INV-001, aceptación manual, secuencia y rollback.
+- **Publicación:** TASK-014 implementación `ddd42a8` y cierre `de105c0` publicados y verificados. El expediente TASK-015 es local y no requiere publicación Firebase. Producción, GitHub, Vercel y TASK-PUB-007 mantienen aprobaciones independientes.
+- **Puertas abiertas:** CI del candidato, aceptación en entorno aislado incluyendo INV-001, verificación del entorno de Vercel y coordinación con responsable y plazo para transición. La evaluación no modifica el código ni los datos financieros.
+
 ## INV-001
+
+- **Resultado en TASK-015:** pérdida de sesión y de borrador reproducida en 3/4 intentos en Chromium emulado, con y sin reloj fijo. Validación con OAuth real requerida para aprobar la salida. Causa e impacto productivo pendientes. [Reproducción](docs/RELEASE-READINESS.md#reproducción-de-inv-001).
 
 - **Título / prioridad / estado:** Investigate multi-tab logout observed in emulator / P2 operativa / PLANNED; investigación independiente registrada por solicitud del usuario, sin corrección implementada.
 - **Dependencia / evidencia:** TASK-009 COMPLETED aporta harness; reproducción, snapshot y posibles causas en [ROADMAP](ROADMAP.md#observación-de-sesión-en-varias-pestañas--entorno-e2e-task-009). Solo observado con Auth emulado; impacto productivo NO DEMOSTRADO.

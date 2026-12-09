@@ -297,6 +297,10 @@ Implementación **COMPLETED** en Git, `ddd42a8`, remoto verificado. [Evidencia y
 
 Reutiliza el cálculo actual sin cambiarlo: comida/gas usan quincenas calendario, distintas de ciclos de cobro; los sobrantes positivos no se transfieren como crédito. La API es de solo lectura. Límites históricos solo se reconstruyen desde la cadena de auditoría v1 que puede anclarse a la configuración actual; el usuario puede solicitar estimaciones con límites actuales, presentadas por separado. Los movimientos conservados reexpresan el pasado y no hay un libro independiente que certifique transferencias históricas. Pruebas locales completas: 579 unitarias, API emulada 7, E2E 19, lint, build, typecheck y revisión móvil correctos. No requiere publicar Firebase; TASK-PUB-007 conserva autorizaciones de rollout independientes. La evaluación de lanzamiento revisará INV-001.
 
+## TASK-015 — Release Candidate and Production Readiness (P1)
+
+[Evaluación y plan de lanzamiento](docs/RELEASE-READINESS.md) y [estado operativo](TASKS.md#task-015). NO-GO mientras se verifica aceptación de destino, CI del candidato y compatibilidad de la transición de auditoría. INV-001 se reproduce en el emulador y queda como puerta de aceptación con OAuth real. Seguimiento P2 separado: medir latencia y coste del historial con volúmenes representativos.
+
 ## TASK-010 — contabilización directa de pendientes
 
 Acción **Contabilizar** en el historial para compras y pagos de tarjeta explícitamente pendientes, con progreso, bloqueo de acciones y errores/reintento. La operación reutiliza helpers de auditoría v1, lee la versión vigente y cambia solo estado/timestamp (materializando los campos bancarios existentes cuando el pago legacy los omite para conservar su inferencia). Mantiene ID, creación, datos concurrentes, origen externo y retiro independiente. Repetición/concurrencia no crea eventos adicionales; no hay escrituras optimistas ni borrado/recreación.
