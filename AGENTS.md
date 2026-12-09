@@ -407,7 +407,7 @@ TASK-001 inspected commit `6dab6c7618cd1f7013985e8aafddc2cce11608bc`. The verifi
 
 Pending transaction types, normalization, persistence, state selection, history badges and state editing already exist. Official card summaries separate posted and pending amounts. Do not rebuild those features.
 
-TASK-003 corrected pending purchase reservations: `src/lib/budget/credit-cards/summary.ts` excludes pending purchases from `montoReservarCuenta`, and `transaction-state.ts` defines posted compatibility for summaries and official purchase timelines. Pending purchases remain available for explicitly projected amounts. TASK-004 corrected external pending payment reservations (F-02); TASK-005 aligns push input with posted transactions and fixed card charges (F-03). Missing pending/projected UI metrics (F-07) remain open. Do not treat them as approved changes to the business rules.
+TASK-003 corrected pending purchase reservations: `src/lib/budget/credit-cards/summary.ts` excludes pending purchases from `montoReservarCuenta`, and `transaction-state.ts` defines posted compatibility for summaries and official purchase timelines. Pending purchases remain available for explicitly projected amounts. TASK-004 corrected external pending payment reservations (F-02); TASK-005 aligns push input with posted transactions and fixed card charges (F-03). TASK-008 exposes pending/projected UI metrics; TASK-010 adds one-click confirmation. Consult TASKS for validation/publication. Do not treat them as approved changes to the business rules.
 
 Required behavior:
 
@@ -478,8 +478,8 @@ The normalization layer should provide compatibility.
 
 - Domain/persistence: `EstadoTransaccionTarjeta`, expense/payment models, legacy normalization and explicit rules already exist.
 - Calculations: `useCreditCardSummaries.ts` delegates to `src/lib/budget/credit-cards/`; `summary.ts` separates posted/pending transactions and exposes `comprasPendientes`, `pagosPendientes` and `saldoProyectado`. Pending purchases do not reserve bank cash. Existing pending payment reservation semantics remain separate; TASK-004 excludes external pending payments from bank reservations.
-- UI: `VariableMovementForm.tsx` selects the state (default `contabilizada`), and `VariableMovementsSection.tsx` shows badges. Per-card pending/projected metrics and an aggregate pending metric remain absent from `CreditCardsView.tsx`.
-- Confirmation: editing an existing movement changes its state through `useBudgetData.actualizarMovimiento`, using the audited update helper without deleting/recreating the document. There is no separate one-click confirmation action in the current movement list.
+- UI: `VariableMovementForm.tsx` selects the state (default `contabilizada`), and `VariableMovementsSection.tsx` shows badges. TASK-008 exposes per-card and aggregate pending/projected metrics in `CreditCardsView.tsx`.
+- Confirmation: editing an existing movement changes its state through `useBudgetData.actualizarMovimiento`, using the audited update helper without deleting/recreating the document. TASK-010 adds a Contabilizar action through `useBudgetData.confirmarMovimiento` and the existing audited transaction helpers, reading current data and preserving bank settlement independently; legacy bank inference is preserved using existing fields. It never deletes/recreates the source or overwrites other fields from a stale list row.
 
 Keep state changes atomic with their history entry and preserve the original creation timestamp. Real-time listeners must update dependent calculations. Fixed payments are immediately posted and have no pending state. See [ROADMAP.md](ROADMAP.md) for the next scoped tasks; request Git upload approval after each completed and validated task.
 

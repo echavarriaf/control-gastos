@@ -4,7 +4,9 @@ import { normalizarEstadoBanco, fechaRetiroTarjeta } from "@/lib/budget/card-pay
 
 import { addDocConHistorial as addDoc, setDocConHistorial as setDoc, updateDocConHistorial as updateDoc } from "@/lib/history/client-writes";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { contabilizarTransaccionTarjeta } from "@/lib/budget/confirm-card-transaction";
+import { esMovimientoTarjetaPendiente } from "@/lib/budget/credit-cards/transaction-state";
 import {
   onSnapshot,
   orderBy,
@@ -151,6 +153,8 @@ export function useBudgetData() {
   const [guardandoPagoFijo, setGuardandoPagoFijo] = useState(false);
   const [guardandoLimites, setGuardandoLimites] = useState(false);
   const [actualizandoMovimientoId, setActualizandoMovimientoId] = useState<string | null>(null);
+  const confirmacionEnCurso = useRef(false);
+  const [confirmandoMovimientoId, setConfirmandoMovimientoId] = useState<string | null>(null);
   const [actualizandoPagoFijoId, setActualizandoPagoFijoId] = useState<string | null>(null)
   const [eliminandoMovimientoId, setEliminandoMovimientoId] = useState<
     string | null
@@ -1116,6 +1120,39 @@ export function useBudgetData() {
     }
   };
 
+  const confirmarMovimiento = async (movimiento: Movimiento): Promise<boolean> => {
+    if (!uid || auth.currentUser?.uid !== uid) {
+      setError("No existe un usuario autorizado para contabilizar el movimiento.");
+      return false;
+    }
+    if (confirmacionEnCurso.current || actualizandoMovimientoId || guardandoMovimiento || eliminandoMovimientoId) return false;
+    if (!esMovimientoTarjetaPendiente(movimiento)) return false;
+    confirmacionEnCurso.current = true;
+    setConfirmandoMovimientoId(`${movimiento.tipo}-${movimiento.id}`);
+    setError(null);
+    try {
+      const cambiado = await contabilizarTransaccionTarjeta(getUserDocument(uid,
+        movimiento.tipo === "gasto" ? "gastos" : "pagosTarjeta", movimiento.id));
+      if (cambiado && auth.currentUser?.uid === uid) {
+        try { if (PUSH_EVALUATION_ENABLED) await evaluarAlertasPush(); }
+        catch {
+          setError("El movimiento se contabilizó, pero no se pudieron evaluar las alertas push.");
+        }
+      }
+      return true;
+    } catch (cause) {
+      if (auth.currentUser?.uid === uid) {
+        const denegado = cause && typeof cause === "object" && "code" in cause && cause.code === "permission-denied";
+        setError(denegado ? "No se pudo contabilizar el movimiento. Comprueba el acceso y los datos e intenta nuevamente."
+          : cause instanceof Error ? cause.message : "No se pudo contabilizar el movimiento. Intenta nuevamente.");
+      }
+      return false;
+    } finally {
+      confirmacionEnCurso.current = false;
+      setConfirmandoMovimientoId(null);
+    }
+  };
+
   const eliminarMovimiento = async (movimiento: Movimiento) => {
     const idEliminacion = `${movimiento.tipo}-${movimiento.id}`;
     setEliminandoMovimientoId(idEliminacion);
@@ -1252,6 +1289,7 @@ export function useBudgetData() {
     guardandoLimites,
 
     actualizandoMovimientoId,
+    confirmandoMovimientoId,
     actualizandoPagoFijoId,
 
     eliminandoMovimientoId,
@@ -1265,6 +1303,7 @@ export function useBudgetData() {
     registrarPagoFijo,
 
     actualizarMovimiento,
+    confirmarMovimiento,
     actualizarPagoFijo,
 
     eliminarMovimiento,

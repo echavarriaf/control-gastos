@@ -3,6 +3,7 @@
 import { normalizarEstadoBanco, fechaRetiroTarjeta } from "@/lib/budget/card-payment-settlement";
 
 import { etiquetaOrigenFondosPago } from "@/lib/budget/payment-origin";
+import { esMovimientoTarjetaPendiente } from "@/lib/budget/credit-cards/transaction-state";
 
 /*
  * Nombre: Sección de movimientos variables
@@ -43,6 +44,7 @@ import {
   Trash2,
   X,
   Pencil,
+  Check,
 } from "lucide-react";
 
 import { useMemo, useState } from "react";
@@ -75,6 +77,10 @@ interface VariableMovementsSectionProps {
   quincenaSeleccionada: Quincena;
 
   eliminandoMovimientoId: string | null;
+  actualizandoMovimientoId: string | null;
+  confirmandoMovimientoId: string | null;
+  guardandoMovimiento: boolean;
+  onConfirmar: (movimiento: Movimiento) => Promise<boolean>;
 
   onEditar: (movimiento: Movimiento) => void;
 
@@ -87,6 +93,9 @@ interface MovementRowProps {
   tarjetasPorId: ReadonlyMap<string, TarjetaCredito>;
 
   eliminando: boolean;
+  actualizando: boolean;
+  bloqueado: boolean;
+  onConfirmar: (movimiento: Movimiento) => Promise<boolean>;
 
   indice: number;
 
@@ -179,6 +188,10 @@ export function VariableMovementsSection({
   tarjetas,
   quincenaSeleccionada,
   eliminandoMovimientoId,
+  actualizandoMovimientoId,
+  confirmandoMovimientoId,
+  guardandoMovimiento,
+  onConfirmar,
   onEditar,
   onEliminar,
 }: VariableMovementsSectionProps) {
@@ -513,6 +526,9 @@ export function VariableMovementsSection({
                     eliminandoMovimientoId ===
                     `${movimiento.tipo}-${movimiento.id}`
                   }
+                  actualizando={confirmandoMovimientoId === `${movimiento.tipo}-${movimiento.id}`}
+                  bloqueado={guardandoMovimiento || actualizandoMovimientoId !== null || confirmandoMovimientoId !== null || eliminandoMovimientoId !== null}
+                  onConfirmar={onConfirmar}
                   onEditar={onEditar}
                   onEliminar={onEliminar}
                 />
@@ -649,6 +665,9 @@ function MovementRow({
   movimiento,
   tarjetasPorId,
   eliminando,
+  actualizando,
+  bloqueado,
+  onConfirmar,
   indice,
   onEditar,
   onEliminar,
@@ -708,7 +727,7 @@ function MovementRow({
                 onClick={() => {
                   onEditar(movimiento);
                 }}
-                disabled={eliminando}
+                disabled={bloqueado}
                 aria-label={`Editar ${movimiento.concepto}`}
                 title="Editar movimiento"
                 className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition duration-200 hover:bg-indigo-50 hover:text-indigo-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
@@ -721,7 +740,7 @@ function MovementRow({
                 onClick={() => {
                   void onEliminar(movimiento);
                 }}
-                disabled={eliminando}
+                disabled={bloqueado}
                 aria-label={`Eliminar ${movimiento.concepto}`}
                 title="Eliminar movimiento"
                 className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition duration-200 hover:bg-rose-50 hover:text-rose-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
@@ -734,6 +753,16 @@ function MovementRow({
               </button>
             </div>
           </div>
+
+          {esMovimientoTarjetaPendiente(movimiento) && (
+            <button type="button" onClick={() => { void onConfirmar(movimiento); }}
+              disabled={bloqueado} aria-label={`Contabilizar ${movimiento.concepto}`} aria-busy={actualizando}
+              title="Confirmar contabilización en la tarjeta; no cambia el retiro bancario"
+              className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60">
+              {actualizando ? <LoaderCircle aria-hidden="true" className="h-3.5 w-3.5 animate-spin" /> : <Check aria-hidden="true" className="h-3.5 w-3.5" />}
+              {actualizando ? "Contabilizando…" : "Contabilizar"}
+            </button>
+          )}
 
           <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] font-semibold leading-4 text-slate-500">
             <span className="font-bold text-slate-600">{categoriaLabel}</span>

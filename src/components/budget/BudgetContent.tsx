@@ -136,7 +136,7 @@ export function BudgetContent({ dashboard }: BudgetContentProps) {
              */
             guardando={
               budget.guardandoMovimiento ||
-              budget.actualizandoMovimientoId !== null
+              budget.actualizandoMovimientoId !== null || budget.confirmandoMovimientoId !== null
             }
             onRegistrar={budget.registrarMovimiento}
             /**
@@ -163,6 +163,10 @@ export function BudgetContent({ dashboard }: BudgetContentProps) {
             tarjetas={creditCards.tarjetas}
             quincenaSeleccionada={period.quincenaSeleccionada}
             eliminandoMovimientoId={budget.eliminandoMovimientoId}
+            actualizandoMovimientoId={budget.actualizandoMovimientoId}
+            confirmandoMovimientoId={budget.confirmandoMovimientoId}
+            guardandoMovimiento={budget.guardandoMovimiento}
+            onConfirmar={budget.confirmarMovimiento}
             onEditar={actions.startEditingMovement}
             onEliminar={budget.eliminarMovimiento}
           />

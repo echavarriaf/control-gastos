@@ -140,3 +140,8 @@ Validación TASK-008: TypeScript0 tras preservar duplicados generados y regenera
 - Política permanente en AGENTS §47 y operación en TASKS: reutilización de contexto/evidencia sin cambios, validación completa requerida, publicaciones y cierres bajo la misma aprobación, consultas CI acotadas y autorizaciones de despliegue independientes.
 - TASK-013 P2/PLANNED registrada después de TASK-012; INV-001 separa la investigación multipestaña emulada, sin atribuir impacto productivo. Requisitos/evidencia enlazados en TASKS/ROADMAP, sin implementación.
 - Pausa explícita después de publicaciones autorizadas; punto de reanudación TASK-010. TASK-PUB-007 y AUDIT-ROLLOUT preservados.
+
+## TASK-010 — confirmación directa de movimientos pendientes
+
+- El historial permite Contabilizar compras/pagos de tarjeta pendientes con progreso, bloqueo y reintento; conserva edición manual.
+- Actualización parcial y auditoría atómicas sobre el documento vigente; idempotencia, creación/datos preservados y estado bancario independiente incluso en legacy. Sin cambios de fórmulas, reglas o recursos Firebase; evidencia y publicación en TASKS.
