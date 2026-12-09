@@ -1,3 +1,6 @@
+import { resumirPlan } from "./installments/domain";
+import { aplicarPlanesCuotas } from "./installments/summary";
+import type { PlanCuotas } from "./installments/types";
 import { retiroTarjetaPendiente, retiroTarjetaCompletado } from "./card-payment-settlement";
 import type { CicloPago, CompromisoFijo, GastoVariable, Ingreso, PagoFijo, PagoTarjeta, TarjetaCredito } from "./types";
 import type { CuentaGastos, ResumenCuentaGastos } from "./expense-account";
@@ -20,6 +23,7 @@ export interface PartidaProyeccion {
 }
 
 interface ProyectarSaldoArgs {
+  planes?: PlanCuotas[];
   hoy: string;
   cuenta: CuentaGastos;
   resumenCuenta: Pick<ResumenCuentaGastos, "saldoActual">;
@@ -46,7 +50,7 @@ function fechaVencimiento(periodo: string, dia: number) {
 
 /** A forecast starts from the existing bank balance, never from available-after-reserves. */
 export function proyectarSaldoCuenta({ hoy, cuenta, resumenCuenta, proximoCiclo, montoEstimado, ingresos,
-  compromisos, pagosFijos, tarjetas, gastos, pagosTarjeta, otrosGastos = 0 }: ProyectarSaldoArgs) {
+  compromisos, pagosFijos, tarjetas, gastos, pagosTarjeta, planes = [], otrosGastos = 0 }: ProyectarSaldoArgs) {
   const fin = proximoCiclo.fechaPagoProgramada;
   if (!esFechaCalendarioValida(hoy) || !esFechaCalendarioValida(fin) || fin <= hoy || hoy < cuenta.fechaSaldoInicial) {
     throw new Error("La proyección requiere una cuenta vigente y un próximo cobro posterior a hoy.");
@@ -109,6 +113,30 @@ export function proyectarSaldoCuenta({ hoy, cuenta, resumenCuenta, proximoCiclo,
     if (!tarjeta.activa || tarjeta.fechaSaldoInicial.slice(0, 10) > hoy) continue;
     const calendario = calcularCalendarioPagoTarjeta(tarjeta.diaCorte, fechaLocal(hoy));
     const fecha = calendario.fechaObjetivoPagoISO < hoy ? hoy : calendario.fechaObjetivoPagoISO;
+    const activos = planes.filter(p => p.estado === "activo" && p.tarjetaId === tarjeta.id);
+    if (activos.length) {
+      const oficial = crearResumenTarjeta(tarjeta, gastos, pagosFijos, pagosTarjeta, fechaLocal(hoy));
+      const conPlanes = aplicarPlanesCuotas(oficial, activos, gastos, pagosTarjeta, fechaLocal(hoy));
+      if (conPlanes.financiacion?.error) throw new Error(conPlanes.financiacion.error);
+      const estados = activos.map(p => ({ p, r: resumirPlan(p, pagosTarjeta, gastos) }));
+      // The same pending payment funds one projected obligation only. This does
+      // not assign issuer principal or mark any installment paid.
+      const enviados = pagosTarjeta.filter(p => p.tarjetaId === tarjeta.id && p.estadoTarjeta === "pendiente");
+      let fondosAplicados = 0;
+      const eventos: PartidaProyeccion[] = [{ id: `tarjeta:${tarjeta.id}`, fecha, concepto: tarjeta.nombre,
+        detalle: "Porción ordinaria y compras pendientes; excluye el principal financiado", direccion: "salida", tipo: "tarjeta",
+        monto: (conPlanes.financiacion?.saldoOrdinario ?? 0) + oficial.comprasPendientes }];
+      for (const { p, r } of estados) for (const c of r.cuotas) eventos.push({ id: `cuota:${p.id}:${c.numero}`, fecha: c.fechaReserva < hoy ? hoy : c.fechaReserva,
+        concepto: `${tarjeta.nombre}: ${p.descripcion}, cuota ${c.numero}`, detalle: `Vence ${c.fecha}; calendario confirmado, costes futuros previstos`, direccion: "salida", tipo: "tarjeta", monto: c.restante });
+      eventos.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id.localeCompare(b.id));
+      for (const evento of eventos.filter(e => e.fecha <= fin)) {
+        const fondosElegibles = redondearMoneda(enviados.filter(p => retiroTarjetaCompletado(p) || p.fecha.slice(0, 10) <= evento.fecha).reduce((n, p) => n + p.monto, 0));
+        const aplicado = Math.min(Math.max(0, fondosElegibles - fondosAplicados), evento.monto);
+        fondosAplicados = redondearMoneda(fondosAplicados + aplicado);
+        agregar({ ...evento, monto: redondearMoneda(evento.monto - aplicado) });
+      }
+      continue;
+    }
     if (fecha > fin) continue;
     const pagosHastaObjetivo = pagosTarjeta.filter(pago => pago.estadoTarjeta !== "pendiente" || retiroTarjetaCompletado(pago) || pago.fecha.slice(0, 10) <= fecha);
     const resumen = crearResumenTarjeta(tarjeta,

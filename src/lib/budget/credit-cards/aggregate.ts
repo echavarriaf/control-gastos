@@ -1,14 +1,15 @@
 // Orden y totales de tarjetas, independientes de React y del acceso a datos.
+import { aplicarPlanesCuotas } from "../installments/summary";
 import type { UseCreditCardSummariesParams } from "./types";
 import { crearResumenTarjeta } from "./summary";
 import { redondearMoneda } from "./money";
 
 export function crearResumenTarjetas(
-  { tarjetas, gastos, pagosFijos, pagos }: UseCreditCardSummariesParams,
+  { tarjetas, gastos, pagosFijos, pagos, planes = [] }: UseCreditCardSummariesParams,
   fechaReferencia: Date,
 ) {
   const resumenes = tarjetas
-    .map((tarjeta) => crearResumenTarjeta(tarjeta, gastos, pagosFijos, pagos, fechaReferencia))
+    .map((tarjeta) => aplicarPlanesCuotas(crearResumenTarjeta(tarjeta, gastos, pagosFijos, pagos, fechaReferencia), planes, gastos, pagos, fechaReferencia))
     .sort((a, b) => {
       if (a.tarjeta.activa !== b.tarjeta.activa) {
         return a.tarjeta.activa ? -1 : 1;

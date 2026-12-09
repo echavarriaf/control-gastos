@@ -199,6 +199,7 @@ export interface MovimientoTarjetaPush {
 }
 
 export interface DatosTarjetasPush {
+  financiacion?: { planes: import("../budget/installments/types").PlanCuotas[]; tarjetas: import("../budget/types").TarjetaCredito[]; gastos: import("../budget/types").GastoVariable[]; pagos: import("../budget/types").PagoTarjeta[]; pagosFijos: import("../budget/types").PagoFijo[] };
   tarjetas:
     TarjetaPush[];
 

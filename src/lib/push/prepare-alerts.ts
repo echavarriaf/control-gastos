@@ -1,3 +1,5 @@
+import { crearResumenTarjeta } from "@/lib/budget/credit-cards/summary";
+import { aplicarPlanesCuotas } from "@/lib/budget/installments/summary";
 // Prepara alertas de presupuesto y tarjetas antes de solicitar su reserva.
 import { CATEGORY_KEYS } from "./types";
 import { calcularCarryOverQuincenal } from "@/lib/budget/carry-over";
@@ -155,6 +157,20 @@ export async function prepararAlertasTarjetas({
 
         hoyISO,
       });
+
+    if (datos.financiacion?.planes.some(p => p.tarjetaId === tarjeta.id && p.estado === "activo")) {
+      const f = datos.financiacion;
+      const card = f.tarjetas.find(t => t.id === tarjeta.id);
+      if (!card) throw new Error("Falta la tarjeta de un plan activo.");
+      const [y, m, d] = hoyISO.split("-").map(Number);
+      const fecha = new Date(y, m - 1, d, 12);
+      const r = aplicarPlanesCuotas(crearResumenTarjeta(card, f.gastos, f.pagosFijos, f.pagos, fecha), f.planes, f.gastos, f.pagos, fecha);
+      // An unverified allocation must never generate a full-financed-balance alert.
+      estado.requierePrincipal = Boolean(estado.estadoVentana) && !r.financiacion?.error && r.montoPagoTotal > 0;
+      estado.montoPrincipal = r.financiacion?.error ? 0 : r.montoPagoTotal;
+      estado.requiereAdicional = false;
+      estado.montoAdicional = 0;
+    }
 
     const principal =
       await reclamarAlertaTarjeta({

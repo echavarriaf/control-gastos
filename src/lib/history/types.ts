@@ -1,4 +1,4 @@
-export const COLECCIONES_HISTORIAL = ["gastos", "pagosTarjeta", "pagosFijos", "movimientosCuenta", "ingresos", "metasAhorro", "tarjetasCredito", "compromisosFijos", "configuracion", "cuentas", "categoriasTarjeta"] as const;
+export const COLECCIONES_HISTORIAL = ["planesCuotas", "gastos", "pagosTarjeta", "pagosFijos", "movimientosCuenta", "ingresos", "metasAhorro", "tarjetasCredito", "compromisosFijos", "configuracion", "cuentas", "categoriasTarjeta"] as const;
 export type ColeccionHistorial = typeof COLECCIONES_HISTORIAL[number];
 export type AccionHistorial = "creado" | "editado" | "eliminado" | "recuperado" | "recalibrado";
 export interface EventoHistorial {
@@ -7,13 +7,14 @@ export interface EventoHistorial {
   antes: Record<string, unknown> | null; despues: Record<string, unknown> | null; fecha: unknown;
 }
 export const ETIQUETAS_HISTORIAL: Record<ColeccionHistorial, string> = {
-  gastos: "Gasto", pagosTarjeta: "Pago a tarjeta", pagosFijos: "Pago fijo", movimientosCuenta: "Movimiento de cuenta", ingresos: "Ingreso",
+  planesCuotas: "Plan de cuotas", gastos: "Gasto", pagosTarjeta: "Pago a tarjeta", pagosFijos: "Pago fijo", movimientosCuenta: "Movimiento de cuenta", ingresos: "Ingreso",
   metasAhorro: "Meta de ahorro", tarjetasCredito: "Tarjeta", compromisosFijos: "Compromiso fijo", configuracion: "Configuración", cuentas: "Cuenta bancaria", categoriasTarjeta: "Categoría de tarjeta",
 };
 export function esColeccionHistorial(value: unknown): value is ColeccionHistorial {
   return typeof value === "string" && (COLECCIONES_HISTORIAL as readonly string[]).includes(value);
 }
 export const CAMPOS_HISTORIAL: Record<string, string> = {
+  pagosVerificados: "Distribuciones verificadas de pagos", principalOriginal: "Principal original", capitalPendienteInicial: "Capital pendiente inicial", fechaFotografia: "Fecha de fotografía", cuotasTotales: "Cuotas totales", cuotasCompletadasIniciales: "Cuotas completadas iniciales", cuotasRestantesIniciales: "Cuotas restantes iniciales", modelo: "Modelo de financiamiento", tasaAnual: "Tasa anual", convencionTasa: "Convención de tasa", comisionPeriodica: "Comisión periódica", confirmadoEmisor: "Confirmado por emisor", cuotas: "Calendario de cuotas", asignaciones: "Asignaciones verificadas", cargos: "Cargos contabilizados asociados", interesesPagadosIniciales: "Intereses históricos pagados", comisionesPagadasIniciales: "Comisiones históricas pagadas", interesesContabilizadosPendientes: "Intereses contabilizados iniciales", comisionesContabilizadasPendientes: "Comisiones contabilizadas iniciales", origen: "Origen del principal", gastoId: "Compra asociada", fechaInicio: "Fecha inicial",
   categoriaPresupuesto: "Presupuesto asociado", requiereComentario: "Requiere comentario", orden: "Orden", esSistema: "Categoría del sistema",
   ingresosIncluidosEnSaldoInicial: "Ingresos incluidos en saldo base", gastosIncluidosEnSaldoInicial: "Gastos incluidos en saldo base", pagosFijosIncluidosEnSaldoInicial: "Pagos fijos incluidos en saldo base", pagosTarjetaIncluidosEnSaldoInicial: "Pagos de tarjeta incluidos en saldo base", movimientosManualesIncluidosEnSaldoInicial: "Movimientos incluidos en saldo base",
   concepto: "Concepto", descripcion: "Descripción", nombre: "Nombre", monto: "Monto", fecha: "Fecha", categoria: "Categoría de presupuesto",

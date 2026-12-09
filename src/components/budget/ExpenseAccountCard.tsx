@@ -51,6 +51,7 @@ import type { SavingsGoalsController } from "@/hooks/useSavingsGoals";
 import { SavingsGoals } from "./SavingsGoals";
 
 interface ExpenseAccountCardProps {
+  planes?: import("@/lib/budget/installments/types").PlanCuotas[];
   account: ExpenseAccountController;
   ahorros: SavingsGoalsController;
   ingresos: Ingreso[];
@@ -367,6 +368,7 @@ function FilaReserva({ reserva }: { reserva: ReservaCompromisoCuenta }) {
 }
 
 export function ExpenseAccountCard({
+  planes,
   account,
   ahorros,
   ingresos,
@@ -1058,12 +1060,12 @@ export function ExpenseAccountCard({
                   hoy={hoy} cuenta={account.cuenta} resumenCuenta={resumen}
                   proximoCiclo={proximoCiclo} montoEstimado={montoIngresoEstimado}
                   ingresos={ingresos} compromisos={compromisosFijos} pagosFijos={pagosFijos}
-                  tarjetas={tarjetas} gastos={gastos} pagosTarjeta={pagosTarjeta}
+                  tarjetas={tarjetas} gastos={gastos} pagosTarjeta={pagosTarjeta} planes={planes}
                   cargando={cargandoMovimientos || cargandoProyeccion || ahorros.cargando}
                   errorDatos={errorDatos || errorProyeccion || account.error || ahorros.errorCarga}
                   ahorroApartado={resumen.totalAhorroApartado}
                 />
-                {ahorros.errorCarga ? <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm font-bold text-rose-700">No se puede calcular el disponible hasta cargar los apartados de ahorro.</p>
+                {(errorDatos || ahorros.errorCarga) ? <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm font-bold text-rose-700">No se puede verificar el disponible: {errorDatos || ahorros.errorCarga}.</p>
                   : ahorros.cargando ? <p role="status" className="p-3 text-sm text-slate-600">Cargando los apartados para calcular el disponible…</p> : <>
                 {/*
                  * =====================================================

@@ -45,11 +45,11 @@ function useFechaFinancieraActual(): Date {
 /**
  * Hook público.
  */
-export function useCreditCardSummaries({ tarjetas, gastos, pagosFijos, pagos }: UseCreditCardSummariesParams) {
+export function useCreditCardSummaries({ tarjetas, gastos, pagosFijos, pagos, planes }: UseCreditCardSummariesParams) {
   const fechaReferencia = useFechaFinancieraActual();
   return useMemo(
-    () => crearResumenTarjetas({ tarjetas, gastos, pagosFijos, pagos }, fechaReferencia),
-    [tarjetas, gastos, pagosFijos, pagos, fechaReferencia],
+    () => crearResumenTarjetas({ tarjetas, gastos, pagosFijos, pagos, planes }, fechaReferencia),
+    [tarjetas, gastos, pagosFijos, pagos, planes, fechaReferencia],
   );
 }
 

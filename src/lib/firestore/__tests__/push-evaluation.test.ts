@@ -1,3 +1,4 @@
+import { planData } from "@/lib/budget/__tests__/installment-fixtures";
 import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { deleteApp, initializeApp, type App } from "firebase-admin/app";
@@ -227,5 +228,17 @@ describe("Push ignores independent bank settlement when computing official debt"
     expect(push.saldoActual).toBe(estadoTarjeta === "pendiente" ? 100 : 0);
     const result = await evaluarAlertasUsuario(uid, now);
     expect(result.alertasTarjetas).toBe(estadoTarjeta === "pendiente" ? 1 : 0);
+  });
+});
+
+
+describe("Installment-aware existing card reminders", () => {
+  it.each([true, false])("uses current installment once, not all financed principal; due=%s", async due => {
+    await card(); await device();
+    const p = planData({ principalOriginal: 100, capitalPendienteInicial: 100, fechaFotografia: "2026-10-01", cuotas: planData().cuotas.map((c, i) => ({ ...c, fecha: i === 0 && due ? "2026-10-25" : c.fecha, principal: 10 })) });
+    await db.doc(`users/${uid}/planesCuotas/one`).set({ ...p, revision: 1 });
+    const result = await evaluarAlertasUsuario(uid, now);
+    expect(result.alertasTarjetas).toBe(due ? 1 : 0);
+    if (due) expect(state.send.mock.calls[0][0].data.monto).toBe("10.00");
   });
 });

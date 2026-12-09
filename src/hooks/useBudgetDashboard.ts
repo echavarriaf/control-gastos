@@ -74,6 +74,7 @@ import type {
 
 import { useExpenseAccount } from "@/hooks/useExpenseAccount";
 import { useFinancialDate } from "@/hooks/useFinancialDate";
+import { useInstallmentPlans } from "./useInstallmentPlans";
 import { useSavingsGoals } from "@/hooks/useSavingsGoals";
 
 /**
@@ -91,6 +92,7 @@ export function useBudgetDashboard() {
 
   const account = useExpenseAccount();
   const savingsGoals = useSavingsGoals();
+  const installmentPlans = useInstallmentPlans();
 
   const budget =
     useBudgetData();
@@ -126,6 +128,7 @@ export function useBudgetDashboard() {
    */
   const creditCardSummaries =
     useCreditCardSummaries({
+      planes: installmentPlans.planes,
       tarjetas:
         creditCards.tarjetas,
 
@@ -556,6 +559,7 @@ const [
     period,
     account,
     savingsGoals,
+    installmentPlans,
     budget,
     fixedCommitments,
 

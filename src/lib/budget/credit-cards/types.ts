@@ -84,6 +84,7 @@ export interface ActividadPosteriorCobertura {
  * Resumen financiero público.
  */
 export interface ResumenTarjetaActual {
+  financiacion?: { capitalPendiente: number; cargosContabilizadosPendientes: number; saldoOrdinario: number; cuotaActual: number; obligacionActual: number; error: string | null };
   tarjeta:
   TarjetaCredito;
 
@@ -200,6 +201,7 @@ export interface ResumenTarjetaActual {
 }
 
 export interface UseCreditCardSummariesParams {
+  planes?: import("../installments/types").PlanCuotas[];
   tarjetas:
   TarjetaCredito[];
 

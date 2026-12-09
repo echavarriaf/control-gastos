@@ -292,8 +292,8 @@ export function CreditCardsView({
                 });
 
               if (
-                evaluacion
-                  .requiereAccion &&
+                (evaluacion
+                  .requiereAccion || Boolean(resumen.financiacion && resumen.montoPagoTotal > 0)) &&
                 montoPagoTotal >
                   0
               ) {
@@ -861,6 +861,7 @@ function EstadoCoberturaCorte({
   resumen:
     ResumenTarjetaActual;
 }) {
+  if (resumen.financiacion) return <p className="mt-3 rounded-xl bg-purple-50 p-3 text-xs text-purple-900">Principal financiado pendiente: {formatoMoneda.format(resumen.financiacion.capitalPendiente)} · Cuotas actuales: {formatoMoneda.format(resumen.financiacion.cuotaActual)} · Obligación actual: {formatoMoneda.format(resumen.financiacion.obligacionActual)}. El saldo oficial conserva todo el capital y los cargos ya contabilizados.</p>;
   if (
     !resumen.corteCubierto
   ) {
@@ -939,6 +940,7 @@ function ActividadPosteriorCobertura({
   resumen:
     ResumenTarjetaActual;
 }) {
+  if (resumen.financiacion) return null;
   if (
     !resumen.corteCubierto
   ) {
@@ -1130,8 +1132,8 @@ function CreditCardSummaryCard({
 
   const debePagarPrincipal =
     !corteCubierto &&
-    evaluacionVentana
-      .requiereAccion &&
+    (evaluacionVentana
+      .requiereAccion || Boolean(resumen.financiacion && resumen.montoPagoTotal > 0)) &&
     montoPagoTotal >
       0;
 
@@ -1216,7 +1218,7 @@ function CreditCardSummaryCard({
                     : "Inactiva"}
                 </span>
 
-                {corteCubierto && (
+                {corteCubierto && !resumen.financiacion && (
                   <span className="rounded-full bg-emerald-400 px-2 py-1 text-[8px] font-black uppercase tracking-wider text-emerald-950">
                     Principal cubierto
                   </span>

@@ -1,0 +1,10 @@
+import type { DatosPlanCuotas, PlanCuotas } from "../installments/types";
+import type { GastoVariable, PagoTarjeta, TarjetaCredito } from "../types";
+export const installmentCard: TarjetaCredito = { id: "card", nombre: "Visa", ultimosCuatro: "1234", saldoInicial: 1000, fechaSaldoInicial: "2026-10-01", diaCorte: 10, diaPago: 20, activa: true, estrategiaPago: "saldo_completo", pagoObjetivo: null, limiteCredito: 2000, notas: "" };
+export function planData(overrides: Partial<DatosPlanCuotas> = {}): DatosPlanCuotas {
+  return { tarjetaId: "card", descripcion: "Financiamiento", estado: "activo", origen: "saldo", gastoId: null, principalOriginal: 1000, capitalPendienteInicial: 1000, fechaInicio: "2026-10-01", fechaFotografia: "2026-11-01", cuotasTotales: 10, cuotasCompletadasIniciales: 0, cuotasRestantesIniciales: 10, modelo: "sin_intereses", tasaAnual: 0, convencionTasa: "nominal", frecuencia: "mensual", comisionPeriodica: 0, confirmadoEmisor: true, interesesPagadosIniciales: 0, comisionesPagadasIniciales: 0, interesesContabilizadosPendientes: 0, comisionesContabilizadasPendientes: 0,
+    pagosVerificados: [], cuotas: Array.from({ length: 10 }, (_, i) => ({ numero: i + 1, fecha: `${2026 + Math.floor((10 + i) / 12)}-${String((10 + i) % 12 + 1).padStart(2, "0")}-20`, principal: 100, interes: 0, comision: 0 })), asignaciones: [], cargos: [], ...overrides };
+}
+export const plan = (overrides: Partial<PlanCuotas> = {}): PlanCuotas => ({ id: "plan", ...planData(), ...overrides });
+export const purchase = (overrides: Partial<GastoVariable> = {}): GastoVariable => ({ id: "purchase", concepto: "Compra", monto: 1000, fecha: "2026-11-01", creadoEn: "2026-11-01T12:00:00Z", categoria: null, metodoPago: "tarjeta_credito", tarjetaId: "card", estadoTarjeta: "contabilizada", ...overrides });
+export const payment = (overrides: Partial<PagoTarjeta> = {}): PagoTarjeta => ({ id: "payment", concepto: "Pago", monto: 100, fecha: "2026-11-16", creadoEn: "2026-11-16T12:00:00Z", categoria: "general", tarjetaId: "card", estadoTarjeta: "contabilizada", estadoBanco: "pendiente", referencia: "", notas: "", ...overrides });

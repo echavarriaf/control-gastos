@@ -1,3 +1,5 @@
+import { normalizarPlanCuotas as leerPlan } from "@/lib/budget/installments/domain";
+import type { GastoVariable, PagoTarjeta, PagoFijo, TarjetaCredito } from "@/lib/budget/types";
 import { normalizarEstadoTarjeta } from "@/lib/budget/budget-data-normalizers";
 import { esTransaccionTarjetaContabilizada } from "@/lib/budget/credit-cards/transaction-state";
 // Acceso a Firestore y normalización de documentos de notificaciones.
@@ -304,6 +306,7 @@ export async function cargarDatosTarjetas(
     gastosSnapshot,
     pagosSnapshot,
     pagosFijosSnapshot,
+    planesSnapshot,
   ] =
     await Promise.all([
       userRef
@@ -324,6 +327,7 @@ export async function cargarDatosTarjetas(
         )
         .get(),
       userRef.collection("pagosFijos").get(),
+      userRef.collection("planesCuotas").get(),
     ]);
 
   const tarjetas =
@@ -391,6 +395,13 @@ export async function cargarDatosTarjetas(
   return {
     tarjetas,
 
+    financiacion: {
+      planes: planesSnapshot.docs.map(d => leerPlan(d.id, d.data())),
+      tarjetas: tarjetasSnapshot.docs.map(d => ({ ...d.data(), id: d.id }) as TarjetaCredito),
+      gastos: gastosSnapshot.docs.map(d => ({ ...d.data(), id: d.id }) as GastoVariable),
+      pagos: pagosSnapshot.docs.map(d => ({ ...d.data(), id: d.id }) as PagoTarjeta),
+      pagosFijos: pagosFijosSnapshot.docs.map(d => ({ ...d.data(), id: d.id }) as PagoFijo),
+    },
     movimientos: [
       ...gastos,
       ...pagos,

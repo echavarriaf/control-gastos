@@ -12,7 +12,7 @@ Para retomar el desarrollo, lee [AGENTS.md](AGENTS.md) y [TASKS.md](TASKS.md). E
 
 - Node.js 22 o superior y npm.
 - Un proyecto Firebase con Authentication (proveedor Google) y Firestore habilitados.
-- Una cuenta de servicio Firebase Admin para las rutas de cuenta bancaria, administración y notificaciones.
+- Una cuenta de servicio Firebase Admin para las rutas de cuenta bancaria, planes de cuotas, administración y notificaciones.
 - Java 21 o superior para las pruebas de reglas con el emulador incluido en Firebase CLI.
 - JavaScript y almacenamiento del sitio habilitados en el navegador.
 
@@ -135,6 +135,12 @@ El consumo mensual, el disponible por quincena, el arrastre y las alertas usan l
 
 Para calcular las alertas con arrastre, el servidor necesita el historial hasta el mes seleccionado; no se aplica un límite arbitrario de documentos. Los recordatorios de tarjetas conservan su calendario de corte.
 
+### Planes de cuotas
+
+La sección **Planes de cuotas** en Tarjetas permite simular y registrar calendarios del emisor, importar una fotografía de planes ya iniciados y asociar porciones de compras contabilizadas o saldo existente. Los borradores no afectan cálculos oficiales. Principal pendiente, cuotas, coste estimado y cargos contabilizados aparecen separados; las cuotas confirmadas se preparan cinco días antes de vencer sin reservar todo el capital futuro.
+
+Los avances requieren asignaciones explícitas de pagos existentes; confirma también su distribución cuando no se aplique nada a un plan, sin suponer que el remanente pagó deuda ordinaria. El banco conserva su estado independiente. Registra los cargos reales una vez en Movimientos y vincúlalos antes de asignarles pagos. Correcciones, anticipos y liquidación usan datos confirmados del emisor. Si faltan referencias o el principal no concuerda con el saldo oficial, el disponible y la proyección requieren conciliación. [Reglas y contrato de TASK-012](docs/TASK-012-DECISIONS.md).
+
 ## Organización
 
 ```text
@@ -155,7 +161,7 @@ public/                   Recursos y service worker de notificaciones
 firestore.rules           Validación y aislamiento de datos
 ```
 
-Los documentos financieros residen bajo `users/{uid}/`: `gastos`, `pagosTarjeta`, `pagosFijos`, `compromisosFijos`, `tarjetasCredito`, `categoriasTarjeta`, `ingresos`, `movimientosCuenta`, `metasAhorro`, `historialCambios`, `papeleraMovimientos`, `configuracion` y `cuentas`. Los dispositivos y estados de alertas también pertenecen al usuario. El SDK cliente construye las rutas privadas mediante `src/lib/firestore/user-paths.ts`; cuentas y papelera se gestionan mediante API servidor.
+Los documentos financieros residen bajo `users/{uid}/`: `gastos`, `pagosTarjeta`, `pagosFijos`, `compromisosFijos`, `tarjetasCredito`, `categoriasTarjeta`, `ingresos`, `movimientosCuenta`, `metasAhorro`, `historialCambios`, `papeleraMovimientos`, `planesCuotas`, `planesCuotasControl`, `configuracion` y `cuentas`. Los dispositivos y estados de alertas también pertenecen al usuario. El SDK cliente construye las rutas privadas mediante `src/lib/firestore/user-paths.ts`; cuentas, papelera y planes se gestionan mediante API servidor. El control por tarjeta de planes es técnico; las escrituras financieras de planes usan auditoría atómica y sus colecciones siguen denegadas a clientes directos.
 
 Firebase Admin omite las reglas de Firestore; sus rutas deben autenticar y autorizar cada solicitud. La configuración de la cuenta se gestiona desde `/api/account/expense`.
 

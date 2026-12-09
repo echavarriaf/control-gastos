@@ -13,6 +13,7 @@
  * y categorías configurables de compras.
  */
 
+import { InstallmentPlans } from "./InstallmentPlans";
 import LoadingState from "@/components/LoadingState";
 
 import { CreditCardsView } from "@/components/budget/CreditCardsView";
@@ -58,6 +59,7 @@ export function BudgetContent({ dashboard }: BudgetContentProps) {
       <ViewTabs vistaActual={ui.view} onCambiarVista={actions.setView} />
 
       {ui.view === "tarjetas" ? (
+        <>
         <CreditCardsView
           resumenes={creditCardSummaries.resumenes}
           totalSaldoActual={creditCardSummaries.totalSaldoActual}
@@ -66,10 +68,12 @@ export function BudgetContent({ dashboard }: BudgetContentProps) {
           totalComprasPendientes={creditCardSummaries.totalComprasPendientes}
           totalPagosPendientes={creditCardSummaries.totalPagosPendientes}
           totalSaldoProyectado={creditCardSummaries.totalSaldoProyectado}
-          errorDatos={budget.error || creditCards.error}
-          cargando={budget.cargando || creditCards.cargando}
+          errorDatos={budget.error || creditCards.error || dashboard.installmentPlans.errorCarga || creditCardSummaries.resumenes.find(r => r.financiacion?.error)?.financiacion?.error}
+          cargando={budget.cargando || creditCards.cargando || dashboard.installmentPlans.cargando}
           onConfigurar={abrirConfiguracionTarjetas}
         />
+        <InstallmentPlans key={dashboard.installmentPlans.scope} controller={dashboard.installmentPlans} tarjetas={creditCards.tarjetas} gastos={budget.gastos} pagos={budget.pagos} pagosFijos={budget.pagosFijos} />
+        </>
       ) : budget.cargando ? (
         <LoadingState />
       ) : ui.view === "fijos" ? (

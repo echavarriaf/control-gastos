@@ -65,6 +65,7 @@ export function BudgetDashboard() {
           <ExpenseAccountCard
             account={dashboard.account}
             ahorros={dashboard.savingsGoals}
+            planes={dashboard.installmentPlans.planes}
             ingresos={incomeTransactions.ingresos}
             gastos={budget.gastos}
             pagosFijos={budget.pagosFijos}
@@ -78,9 +79,9 @@ export function BudgetDashboard() {
             pagosTarjeta={budget.pagos}
             compromisosFijos={fixedCommitments.compromisos}
             cargandoIngresos={incomeTransactions.cargando}
-            cargandoPresupuesto={budget.cargando}
+            cargandoPresupuesto={budget.cargando || dashboard.installmentPlans.cargando}
             cargandoCompromisos={fixedCommitments.cargando}
-            errorDatos={incomeTransactions.error || budget.error || fixedCommitments.error}
+            errorDatos={incomeTransactions.error || budget.error || fixedCommitments.error || dashboard.installmentPlans.errorCarga || dashboard.creditCardSummaries.resumenes.find(r => r.financiacion?.error)?.financiacion?.error}
             proximoCiclo={dashboard.income.proximoCiclo}
             montoIngresoEstimado={dashboard.income.configuracion.montoEstimado}
             tarjetas={dashboard.creditCards.tarjetas}

@@ -7,6 +7,7 @@ import type { CicloPago, CompromisoFijo, GastoVariable, Ingreso, PagoFijo, PagoT
 
 const moneda = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 interface Props {
+  planes?: import("@/lib/budget/installments/types").PlanCuotas[];
   hoy: string;
   cuenta: CuentaGastos;
   resumenCuenta: ResumenCuentaGastos;
@@ -74,7 +75,7 @@ export function CashFlowProjection(props: Props) {
                 </table>
                 {!resultado.movimientos.length && <p className="p-3 text-xs text-slate-500">No hay entradas ni salidas previstas en este intervalo.</p>}
               </div>
-              <p className="text-xs leading-5 text-slate-500">Estimación, no saldo disponible. Se prevé pagar las tarjetas desde esta cuenta cinco días antes del corte, por su saldo proyectado restante. Los pagos externos pendientes reducen esa previsión sin descontar efectivo. Los pendientes pueden contabilizarse en otra fecha. Los cargos futuros a tarjetas que todavía no están registrados no se estiman. Para pagos e ingresos del mismo día se muestran primero las salidas, como escenario conservador.</p>
+              <p className="text-xs leading-5 text-slate-500">Estimación, no saldo disponible. Se prevé pagar las tarjetas desde esta cuenta cinco días antes del corte, por su saldo proyectado restante. Los pagos externos pendientes reducen esa previsión sin descontar efectivo. Los pendientes pueden contabilizarse en otra fecha. En planes activos, la parte financiada se sustituye por las cuotas confirmadas, previstas cinco días antes de vencer sin duplicar la deuda ordinaria. Los costes del calendario son previsiones, no cargos contabilizados. Para pagos e ingresos del mismo día se muestran primero las salidas, como escenario conservador.</p>
             </>}
           </>}
       </div>
