@@ -9,12 +9,12 @@ El estado operativo y las publicaciones se consultan en [TASKS.md](TASKS.md). Es
 - Calendario compartido en formularios financieros, filtros y planes de cuotas, con mes/año/Hoy, entrada manual, foco/teclado y presentación adaptable. Fechas locales, restricciones y persistencia financiera conservadas.
 - Cobertura de calendario en Chromium/Firefox/WebKit y viewport móvil; CI ampliada a esos motores. [Estado y evidencia](TASKS.md#task-013), implementación y cierre publicados/verificados. CI alojada run6 success, consultada una sola vez al reanudar TASK-014; sin despliegues. TASK-PUB-007 pendiente.
 
-## Implementación validada localmente — TASK-014 (Git pendiente)
+## Hito Git — TASK-014 (`ddd42a8`)
 
 - Informe de lectura **Historial de arrastres** con excedentes/déficits generados diferenciados de los arrastres del motor reconstruidos por categoría y período. No altera el cálculo financiero vigente.
 - Límites con cobertura auditada reconstruible, estimaciones opt-in separadas, resultados no disponibles y períodos abiertos etiquetados. No existe un registro persistido independiente que certifique las transferencias históricas; los movimientos conservados pueden cambiar resultados pasados.
 - CSV, filtros y diseño móvil; API autenticada y de solo lectura. `npm test` 579, Firestore API emulada 7, E2E 19 en Chromium/Firefox/WebKit, lint/build/typecheck/diff correctos. Sin reglas, índices, dependencias ni cambios financieros.
-- [Estado y limitaciones](TASKS.md#task-014). Git espera autorización para commit/push y registro de cierre. Firebase NOT_REQUIRED; TASK-PUB-007 y las aprobaciones Vercel/producción/main siguen independientes.
+- [Estado y limitaciones](TASKS.md#task-014). Implementación publicada y SHA remoto verificado. Firebase NOT_REQUIRED; TASK-PUB-007 y las aprobaciones Vercel/producción/main siguen independientes.
 
 ## Hito Git — TASK-012 (`cf75f7e`)
 
