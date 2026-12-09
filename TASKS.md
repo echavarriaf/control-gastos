@@ -4,17 +4,17 @@ Este archivo es la fuente autoritativa del estado de tareas. Última revisión: 
 
 ## Estado actual
 
-- **Último baseline publicado:** TASK-009, implementación `b8fb7f9666c4fffaab1731aa162b2e3d17610c86`, cierre `6e378c8f7a67948a63b0c60af682dbaf3b67f68c` en `origin/test/ci-and-financial-e2e`; ambos pushes/hash remotos verificados el 2026-12-09.
+- **Último baseline publicado:** TASK-010, implementación `4efeafaa0ab2434a2c0606dbe62cdb5581d7cb37` en `origin/feat/confirm-pending-card-transactions`, push/hash exacto verificados el 2026-12-09; cierre autorizado en publicación.
 - **Modo continuo:** ACTIVO, reanudado explícitamente por el usuario para continuar secuencialmente desde TASK-010. No autoriza Git, Firebase, Vercel, producción ni main de tareas nuevas.
-- **Tarea actual:** TASK-010 VALIDATED (validación local completa, pendiente de aprobación Git), rama `feat/confirm-pending-card-transactions`, base `9d37259fa72f5ae7752f59ecc890874209e12233`, árbol limpio y dependencias remotas verificadas; registro TASK-014 incluido.
-- **Validación local:** TASK-010: 490 unitarias/39 archivos, 521 Firestore/21 archivos, 6 E2E Chromium; typecheck sin caché después del build, lint/build/artefactos/diff correctos. Última implementación completada en Git: TASK-009. No repetir suites sin cambios que invaliden esta evidencia.
+- **Tarea actual:** TASK-010 COMPLETED en Git; solo su registro de cierre autorizado. Después, especificación TASK-012 con decisiones financieras pendientes, sin implementar hasta resolverlas.
+- **Validación local:** TASK-010: 490 unitarias/39 archivos, 521 Firestore/21 archivos, 6 E2E Chromium; typecheck sin caché después del build, lint/build/artefactos/diff correctos. Última implementación completada en Git: TASK-010. No repetir suites sin cambios que invaliden esta evidencia.
 - **CI alojada:** consulta puntual al reanudar para TASK-009 `6e378c8`: [Financial validation, run2](https://github.com/echavarriaf/control-gastos/actions/runs/48331534232), `completed`, `success`. Verifica ese SHA; no certifica TASK-010 ni producción. Sin polling repetido.
-- **Secuencia pendiente:** TASK-010 → TASK-012 (resolver decisiones financieras antes de implementar) → TASK-013 → TASK-014. INV-001 es investigación independiente, no bloqueo financiero inventado; su priorización se revisará al reanudar.
-- **Próxima candidata:** TASK-012 tras completar/validar/publicar TASK-010 y resolver sus decisiones financieras antes de implementar; después TASK-013 y TASK-014. INV-001 permanece separada.
-- **Publicación Git:** registros previos/cierres publicados y verificados; TASK-010 sin commit ni aprobación Git, se solicitará una vez después de validar.
+- **Secuencia pendiente:** TASK-012 (resolver decisiones financieras antes de implementar) → TASK-013 → TASK-014. INV-001 es investigación independiente, no bloqueo financiero inventado; su priorización se revisará al reanudar.
+- **Próxima candidata:** especificación TASK-012 tras verificar cierre TASK-010, resolviendo decisiones financieras antes de implementar; después TASK-013 y TASK-014. INV-001 permanece separada.
+- **Publicación Git:** implementación TASK-010 publicada/verificada; este cierre usa la misma aprobación explícita. La autorización no incluye Git de la especificación o implementación futura de TASK-012.
 - **Publicación Firebase:** TASK-009 y este registro NOT_REQUIRED. TASK-PUB-007 BLOCKED/PENDING_APPROVAL: transición y definitivo separados bajo docs/AUDIT-ROLLOUT.md, sin ventana iniciada, cambios ni autorizaciones nuevas. Firebase, Vercel, producción y main no publicados.
 - **Producción:** contrato v1 y actualización de clientes NO VERIFICADOS; auditoría obligatoria NO ACTIVADA/VERIFICADA. Último release Firebase registrado corresponde a TASK-011; no se repitió lectura productiva.
-- **Cambios locales:** exclusivamente TASK-010 y su especificación/evidencia; sin cambios de reglas, datos productivos ni activación TASK-PUB-007.
+- **Cambios locales:** únicamente cierre documental TASK-010; sin cambios de código desde la validación, sin reglas/datos productivos ni activación TASK-PUB-007.
 
 ## Estados y operación
 
@@ -66,7 +66,7 @@ No incrustar un hash futuro en su propio commit. Tras verificar el push, guardar
 | TASK-PUB-007 | Coordinated production activation of mandatory financial audit | P2 | BLOCKED | F-06 (publicación, sin nuevo hallazgo) | TASK-007 |
 | TASK-008 | Display pending and projected card amounts | P2 | COMPLETED | F-07 | TASK-007 |
 | TASK-009 | Continuous integration and end-to-end testing | P2 | COMPLETED | F-09 | TASK-008 |
-| TASK-010 | One-click pending transaction confirmation | P3 | VALIDATED | F-07 (mejora opcional P3 del mismo hallazgo) | TASK-008, TASK-009 |
+| TASK-010 | One-click pending transaction confirmation | P3 | COMPLETED | F-07 (mejora opcional P3 del mismo hallazgo) | TASK-008, TASK-009 |
 | TASK-012 | Credit Card Installment Plans | P1 | PLANNED | Requisito del usuario, sin nuevo ID F | TASK-007, TASK-008, TASK-009, TASK-011 |
 | TASK-013 | Modern Shared Date Picker | P2 | PLANNED | Requisito del usuario, sin nuevo ID F | TASK-012 |
 | TASK-014 | Historical Biweekly Carry-Over Report | P2 | PLANNED | Requisito del usuario, sin nuevo ID F | TASK-013, TASK-009 |
@@ -221,16 +221,16 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 
 ## TASK-010
 
-- **Título / prioridad / estado:** One-click pending transaction confirmation / P3 / VALIDATED el 2026-12-09; PLANNED → READY → IN_PROGRESS → VALIDATED, pendiente de publicación Git.
+- **Título / prioridad / estado:** One-click pending transaction confirmation / P3 / COMPLETED el 2026-12-09; validación local y publicación Git verificadas, CI alojada de este SHA aún no verificada.
 - **Hallazgos / dependencias:** F-07 opcional P3 / TASK-008 y TASK-009 COMPLETED; remoto `986c144`/`6e378c8` y base actual `9d37259` verificados; CI alojada TASK-009 success.
 - **Objetivo:** contabilizar compras y pagos de tarjeta pendientes mediante una acción directa del historial, conservando edición manual y contrato atómico v1.
 - **Plan / archivos:** predicado de elegibilidad en dominio; operación parcial transaccional con helpers de history; useBudgetData conecta progreso/error/push; BudgetContent y VariableMovementsSection muestran botón Contabilizar por fila pendiente. Pruebas UI/unidades, persistencia con reglas definitivas y E2E sobre TASK-009. Sin cambios de fórmulas, tipos persistidos, reglas, índices, dependencias o migración.
 - **Interacción / requisitos:** una pulsación explícita, etiqueta accesible por concepto, estado Contabilizando y controles editar/eliminar/confirmar deshabilitados mientras se guarda. Solo transacciones de tarjeta explícitamente pendientes; legacy sin estado se considera ya contabilizado. Error visible y reintento posible, sin éxito optimista ni actualización directa sin auditoría. Mantener estado bancario, fecha, origen externo, categoría/comentario, ID y creación; legacy de pagos sin campos bancarios debe conservar inferencia previa mediante campos existentes al cambiar estado de tarjeta.
 - **Concurrencia / aceptación:** leer fuente más reciente en la misma transacción y modificar solo estado/timestamp (más materialización bancaria legacy necesaria); no enviar el formulario completo ni sobrescribir cambios concurrentes con datos de la lista. Repetición/confirmación concurrente produce un solo cambio/evento; si ya posted, no escribir; eliminado/no tarjeta/UID incorrecto rechaza sin cambios parciales. Mantener fuente/evento/enlace juntos; no borrar/recrear ni acoplar banco. Reutilizar calendario/reservas/push existentes después del cambio real.
 - **Validación requerida:** pruebas focalizadas de visibilidad/estados/UI y transacción; casos de pendientes/posted/legacy/debito, pagos propios/externos y banco pendiente/completado, concurrencia/cambio de importe/eliminación, creación/auditoría inmutable/aislamiento. E2E clic real, error/reintento y efectos en deuda/reserva/disponible. Después typecheck completo, unitarias, emulador ambas fases, lint, build y checker/diff. Resultados: 8 UI focalizadas y 8 Firestore focalizadas; unitarias completas490/39, Firestore521/21, E2E6/6; lint0, build0, typecheck completo sin caché0 después del build, artefactos/diff0. Se mantienen los casos previos; sin pruebas omitidas.
-- **Git:** rama `feat/confirm-pending-card-transactions`, base `9d37259fa72f5ae7752f59ecc890874209e12233`, limpia al crear; sin commit ni aprobación Git propia.
+- **Git:** rama `feat/confirm-pending-card-transactions`, base `9d37259fa72f5ae7752f59ecc890874209e12233`, limpia al crear; implementación `4efeafaa0ab2434a2c0606dbe62cdb5581d7cb37` publicada en `origin/feat/confirm-pending-card-transactions`, push/hash remoto exacto verificados; cierre incluido en la autorización explícita.
 - **Firebase:** NOT_REQUIRED previsto: se usan campos/contrato existentes y no se editan reglas ni índices. TASK-PUB-007 permanece BLOCKED/PENDING_APPROVAL sin activación.
-- **Limitaciones / finalización:** validación local completa, sin commit ni fecha de finalización Git. CI alojada de TASK-010/producción no verificadas; no corrige INV-001 ni representa liquidación bancaria. Firebase NOT_REQUIRED confirmado; TASK-PUB-007 sigue independiente.
+- **Limitaciones / finalización:** validación local y Git completos el 2026-12-09. CI alojada de TASK-010/producción no verificadas; no corrige INV-001 ni representa liquidación bancaria. Firebase NOT_REQUIRED confirmado; TASK-PUB-007 sigue independiente.
 
 ## TASK-012
 
@@ -499,3 +499,9 @@ Regresiones verifican fuente/creación/datos actuales preservados, idempotencia/
 Incidencias de preparación corregidas: Vitest ausente del PATH al invocar emulador directamente (se usó ejecutable local), categoría sintética incompleta (activa/categoría presupuestaria), tipo del elemento de botón en el test y contenedor DOM del saldo oficial. Todas las repeticiones afectadas pasan; no se alteró producción para acomodar los tests. Render estático emite avisos jsx/global por estilo existente; emulador y navegador emiten MetadataLookupWarning/NO_COLOR y el rechazo de permisos deliberado, con salida final0. No se presentó nueva incidencia de duplicados .next. Suites completas repetidas solo por código nuevo; comprobaciones que siguieron válidas no se repitieron al editar documentación.
 
 TASK-010 VALIDATED, sin commit/push autorizado todavía. Próxima candidata TASK-012 después de publicación/cierre, con decisiones financieras previas a implementar. TASK-PUB-007 BLOCKED/PENDING_APPROVAL intacta; sin Firebase, Vercel, main ni datos productivos modificados. INV-001 permanece PLANNED.
+
+### Publicación Git TASK-010 — 2026-12-09
+
+Autorización explícita del usuario para implementación y su registro documental de finalización. Commit `4efeafaa0ab2434a2c0606dbe62cdb5581d7cb37` (`feat: confirm pending card transactions with one click`), 13 archivos revisados y exclusivos de TASK-010. `git push --set-upstream origin feat/confirm-pending-card-transactions` correcto; `git ls-remote --heads origin feat/confirm-pending-card-transactions` confirmó el hash exacto. Validación local completa anterior reutilizada sin cambios de código/configuración/dependencias/entorno relevante: 490 unitarias, 521 Firestore, 6 E2E, typecheck/lint/build/artefactos correctos. Diff y alcance comprobados, sin suites redundantes.
+
+TASK-010 COMPLETED en Git; CI alojada de este SHA y producción no verificadas. Cierre limitado a la misma tarea bajo la misma autorización, sin autorreferencia. Firebase NOT_REQUIRED; TASK-PUB-007 pendiente sin despliegues ni integración main. El usuario autoriza continuar solo a especificación de TASK-012 y presentar decisiones financieras irresueltas; implementación prohibida hasta resolverlas.
