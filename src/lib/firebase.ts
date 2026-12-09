@@ -7,6 +7,11 @@ import {
 } from "firebase/app";
 import {
   getAuth,
+  initializeAuth,
+  browserLocalPersistence,
+  indexedDBLocalPersistence,
+  browserSessionPersistence,
+  browserPopupRedirectResolver,
   connectAuthEmulator,
   type Auth,
 } from "firebase/auth";
@@ -113,8 +118,12 @@ function crearFirestore(): Firestore {
  * Se utilizará para iniciar sesión con Google y proteger
  * el acceso a Firestore.
  */
-export const auth: Auth =
-  getAuth(app);
+// Prefer the storage used by existing sign-ins so refreshing a second tab
+// does not migrate the session away from the first tab.
+export const auth: Auth = typeof window === "undefined" ? getAuth(app) : initializeAuth(app, {
+  popupRedirectResolver: browserPopupRedirectResolver,
+  persistence: [browserLocalPersistence, indexedDBLocalPersistence, browserSessionPersistence],
+});
 
 /**
  * Firestore utilizado por la aplicación.

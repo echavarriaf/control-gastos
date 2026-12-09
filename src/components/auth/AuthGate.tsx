@@ -2,7 +2,7 @@
 
 import { LoaderCircle, ShieldCheck } from "lucide-react";
 
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { LoginScreen } from "@/components/auth/LoginScreen";
 
@@ -25,7 +25,7 @@ export function AuthGate({ children }: AuthGateProps) {
     signOutUser,
   } = useAuth();
 
-  if (loading) {
+  if (loading && !(user && authorized)) {
     if (process.env.NODE_ENV === "development") {
       console.log(`USER: ${user}`);
       console.log(`AUTHORIZED: ${authorized}`);
@@ -74,7 +74,7 @@ export function AuthGate({ children }: AuthGateProps) {
     return <UnauthorizedScreen />;
   }
 
-  return <>{children}</>;
+  return <Fragment key={user.uid}>{children}</Fragment>;
 }
 
 function AuthLoadingScreen() {

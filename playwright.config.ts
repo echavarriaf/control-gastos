@@ -27,8 +27,8 @@ export default defineConfig({
   use: { baseURL: "http://127.0.0.1:3100", actionTimeout: 15_000, trace: "retain-on-failure", screenshot: "only-on-failure" },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "firefox", testMatch: "shared-date-picker.spec.ts", use: { ...devices["Desktop Firefox"], timezoneId: "America/New_York", launchOptions: { env: firefoxEnv } } },
-    { name: "webkit", testMatch: "shared-date-picker.spec.ts", use: { ...devices["Desktop Safari"], timezoneId: "America/Los_Angeles" } },
+    { name: "firefox", testMatch: ["shared-date-picker.spec.ts", "auth-multitab.spec.ts"], use: { ...devices["Desktop Firefox"], timezoneId: "America/New_York", launchOptions: { env: firefoxEnv } } },
+    { name: "webkit", testMatch: ["shared-date-picker.spec.ts", "auth-multitab.spec.ts"], use: { ...devices["Desktop Safari"], timezoneId: "America/Los_Angeles" } },
   ],
   webServer: {
     command: "npm run dev -- --hostname 127.0.0.1 --port 3100",

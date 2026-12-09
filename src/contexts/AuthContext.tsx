@@ -18,16 +18,15 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 
 import {
-  browserLocalPersistence,
   getRedirectResult,
   GoogleAuthProvider,
   onAuthStateChanged,
-  setPersistence,
   signInWithPopup,
   signInWithRedirect,
   signOut,
@@ -37,7 +36,7 @@ import {
 import {
   doc,
   getDoc,
-  setDoc,
+  runTransaction,
 } from "firebase/firestore";
 
 import type {
@@ -158,6 +157,7 @@ function shouldUseRedirect(
 export function AuthProvider({
   children,
 }: AuthProviderProps) {
+  const authorizationAttempt = useRef(0);
   const [
     user,
     setUser,
@@ -229,6 +229,7 @@ export function AuthProvider({
     useCallback(
       async (
         currentUser: User,
+        isCurrent: () => boolean,
       ): Promise<
         SolicitudAcceso | null
       > => {
@@ -243,34 +244,6 @@ export function AuthProvider({
               "accessRequests",
               currentUser.uid,
             );
-
-          logAccess("Consultando accessRequests");
-          const requestSnapshot =
-            await withAuthTimeout(getDoc(
-              requestReference,
-            ), "No se pudo consultar tu solicitud de acceso. Revisa tu conexión e intenta nuevamente.");
-
-          logAccess("Respuesta de accessRequests", { exists: requestSnapshot.exists() });
-
-          if (
-            requestSnapshot.exists()
-          ) {
-            const existingRequest =
-              requestSnapshot.data() as
-                SolicitudAcceso;
-
-            if (
-              auth.currentUser
-                ?.uid ===
-              currentUser.uid
-            ) {
-              setAccessRequest(
-                existingRequest,
-              );
-            }
-
-            return existingRequest;
-          }
 
           const now =
             new Date()
@@ -319,24 +292,18 @@ export function AuthProvider({
                 null,
             };
 
-          logAccess("Guardando solicitud de acceso");
-          await withAuthTimeout(setDoc(
-            requestReference,
-            newRequest,
-          ), "No se pudo confirmar el envío de tu solicitud. Intenta comprobar el acceso nuevamente.");
-          logAccess("Solicitud de acceso guardada");
+          // Both tabs may receive the new UID before either request exists.
+          const request = await withAuthTimeout(runTransaction(db, async transaction => {
+            if (!isCurrent()) return null;
+            const snapshot = await transaction.get(requestReference);
+            if (!isCurrent()) return null;
+            if (snapshot.exists()) return snapshot.data() as SolicitudAcceso;
+            transaction.set(requestReference, newRequest);
+            return newRequest;
+          }), "No se pudo confirmar tu solicitud de acceso. Intenta comprobar el acceso nuevamente.");
 
-          if (
-            auth.currentUser
-              ?.uid ===
-            currentUser.uid
-          ) {
-            setAccessRequest(
-              newRequest,
-            );
-          }
-
-          return newRequest;
+          if (isCurrent()) setAccessRequest(request);
+          return request;
         } catch (
           requestError
         ) {
@@ -347,9 +314,7 @@ export function AuthProvider({
           );
 
           if (
-            auth.currentUser
-              ?.uid ===
-            currentUser.uid
+            isCurrent()
           ) {
             setAccessRequest(
               null,
@@ -363,9 +328,7 @@ export function AuthProvider({
           return null;
         } finally {
           logAccess("Fin de solicitud de acceso");
-          setCreatingAccessRequest(
-            false,
-          );
+          if (isCurrent()) setCreatingAccessRequest(false);
         }
       },
       [],
@@ -382,6 +345,10 @@ export function AuthProvider({
       async (
         currentUser: User,
       ): Promise<boolean> => {
+        const attempt = ++authorizationAttempt.current;
+        const isCurrent = () => authorizationAttempt.current === attempt &&
+          auth.currentUser?.uid === currentUser.uid;
+        setCreatingAccessRequest(false);
         setCheckingAuthorization(
           true,
         );
@@ -401,6 +368,8 @@ export function AuthProvider({
               ),
             ), "No se pudo conectar para verificar el acceso. Revisa tu conexión e intenta nuevamente.");
 
+          if (!isCurrent()) return false;
+
           const isAuthorized =
             authorizationSnapshot.exists() &&
             authorizationSnapshot
@@ -414,35 +383,14 @@ export function AuthProvider({
             fromCache: authorizationSnapshot.metadata.fromCache,
           });
 
-          if (
-            auth.currentUser
-              ?.uid ===
-            currentUser.uid
-          ) {
-            setAuthorized(
-              isAuthorized,
-            );
-          }
-
-          if (
-            isAuthorized
-          ) {
-            if (
-              auth.currentUser
-                ?.uid ===
-              currentUser.uid
-            ) {
-              setAccessRequest(
-                null,
-              );
-            }
+          setAuthorized(isAuthorized);
+          if (isAuthorized) {
+            setAccessRequest(null);
           } else {
-            await createOrLoadAccessRequest(
-              currentUser,
-            );
+            await createOrLoadAccessRequest(currentUser, isCurrent);
           }
 
-          return isAuthorized;
+          return isCurrent() && isAuthorized;
         } catch (
           authorizationError
         ) {
@@ -453,9 +401,7 @@ export function AuthProvider({
           );
 
           if (
-            auth.currentUser
-              ?.uid ===
-            currentUser.uid
+            isCurrent()
           ) {
             setAuthorized(
               false,
@@ -469,9 +415,7 @@ export function AuthProvider({
           return false;
         } finally {
           logAccess("Fin de comprobación de permisos");
-          setCheckingAuthorization(
-            false,
-          );
+          if (isCurrent()) setCheckingAuthorization(false);
         }
       },
       [
@@ -484,6 +428,9 @@ export function AuthProvider({
    * sincronizado el estado local con Firebase Authentication.
    */
   useEffect(() => {
+    let observedUid: string | null | undefined;
+    let active = true;
+    const attempt = authorizationAttempt;
     logAccess("AuthProvider montado; iniciando recuperación de sesión");
     const authTimeout = setTimeout(() => {
       logAccess("Tiempo agotado esperando onAuthStateChanged (15 segundos)");
@@ -501,6 +448,7 @@ export function AuthProvider({
         redirectError:
           unknown,
       ) => {
+        if (!active) return;
         console.error(
           "No se pudo completar el acceso redirigido:",
           redirectError,
@@ -524,6 +472,11 @@ export function AuthProvider({
         ) => {
           logAccess("onAuthStateChanged respondió", { hasUser: currentUser !== null });
           clearTimeout(authTimeout);
+          setAuthReady(true);
+          const uid = currentUser?.uid ?? null;
+          if (uid === observedUid) return;
+          observedUid = uid;
+          attempt.current++;
           setUser(
             currentUser,
           );
@@ -538,10 +491,6 @@ export function AuthProvider({
 
           setCreatingAccessRequest(
             false,
-          );
-
-          setAuthReady(
-            true,
           );
 
           if (
@@ -569,6 +518,8 @@ export function AuthProvider({
           authStateError,
         ) => {
           clearTimeout(authTimeout);
+          observedUid = undefined;
+          attempt.current++;
           console.error(
             "No se pudo recuperar la sesión:",
             authStateError,
@@ -605,6 +556,8 @@ export function AuthProvider({
       );
 
     return () => {
+      active = false;
+      attempt.current++;
       logAccess("AuthProvider: limpiando suscripción");
       clearTimeout(authTimeout);
       unsubscribe();
@@ -631,11 +584,6 @@ export function AuthProvider({
         );
 
         try {
-          await setPersistence(
-            auth,
-            browserLocalPersistence,
-          );
-
           const provider =
             new GoogleAuthProvider();
 

@@ -22,11 +22,11 @@ async function seed(uid: string) {
     estrategiaPago: "saldo_completo", pagoObjetivo: null, limiteCredito: 2000, notas: "", creadoEn: created, actualizadoEn: created });
 }
 
-export async function login(page: Page, withData = true) {
+export async function login(page: Page, withData = true, fixedClock = true, beforeApproval?: () => Promise<void>) {
   // Auth Emulator loads optional Material styling from a CDN. Its auth script is local
   // and handles absent Material JS; block only presentation CDNs for reproducible tests.
   await page.context().route(/^https:\/\/(unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//, route => route.abort());
-  await page.clock.setFixedTime(new Date("2026-11-08T17:00:00Z"));
+  if (fixedClock) await page.clock.setFixedTime(new Date("2026-11-08T17:00:00Z"));
   await page.goto("/");
   const popupPromise = page.waitForEvent("popup");
   await page.getByRole("button", { name: /Google/ }).click();
@@ -40,6 +40,7 @@ export async function login(page: Page, withData = true) {
   await expect(page.getByRole("heading", { name: "Solicitud de acceso enviada" })).toBeVisible();
   const user = await getAuth(app).getUserByEmail(email);
   await expect.poll(async () => (await db.doc(`accessRequests/${user.uid}`).get()).exists).toBe(true);
+  await beforeApproval?.();
   if (withData) await seed(user.uid);
   await db.doc(`allowedUsers/${user.uid}`).set({ activo: true, rol: "usuario", email, nombre: "Usuario E2E" });
   const accountRequest = page.waitForRequest(request => request.url().includes("/api/account/expense")

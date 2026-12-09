@@ -301,6 +301,10 @@ Reutiliza el cálculo actual sin cambiarlo: comida/gas usan quincenas calendario
 
 [Evaluación y plan de lanzamiento](docs/RELEASE-READINESS.md) y [estado operativo](TASKS.md#task-015). NO-GO mientras se verifica aceptación de destino, CI del candidato y compatibilidad de la transición de auditoría. INV-001 se reproduce en el emulador y queda como puerta de aceptación con OAuth real. Seguimiento P2 separado: medir latencia y coste del historial con volúmenes representativos.
 
+## TASK-016 — Authentication and Multi-Tab Session Reliability (P1)
+
+[Registro operativo](TASKS.md#task-016). Corrección de INV-001 validada con Firebase emulado en Chromium, Firefox y WebKit. Git pendiente de aprobación. La aceptación con OAuth real sigue siendo una condición para revisar la decisión NO-GO.
+
 ## TASK-010 — contabilización directa de pendientes
 
 Acción **Contabilizar** en el historial para compras y pagos de tarjeta explícitamente pendientes, con progreso, bloqueo de acciones y errores/reintento. La operación reutiliza helpers de auditoría v1, lee la versión vigente y cambia solo estado/timestamp (materializando los campos bancarios existentes cuando el pago legacy los omite para conservar su inferencia). Mantiene ID, creación, datos concurrentes, origen externo y retiro independiente. Repetición/concurrencia no crea eventos adicionales; no hay escrituras optimistas ni borrado/recreación.
