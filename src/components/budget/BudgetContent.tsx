@@ -63,6 +63,10 @@ export function BudgetContent({ dashboard }: BudgetContentProps) {
           totalSaldoActual={creditCardSummaries.totalSaldoActual}
           totalCompras={creditCardSummaries.totalCompras}
           totalPagos={creditCardSummaries.totalPagos}
+          totalComprasPendientes={creditCardSummaries.totalComprasPendientes}
+          totalPagosPendientes={creditCardSummaries.totalPagosPendientes}
+          totalSaldoProyectado={creditCardSummaries.totalSaldoProyectado}
+          errorDatos={budget.error || creditCards.error}
           cargando={budget.cargando || creditCards.cargando}
           onConfigurar={abrirConfiguracionTarjetas}
         />

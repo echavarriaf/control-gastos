@@ -71,6 +71,10 @@ import {
 } from "@/lib/budget/utils";
 
 interface CreditCardsViewProps {
+  totalComprasPendientes: number;
+  totalPagosPendientes: number;
+  totalSaldoProyectado: number;
+  errorDatos?: string | null;
   resumenes:
     ResumenTarjetaActual[];
 
@@ -242,6 +246,10 @@ export function CreditCardsView({
   totalSaldoActual,
   totalCompras,
   totalPagos,
+  totalComprasPendientes,
+  totalPagosPendientes,
+  totalSaldoProyectado,
+  errorDatos,
   cargando,
   onConfigurar,
 }: CreditCardsViewProps) {
@@ -403,6 +411,12 @@ export function CreditCardsView({
     );
   }
 
+  if (errorDatos) {
+    return <div role="alert" className="rounded-3xl border border-rose-200 bg-rose-50 p-5 text-sm font-semibold text-rose-800">
+      No se pueden mostrar los importes de tarjetas hasta resolver el error de carga.
+    </div>;
+  }
+
   return (
     <section
       aria-labelledby="tarjetas-title"
@@ -467,18 +481,18 @@ export function CreditCardsView({
 
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
           <SummaryMetric
-            label="Saldo total"
+            label="Saldo oficial total"
             value={
               totalSaldoActual
             }
             icon={
               WalletCards
             }
-            detail="Monto pendiente conocido"
+            detail="Deuda contabilizada; excluye pendientes"
           />
 
           <SummaryMetric
-            label="Compras"
+            label="Compras contabilizadas"
             value={
               totalCompras
             }
@@ -489,7 +503,7 @@ export function CreditCardsView({
           />
 
           <SummaryMetric
-            label="Pagos"
+            label="Pagos contabilizados"
             value={
               totalPagos
             }
@@ -499,6 +513,12 @@ export function CreditCardsView({
             detail="Aplicados a las tarjetas"
           />
         </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <SummaryMetric label="Compras pendientes" value={totalComprasPendientes} icon={Clock3} detail="Aún no contabilizadas por el emisor" />
+          <SummaryMetric label="Pagos pendientes en tarjeta" value={totalPagosPendientes} icon={CreditCard} detail="Reconocimiento pendiente; retiro bancario independiente" />
+          <SummaryMetric label="Deuda proyectada" value={totalSaldoProyectado} icon={WalletCards} detail="Estimación por tarjeta, sin compensar créditos entre tarjetas" />
+        </div>
+        <p className="mt-3 text-xs font-medium text-slate-500">Proyección de deuda, no saldo oficial ni dinero disponible. Estos importes no son reservas bancarias.</p>
       </div>
 
       {resumenes.length ===
@@ -1048,6 +1068,9 @@ function CreditCardSummaryCard({
   const {
     tarjeta,
     comprasDesdeSaldo,
+    comprasPendientes,
+    pagosPendientes,
+    saldoProyectado,
     pagosDesdeSaldo,
     saldoActual,
     creditoAFavor,
@@ -1333,6 +1356,15 @@ function CreditCardSummaryCard({
           </div>
         </button>
       </div>
+
+      <section aria-label={`Pendientes y proyección de ${tarjeta.nombre}`} className="border-t border-amber-100 bg-amber-50/60 px-5 py-3">
+        <dl className="grid gap-3 sm:grid-cols-3">
+          <div><dt className="text-[10px] font-bold text-amber-800">Compras pendientes</dt><dd className="text-sm font-black text-slate-900">{formatoMoneda.format(comprasPendientes)}</dd></div>
+          <div><dt className="text-[10px] font-bold text-amber-800">Pagos pendientes en tarjeta</dt><dd className="text-sm font-black text-slate-900">{formatoMoneda.format(pagosPendientes)}</dd></div>
+          <div><dt className="text-[10px] font-bold text-indigo-700">Deuda proyectada</dt><dd className="text-sm font-black text-slate-900">{formatoMoneda.format(saldoProyectado)}</dd></div>
+        </dl>
+        <p className="mt-2 text-[10px] leading-relaxed text-slate-600">Estimación de deuda al contabilizar pendientes. El crédito a favor oficial se muestra aparte; el retiro bancario tiene su propio estado.</p>
+      </section>
 
       <div
         id={`tarjeta-detalle-${tarjeta.id}`}

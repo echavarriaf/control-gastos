@@ -38,9 +38,23 @@ export function crearResumenTarjetas(
     resumenes.reduce((total, resumen) => total + resumen.saldoAdicionalAntesCorte, 0),
   );
 
+  const totalComprasPendientes = redondearMoneda(
+    resumenes.reduce((total, resumen) => total + resumen.comprasPendientes, 0),
+  );
+  const totalPagosPendientes = redondearMoneda(
+    resumenes.reduce((total, resumen) => total + resumen.pagosPendientes, 0),
+  );
+  // Sum each card's projected debt; credit on one card cannot fund another.
+  const totalSaldoProyectado = redondearMoneda(
+    resumenes.reduce((total, resumen) => total + resumen.saldoProyectado, 0),
+  );
+
   return {
     resumenes,
     totalSaldoActual,
+    totalComprasPendientes,
+    totalPagosPendientes,
+    totalSaldoProyectado,
     totalPagoTotal,
     totalCreditoAFavor,
     totalCompras,

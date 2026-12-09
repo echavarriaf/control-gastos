@@ -110,3 +110,13 @@ Validación TASK-011: 455 pruebas unitarias (+32), 484 Firestore (+32), TypeScri
 - Rollout coordinado documentado en `docs/AUDIT-ROLLOUT.md`, registrado como TASK-PUB-007 para integración/Vercel/clientes/activación independientes. No se afirma que la protección esté activa en producción ni frente a credenciales Admin directas. Resultados finales y publicaciones se registran en TASKS.
 
 Validación local TASK-007 (2026-12-08): TypeScript0; 459 unitarias (+4), 513 Firestore (+29), ESLint/build/sincronización de reglas/diff correctos. Las 484 regresiones Firestore anteriores siguen ejecutándose para transición/legacy; la nueva suite definitiva comprueba el contrato obligatorio. Sin publicación Git/Firebase/Vercel de esta tarea ni activación productiva.
+
+## TASK-008 — importes pendientes y deuda proyectada visibles
+
+- Vista por tarjeta y agregado de compras pendientes, pagos pendientes en tarjeta y deuda proyectada, separadas de saldos/compras/pagos oficiales. Métricas visibles sin expandir detalles y etiquetas que distinguen proyección de efectivo/reservas.
+- Pagos pendientes reflejan estado del emisor independientemente del banco. Crédito oficial separado; deuda proyectada conserva el cálculo existente por tarjeta, sin compensar créditos entre tarjetas. Carga/error oculta cifras parciales.
+- Tres nuevos totales derivados redondeados; sin cambios en fórmulas de dominio, banco, ventanas, persistencia, reglas ni writes. Compatible con contrato v1; publicación de auditoría sigue separada en TASK-PUB-007.
+- Seis regresiones de agregado y ocho de UI; expectativa de agregado vacío ampliada con campos nuevos, sin eliminar aserciones previas. Evidencia y resultados en TASKS.
+- Recurrencia de copias idénticas `.next/types/* 2.ts` preservada con manifiesto fuera del repositorio antes de regenerar build. Causa pendiente; sin cambiar configuración para ocultarla.
+
+Validación TASK-008: TypeScript0 tras preservar duplicados generados y regenerar build, 473 unitarias (+14), 513 Firestore (ambas fases sin reducción), ESLint/build/artefactos/diff correctos. Sin publicación Git/Firebase de esta tarea.
