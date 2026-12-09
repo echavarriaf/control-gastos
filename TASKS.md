@@ -6,15 +6,15 @@ Este archivo es la fuente autoritativa del estado de tareas. Última revisión: 
 
 - **Último baseline publicado:** TASK-008, implementación `7a31be615a235a8917a872358b62dcc9e9f13681`, cierre `986c144` en `origin/feat/pending-projected-card-amounts`, ambos pushes/hash remotos verificados el 2026-12-09; 473 unitarias/513 Firestore, TypeScript0, ESLint/build/artefactos/diff correctos.
 - **Modo continuo:** ACTIVO, reanudado por el usuario el 2026-12-09. Autorización explícita de Git para TASK-008 y registro TASK-012/reanudación con sus cierres; no autoriza futuras implementaciones, main, Vercel ni Firebase.
-- **Tarea actual:** registro documental TASK-012/reanudación validado y autorizado para Git; TASK-012 permanece P1/PLANNED, sin implementación. TASK-008 COMPLETED.
+- **Tarea actual:** registro documental TASK-012/reanudación publicado y verificado; TASK-012 permanece P1/PLANNED, sin implementación. TASK-008 COMPLETED.
 - **Última tarea validada/completada en Git:** TASK-008. Git publicado no acredita aplicación desplegada ni auditoría obligatoria productiva.
 - **Próxima candidata:** TASK-009, después de verificar publicación/cierre documental y árbol limpio. Secuencia TASK-009 → TASK-010 → TASK-012; presentar decisiones financieras pendientes antes de implementar TASK-012.
 - **Tareas BLOCKED:** TASK-PUB-007, faltan autorizaciones/evidencia de integración a main, Vercel, actualización de clientes y activación. Dependencia de implementación TASK-007 completada.
-- **Publicación Git pendiente:** registro TASK-012/reanudación y cierre, autorizados; TASK-008/cierre publicados y verificados. No hay autorización Git de TASK-009.
+- **Publicación Git pendiente:** solo este cierre documental autorizado; registro `3ee206ec69c84acd949dede08731bb37e923a884` y TASK-008/cierre publicados y verificados. No hay autorización Git de TASK-009.
 - **Publicación Firebase pendiente:** transición y activación definitiva TASK-007, PENDING_APPROVAL, coordinadas por TASK-PUB-007 según docs/AUDIT-ROLLOUT.md. Sin aprobación nueva ni ventana iniciada. TASK-008 y este registro: NOT_REQUIRED.
 - **Clientes en producción:** contrato v1 NO VERIFICADO; marcadores locales no acreditan despliegue ni flujos.
 - **Auditoría obligatoria en producción:** NO ACTIVADA/VERIFICADA; último release registrado corresponde a TASK-011. No se ha repetido comprobación remota Firebase en esta sesión.
-- **Cambios locales:** solo registro documental TASK-012/reanudación, rama `docs/register-task012-resume`, avanzada sin conflictos hasta el cierre TASK-008 publicado. Parche heredado preservado y publicado aparte. Sin cambios nuevos de aplicación, reglas ni datos financieros.
+- **Cambios locales:** solo cierre documental del registro TASK-012/reanudación; ningún cambio nuevo de aplicación, reglas ni datos financieros.
 
 ## Estados y operación
 
@@ -394,3 +394,9 @@ Revalidación previa completa el 2026-12-09: 17 pruebas focalizadas, 473 unitari
 ### Autorización de publicación documental — 2026-12-09
 
 El usuario autoriza commit/push de TASK-008 y del registro TASK-012/reanudación en commits separados, incluidos sus respectivos cierres. TASK-008 y cierre publicados/verificados antes de restaurar exclusivamente el registro documental. Rama documental avanzada por fast-forward; ningún cambio se perdió ni se mezcló con la implementación. El registro no significa completar la función TASK-012: permanece PLANNED. Tras verificar su publicación/cierre, continuar con TASK-009 en rama nueva. Se mantienen TASK-PUB-007 pendiente y las decisiones financieras de TASK-012 antes de implementarla.
+
+### Publicación del registro TASK-012/reanudación — 2026-12-09
+
+Commit documental `3ee206ec69c84acd949dede08731bb37e923a884` (`docs: register TASK-012 and resume verified development`), exclusivamente TASKS/ROADMAP/CHANGELOG. `git push --set-upstream origin docs/register-task012-resume` correcto; `git ls-remote --heads origin docs/register-task012-resume` confirmó exactamente el hash. TASK-008 y su cierre ya estaban publicados y verificados; ningún archivo de aplicación incluido en este registro. Validación documental: 14 IDs/registros únicos, dependencias existentes/acíclicas, estados/índice/enlaces correctos y diff limpio.
+
+Registro completado en Git; la función TASK-012 permanece PLANNED, sin confundir la publicación de requisitos con su implementación. Este cierre limitado está incluido en la autorización y no registra su propio hash futuro. Firebase NOT_REQUIRED; TASK-PUB-007 conserva BLOCKED/PENDING_APPROVAL, sin main/Vercel/Firebase. Al verificar este push y árbol limpio, iniciar TASK-009 automáticamente. Las decisiones materiales de TASK-012 se presentarán antes de cualquier comportamiento no definido.
