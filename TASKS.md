@@ -6,11 +6,11 @@ Este archivo es la fuente autoritativa del estado de tareas. Última revisión: 
 
 - **Último baseline publicado:** TASK-014 en `origin/feat/historical-biweekly-carry-over-report`. Implementación `ddd42a8f7a4bef96ba38cfa22c5d4d688e317d85` y cierre `de105c002375c1e3acb869a5e2104ba9123a0cce` verificados en remoto.
 - **Modo continuo:** ACTIVO, reanudado explícitamente por el usuario para continuar secuencialmente desde TASK-010. No autoriza Git, Firebase, Vercel, producción ni main de tareas nuevas.
-- **Tarea actual:** TASK-015 VALIDATED como evaluación documental en `docs/release-candidate-readiness`. Recomendación NO-GO.
+- **Tarea actual:** TASK-015 COMPLETED como evaluación documental en `docs/release-candidate-readiness`. Recomendación NO-GO.
 - **Validación local:** TASK-013: 554 unitarias/43 archivos; E2E completo 17/17 (11 Chromium, 3 Firefox, 3 WebKit), seguido de9/9 casos afectados de calendario tras ajustar objetivos táctiles/capturas. Lint, build y typecheck sin caché después del build correctos. Reutilizadas 536 Firestore vigentes de TASK-012: reglas, dominio, persistencia y servidor sin cambios; no se repiten suites ajenas al cambio de presentación.
 - **CI alojada:** consulta única autorizada: TASK-012 `cf75f7e`, [run5](https://github.com/echavarriaf/control-gastos/actions/runs/48355012826) completed/success; TASK-013 `319651d282e6e4a6548b146b116fedd2f483a7e1`, [run6](https://github.com/echavarriaf/control-gastos/actions/runs/48364191576) completed/success, verificado al reanudar TASK-014. [CI de TASK-014](https://github.com/echavarriaf/control-gastos/actions/runs/48400097142) en progreso al cierre de la evaluación.
 - **Secuencia:** TASK-010 → TASK-012 → TASK-013 → TASK-014. TASK-014 está COMPLETED en Git; INV-001 es investigación independiente.
-- **Siguiente paso:** autorización Git del expediente TASK-015 y resolución de las puertas de lanzamiento indicadas en el informe. INV-001 requiere aceptación con OAuth real.
+- **Siguiente paso:** investigación de INV-001 y resolución de las puertas de lanzamiento indicadas en el informe.
 - **Publicación Git:** Implementación/cierre TASK-013 publicados/verificados. TASK-014 publicada y SHA remoto verificado.
 - **Publicación Firebase:** TASK-013 y TASK-014 NOT_REQUIRED: sin cambios en reglas, índices o configuración Firebase. TASK-PUB-007 BLOCKED/PENDING_APPROVAL: transición y definitivo separados bajo docs/AUDIT-ROLLOUT.md, sin ventana iniciada, cambios ni autorizaciones nuevas. Firebase, Vercel, producción y main no publicados.
 - **Producción:** contrato v1 y actualización de clientes NO VERIFICADOS; auditoría obligatoria NO ACTIVADA/VERIFICADA. Último release Firebase registrado corresponde a TASK-011; no se repitió lectura productiva.
@@ -70,7 +70,7 @@ No incrustar un hash futuro en su propio commit. Tras verificar el push, guardar
 | TASK-012 | Credit Card Installment Plans | P1 | COMPLETED | Requisito del usuario, sin nuevo ID F | TASK-007, TASK-008, TASK-009, TASK-011 |
 | TASK-013 | Modern Shared Date Picker | P2 | COMPLETED | Requisito del usuario, sin nuevo ID F | TASK-012 |
 | TASK-014 | Historical Biweekly Carry-Over Report | P2 | COMPLETED | Requisito del usuario, sin nuevo ID F | TASK-013, TASK-009 |
-| TASK-015 | Release Candidate and Production Readiness | P1 | VALIDATED | Evaluación solicitada; NO-GO | TASK-014 |
+| TASK-015 | Release Candidate and Production Readiness | P1 | COMPLETED | Evaluación solicitada; NO-GO | TASK-014 |
 | INV-001 | Investigate multi-tab logout observed in emulator | P2 | PLANNED | Observación de TASK-009; producción no comprobada | TASK-009 |
 | TASK-MGMT-001 | Persistent development task management | P2 | COMPLETED | Gestión solicitada; sin ID F | Ninguna |
 
@@ -288,9 +288,9 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 
 ## TASK-015
 
-- **Prioridad y estado:** P1. Evaluación documental VALIDATED localmente, candidato NO-GO. Git del expediente pendiente.
+- **Prioridad y estado:** P1. Evaluación documental COMPLETED en Git. Candidato NO-GO.
 - **Alcance y evidencia:** [Evaluación de lanzamiento](docs/RELEASE-READINESS.md) incluye candidato y comparación con main, cobertura financiera y de seguridad, reglas e índices activos, compatibilidad legacy, requisitos de entorno, CI, INV-001, aceptación manual, secuencia y rollback.
-- **Publicación:** TASK-014 implementación `ddd42a8` y cierre `de105c0` publicados y verificados. El expediente TASK-015 es local y no requiere publicación Firebase. Producción, GitHub, Vercel y TASK-PUB-007 mantienen aprobaciones independientes.
+- **Publicación:** TASK-014 implementación `ddd42a8` y cierre `de105c0` publicados y verificados. Expediente TASK-015 publicado en origin/docs/release-candidate-readiness en d8b2e438810d1242c68e86d13cfd7e1eb339d240 y verificado con ls-remote. Cierre bajo la misma autorización. Firebase NOT_REQUIRED. Producción, GitHub, Vercel y TASK-PUB-007 mantienen aprobaciones independientes.
 - **Puertas abiertas:** CI del candidato, aceptación en entorno aislado incluyendo INV-001, verificación del entorno de Vercel y coordinación con responsable y plazo para transición. La evaluación no modifica el código ni los datos financieros.
 
 ## INV-001
