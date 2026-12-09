@@ -1,3 +1,4 @@
+import { esStaging } from "@/lib/app-environment";
 import { AuditWriteNotice } from "@/components/budget/AuditWriteNotice";
 import { AUDIT_CONTRACT_VERSION } from "@/lib/history/contract-version";
 import type { Metadata } from "next";
@@ -30,7 +31,11 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}<AuditWriteNotice /></body>
+      <body className="min-h-full flex flex-col">{esStaging && (
+        <p className="sticky top-0 z-50 border-b border-amber-400 bg-amber-100 px-4 py-2 text-center text-sm font-bold text-amber-950">
+          Staging · Solo datos de prueba
+        </p>
+      )}{children}<AuditWriteNotice /></body>
     </html>
   );
 }

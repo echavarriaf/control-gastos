@@ -1,3 +1,6 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+import { esStaging } from "@/lib/app-environment";
+import { resolverEntornoFirebase } from "@/lib/firebase-environment";
 import type {
     FidMulticastMessage,
 } from "firebase-admin/messaging";
@@ -21,6 +24,17 @@ const DEVICE_COLLECTION =
 export async function POST(
     request: NextRequest,
 ): Promise<NextResponse> {
+    if (esStaging) {
+        const { manualPush } = resolverEntornoFirebase(process.env);
+        if (!manualPush) return NextResponse.json({ ok: false }, { status: 404 });
+        const expected = `Bearer ${process.env.STAGING_PUSH_TEST_SECRET}`;
+        const actual = request.headers.get("authorization") ?? "";
+        const digest = (value: string) => createHash("sha256").update(value).digest();
+        if (!timingSafeEqual(digest(actual), digest(expected))) {
+            return NextResponse.json({ ok: false }, { status: 403 });
+        }
+    }
+
     if (!esSolicitudPermitida(request)) {
         return NextResponse.json(
             {
@@ -38,7 +52,7 @@ export async function POST(
         const snapshot =
             await getAdminDb()
                 .collection(
-                    DEVICE_COLLECTION,
+                    esStaging ? `users/${process.env.STAGING_PUSH_TEST_UID}/notificationDevices` : DEVICE_COLLECTION,
                 )
                 .where(
                     "activo",

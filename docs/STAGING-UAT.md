@@ -2,6 +2,8 @@
 
 **P1. Diseño para revisión.** Base actual `5b2e3c00e02885de6183823a3e6820d603ea032f` con registro `2909db7`. Producción sigue NO-GO. INV-001 está resuelta técnicamente con Firebase emulado y requiere aceptación con OAuth real. TASK-PUB-007 conserva su procedimiento independiente.
 
+Para preparar los builds y los datos de prueba, seguir la [configuración ejecutable de staging](STAGING-CONFIGURATION.md).
+
 ## Alternativas
 
 | Alternativa | Evaluación |

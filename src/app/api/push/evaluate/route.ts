@@ -1,3 +1,4 @@
+import { esStaging } from "@/lib/app-environment";
 import {
   NextRequest,
   NextResponse,
@@ -35,6 +36,8 @@ export async function POST(
   request:
     NextRequest,
 ): Promise<NextResponse> {
+  if (esStaging) return json({ ok: false, error: "Evaluación automática deshabilitada en staging." }, 404);
+
   if (
     !esSolicitudPermitida(
       request,

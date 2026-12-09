@@ -6,11 +6,11 @@ Este archivo es la fuente autoritativa del estado de tareas. Última revisión: 
 
 - **Último baseline publicado:** TASK-016, implementación `5b2e3c00e02885de6183823a3e6820d603ea032f` verificada en `origin/fix/auth-multitab-session-reliability`. Cierre documental `2909db7662d331cc5f2d78a730e5898fc8bb22f2` publicado y verificado.
 - **Modo continuo:** ACTIVO, reanudado explícitamente por el usuario para continuar secuencialmente desde TASK-010. No autoriza Git, Firebase, Vercel, producción ni main de tareas nuevas.
-- **Tarea actual:** TASK-017 P1 PLANNED. Diseño aprobado y publicado desde `docs/isolated-staging-acceptance`. Producción NO-GO.
+- **Tarea actual:** TASK-017 P1, preparación local VALIDATED en `feat/staging-environment-isolation`. Aceptación remota pendiente. Producción NO-GO.
 - **Validación local:** TASK-013: 554 unitarias/43 archivos; E2E completo 17/17 (11 Chromium, 3 Firefox, 3 WebKit), seguido de9/9 casos afectados de calendario tras ajustar objetivos táctiles/capturas. Lint, build y typecheck sin caché después del build correctos. Reutilizadas 536 Firestore vigentes de TASK-012: reglas, dominio, persistencia y servidor sin cambios; no se repiten suites ajenas al cambio de presentación.
 - **CI alojada:** consulta única autorizada: TASK-012 `cf75f7e`, [run5](https://github.com/echavarriaf/control-gastos/actions/runs/48355012826) completed/success; TASK-013 `319651d282e6e4a6548b146b116fedd2f483a7e1`, [run6](https://github.com/echavarriaf/control-gastos/actions/runs/48364191576) completed/success, verificado al reanudar TASK-014. [CI de TASK-014](https://github.com/echavarriaf/control-gastos/actions/runs/48400097142) en progreso al cierre de la evaluación. [CI TASK-016](https://github.com/echavarriaf/control-gastos/actions/runs/48403026977) en progreso en la consulta única del SHA de implementación.
 - **Secuencia:** TASK-010 → TASK-012 → TASK-013 → TASK-014. TASK-014 está COMPLETED en Git; INV-001 es investigación independiente.
-- **Siguiente paso:** preparar staging localmente según el diseño aprobado. INV-001 resuelta técnicamente con Firebase emulado y pendiente de OAuth real.
+- **Siguiente paso:** autorización Git de la preparación local. Creación de proyectos, reglas transitorias y despliegue de staging requieren sus autorizaciones propias.
 - **Publicación Git:** Implementación/cierre TASK-013 publicados/verificados. TASK-014 publicada y SHA remoto verificado.
 - **Publicación Firebase:** TASK-013 y TASK-014 NOT_REQUIRED: sin cambios en reglas, índices o configuración Firebase. TASK-PUB-007 BLOCKED/PENDING_APPROVAL: transición y definitivo separados bajo docs/AUDIT-ROLLOUT.md, sin ventana iniciada, cambios ni autorizaciones nuevas. Firebase, Vercel, producción y main no publicados.
 - **Producción:** contrato v1 y actualización de clientes NO VERIFICADOS; auditoría obligatoria NO ACTIVADA/VERIFICADA. Último release Firebase registrado corresponde a TASK-011; no se repitió lectura productiva.
@@ -72,7 +72,7 @@ No incrustar un hash futuro en su propio commit. Tras verificar el push, guardar
 | TASK-014 | Historical Biweekly Carry-Over Report | P2 | COMPLETED | Requisito del usuario, sin nuevo ID F | TASK-013, TASK-009 |
 | TASK-015 | Release Candidate and Production Readiness | P1 | COMPLETED | Evaluación solicitada; NO-GO | TASK-014 |
 | TASK-016 | Authentication and Multi-Tab Session Reliability | P1 | COMPLETED | INV-001 | TASK-015, TASK-014 |
-| TASK-017 | Isolated Staging Environment and User Acceptance Testing | P1 | PLANNED | Aceptación OAuth real y de lanzamiento | TASK-015, TASK-016 |
+| TASK-017 | Isolated Staging Environment and User Acceptance Testing | P1 | VALIDATED | Preparación local validada; UAT remota pendiente y de lanzamiento | TASK-015, TASK-016 |
 | INV-001 | Investigate multi-tab logout observed in emulator | P2 | COMPLETED | Corrección emulada en TASK-016; aceptación OAuth en TASK-017 | TASK-009 |
 | TASK-MGMT-001 | Persistent development task management | P2 | COMPLETED | Gestión solicitada; sin ID F | Ninguna |
 
@@ -306,9 +306,13 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 
 ## TASK-017
 
-- **P1 / PLANNED.** [Diseño de staging y UAT](docs/STAGING-UAT.md) desde el cierre de TASK-016 publicado y verificado.
+- **P1 / VALIDATED en la preparación local.** [Diseño de staging y UAT](docs/STAGING-UAT.md) desde el cierre de TASK-016 publicado y verificado.
 - **Objetivo:** ejecutar las listas de aceptación TASK-015 y TASK-016 en Mac y iPhone con OAuth Google real y Firestore transitorio, incluyendo compatibilidad legacy/v1, con datos sintéticos y servicios gratuitos.
-- **Estado:** recomendados Firebase Spark y Vercel Hobby separados. Diseño publicado con autorización expresa. Arquitectura Spark/Hobby aprobada; creación de recursos, publicación Firebase y despliegue Vercel pendientes. Producción permanece NO-GO; TASK-PUB-007 pendiente.
+- **Diseño publicado:** implementación documental `280315b` y cierre `7b53e821b6789068584408694451df54e88c554b`, ambos verificados en remoto. Arquitectura Spark/Hobby aprobada; provisión, publicación Firebase y despliegue Vercel pendientes. Producción permanece NO-GO; TASK-PUB-007 pendiente.
+
+- **Preparación local:** proxy OAuth y worker configurados por entorno; verificaciones de identidad Client/Admin y guardas contra destinos cruzados; franja de staging; cron y evaluación automática bloqueados; prueba push opt-in protegida y limitada al UID sintético. [Configuración](docs/STAGING-CONFIGURATION.md) y [datos de aceptación](docs/STAGING-SYNTHETIC-DATA.md).
+- **Validación local:** 596 unitarias, 25 E2E en Chromium, Firefox y WebKit, build de ambos modos con datos ficticios, TypeScript sin caché, lint, diff y sincronización de reglas. Prueba HTTP local de franja, versión, destino OAuth en manifiesto, worker desactivado y rechazo de rutas push/cron. Suite de reglas previa reutilizada porque reglas, índices y contrato auditado no cambiaron.
+- **Publicación:** Git de la preparación requiere nueva autorización. Los proyectos y la aceptación real con OAuth/Safari siguen pendientes. TASK-PUB-007 pendiente y producción NO-GO.
 
 ## INV-001
 

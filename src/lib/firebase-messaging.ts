@@ -3,6 +3,7 @@ import type {
   Messaging,
 } from "firebase/messaging";
 
+import { pushClienteHabilitado } from "@/lib/app-environment";
 import { app } from "@/lib/firebase";
 
 const SERVICE_WORKER_URL =
@@ -78,6 +79,7 @@ let messagingPromise:
  */
 export async function obtenerEstadoPush(): Promise<EstadoPush> {
   if (
+    !pushClienteHabilitado ||
     typeof window === "undefined" ||
     typeof navigator === "undefined"
   ) {

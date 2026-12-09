@@ -307,7 +307,7 @@ Reutiliza el cálculo actual sin cambiarlo: comida/gas usan quincenas calendario
 
 ## TASK-017 — Isolated Staging Environment and User Acceptance Testing (P1)
 
-[Diseño recomendado y autorizaciones](docs/STAGING-UAT.md). Priorizar staging sintético con Google OAuth real, Firestore transitorio y Safari real en Mac y iPhone. Preparación externa pendiente de aprobación.
+[Diseño recomendado y autorizaciones](docs/STAGING-UAT.md). Priorizar staging sintético con Google OAuth real, Firestore transitorio y Safari real en Mac y iPhone. Preparación local validada. [Configuración y datos de prueba](docs/STAGING-CONFIGURATION.md). Git de la preparación, recursos externos y UAT pendientes.
 
 ## TASK-010 — contabilización directa de pendientes
 

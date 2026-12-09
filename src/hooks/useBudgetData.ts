@@ -1,4 +1,5 @@
 "use client";
+import { esStaging } from "@/lib/app-environment";
 
 import { normalizarEstadoBanco, fechaRetiroTarjeta } from "@/lib/budget/card-payment-settlement";
 
@@ -57,7 +58,7 @@ import {
   obtenerQuincena,
 } from "@/lib/budget/utils";
 
-const PUSH_EVALUATION_ENABLED = true;
+const PUSH_EVALUATION_ENABLED = !esStaging;
 
 interface RespuestaEvaluacionPush {
   ok?: boolean;

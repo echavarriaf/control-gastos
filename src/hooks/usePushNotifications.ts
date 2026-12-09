@@ -1,5 +1,7 @@
 "use client";
 
+import { esStaging } from "@/lib/app-environment";
+
 import {
   serverTimestamp,
   setDoc,
@@ -196,6 +198,7 @@ export function usePushNotifications():
     useCallback(
       async (): Promise<void> => {
         if (
+          esStaging ||
           !user ||
           !authorized
         ) {
@@ -988,6 +991,7 @@ export function usePushNotifications():
   useEffect(
     () => {
       if (
+        esStaging ||
         !uid ||
         !authorized ||
         !user ||

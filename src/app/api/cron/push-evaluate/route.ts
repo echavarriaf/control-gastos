@@ -1,3 +1,4 @@
+import { esStaging } from "@/lib/app-environment";
 import {
   NextRequest,
   NextResponse,
@@ -58,6 +59,8 @@ export async function GET(
   request:
     NextRequest,
 ): Promise<NextResponse> {
+  if (esStaging) return json({ ok: false, error: "Cron deshabilitado en staging." }, 404);
+
   if (
     !cronAutorizado(
       request,

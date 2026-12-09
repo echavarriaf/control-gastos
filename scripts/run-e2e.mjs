@@ -2,6 +2,11 @@ import { spawn } from "node:child_process";
 
 // Fixed demo endpoints and synthetic values override local .env files. No credentials needed.
 const env = { ...process.env,
+  APP_ENV: "production",
+  NEXT_PUBLIC_APP_ENV: "production",
+  NEXT_PUBLIC_STAGING_MANUAL_PUSH: "false",
+  STAGING_FIREBASE_PROJECT_ID: "",
+  VERCEL_ENV: "",
   NEXT_PUBLIC_USE_FIREBASE_EMULATORS: "true",
   NEXT_PUBLIC_FIREBASE_API_KEY: "demo-api-key",
   NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: "demo-presupuesto-e2e.firebaseapp.com",

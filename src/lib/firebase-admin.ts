@@ -1,4 +1,5 @@
 import "server-only";
+import { resolverEntornoFirebase } from "./firebase-environment";
 import { validarEmuladoresLocales } from "./firebase-emulators";
 
 import {
@@ -47,6 +48,7 @@ let cachedMessaging: Messaging | null =
  * Route Handlers, Server Actions o Server Components.
  */
 export function getFirebaseAdminApp(): App {
+  resolverEntornoFirebase(process.env);
   if (cachedApp) {
     return cachedApp;
   }
