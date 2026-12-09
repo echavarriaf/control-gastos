@@ -120,3 +120,10 @@ Validación local TASK-007 (2026-12-08): TypeScript0; 459 unitarias (+4), 513 Fi
 - Recurrencia de copias idénticas `.next/types/* 2.ts` preservada con manifiesto fuera del repositorio antes de regenerar build. Causa pendiente; sin cambiar configuración para ocultarla.
 
 Validación TASK-008: TypeScript0 tras preservar duplicados generados y regenerar build, 473 unitarias (+14), 513 Firestore (ambas fases sin reducción), ESLint/build/artefactos/diff correctos. Sin publicación Git/Firebase de esta tarea.
+
+## 2026-12-09 — reanudación y registro TASK-012
+
+- Reanudación explícita del modo continuo; Git remoto confirma TASK-007/cierre en `66f767f`, TASK-011/cierre en `123478d` y main en `6dab6c7`. TASK-008 permanece implementada localmente, sin commit ni rama remota; se conserva su parche sin reconstrucción.
+- TASK-012 — Credit Card Installment Plans registrada como P1/PLANNED en TASKS y ROADMAP: cuatro modelos, múltiples planes, vinculación a principal existente sin duplicar deuda, costes estimados/reales, calendario/progreso, correcciones y pago anticipado. Decisiones financieras pendientes documentadas antes de implementar.
+- Secuencia propuesta TASK-008 → TASK-009 → TASK-010 → TASK-012; dependencia de auditoría/estados independientes preservada. TASK-PUB-007 conserva su activación separada bajo AUDIT-ROLLOUT; ningún despliegue o merge realizado. Registro documental en rama dedicada con procedencia del parche previo, sin cambios de código de aplicación durante esta reanudación.
+- Los registros anteriores de publicación pendiente son evidencia histórica de cada validación; el estado vigente y las comprobaciones de reanudación se mantienen en TASKS.
