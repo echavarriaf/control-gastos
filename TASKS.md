@@ -6,15 +6,15 @@ Este archivo es la fuente autoritativa del estado de tareas. Última revisión: 
 
 - **Último baseline publicado:** TASK-016, implementación `5b2e3c00e02885de6183823a3e6820d603ea032f` verificada en `origin/fix/auth-multitab-session-reliability`. Cierre documental `2909db7662d331cc5f2d78a730e5898fc8bb22f2` publicado y verificado.
 - **Modo continuo:** ACTIVO, reanudado explícitamente por el usuario para continuar secuencialmente desde TASK-010. No autoriza Git, Firebase, Vercel, producción ni main de tareas nuevas.
-- **Tarea actual:** TASK-017 P1 PLANNED. Diseño listo para revisión en `docs/isolated-staging-acceptance`. Producción NO-GO.
+- **Tarea actual:** TASK-017 P1 PLANNED. Diseño aprobado y publicado desde `docs/isolated-staging-acceptance`. Producción NO-GO.
 - **Validación local:** TASK-013: 554 unitarias/43 archivos; E2E completo 17/17 (11 Chromium, 3 Firefox, 3 WebKit), seguido de9/9 casos afectados de calendario tras ajustar objetivos táctiles/capturas. Lint, build y typecheck sin caché después del build correctos. Reutilizadas 536 Firestore vigentes de TASK-012: reglas, dominio, persistencia y servidor sin cambios; no se repiten suites ajenas al cambio de presentación.
 - **CI alojada:** consulta única autorizada: TASK-012 `cf75f7e`, [run5](https://github.com/echavarriaf/control-gastos/actions/runs/48355012826) completed/success; TASK-013 `319651d282e6e4a6548b146b116fedd2f483a7e1`, [run6](https://github.com/echavarriaf/control-gastos/actions/runs/48364191576) completed/success, verificado al reanudar TASK-014. [CI de TASK-014](https://github.com/echavarriaf/control-gastos/actions/runs/48400097142) en progreso al cierre de la evaluación. [CI TASK-016](https://github.com/echavarriaf/control-gastos/actions/runs/48403026977) en progreso en la consulta única del SHA de implementación.
 - **Secuencia:** TASK-010 → TASK-012 → TASK-013 → TASK-014. TASK-014 está COMPLETED en Git; INV-001 es investigación independiente.
-- **Siguiente paso:** revisar y autorizar el plan de staging. INV-001 resuelta técnicamente con Firebase emulado y pendiente de OAuth real.
+- **Siguiente paso:** preparar staging localmente según el diseño aprobado. INV-001 resuelta técnicamente con Firebase emulado y pendiente de OAuth real.
 - **Publicación Git:** Implementación/cierre TASK-013 publicados/verificados. TASK-014 publicada y SHA remoto verificado.
 - **Publicación Firebase:** TASK-013 y TASK-014 NOT_REQUIRED: sin cambios en reglas, índices o configuración Firebase. TASK-PUB-007 BLOCKED/PENDING_APPROVAL: transición y definitivo separados bajo docs/AUDIT-ROLLOUT.md, sin ventana iniciada, cambios ni autorizaciones nuevas. Firebase, Vercel, producción y main no publicados.
 - **Producción:** contrato v1 y actualización de clientes NO VERIFICADOS; auditoría obligatoria NO ACTIVADA/VERIFICADA. Último release Firebase registrado corresponde a TASK-011; no se repitió lectura productiva.
-- **Cambios locales:** registro y diseño TASK-017.
+- **Diseño TASK-017:** commit `280315be006c891b69a88f2cc1d3a571779f288d` publicado y SHA remoto verificado; cierre documental incluido en la autorización.
 
 ## Estados y operación
 
@@ -308,7 +308,7 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 
 - **P1 / PLANNED.** [Diseño de staging y UAT](docs/STAGING-UAT.md) desde el cierre de TASK-016 publicado y verificado.
 - **Objetivo:** ejecutar las listas de aceptación TASK-015 y TASK-016 en Mac y iPhone con OAuth Google real y Firestore transitorio, incluyendo compatibilidad legacy/v1, con datos sintéticos y servicios gratuitos.
-- **Estado:** recomendados Firebase Spark y Vercel Hobby separados. Pendientes autorización de Git, creación de recursos, publicación Firebase y despliegue Vercel, cada uno en su alcance. Producción permanece NO-GO; TASK-PUB-007 pendiente.
+- **Estado:** recomendados Firebase Spark y Vercel Hobby separados. Diseño publicado con autorización expresa. Arquitectura Spark/Hobby aprobada; creación de recursos, publicación Firebase y despliegue Vercel pendientes. Producción permanece NO-GO; TASK-PUB-007 pendiente.
 
 ## INV-001
 
