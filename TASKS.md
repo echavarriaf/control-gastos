@@ -4,17 +4,17 @@ Este archivo es la fuente autoritativa del estado de tareas. Última revisión: 
 
 ## Estado actual
 
-- **Último baseline publicado:** TASK-014 en `origin/feat/historical-biweekly-carry-over-report`. Implementación `ddd42a8f7a4bef96ba38cfa22c5d4d688e317d85` y cierre `de105c002375c1e3acb869a5e2104ba9123a0cce` verificados en remoto.
+- **Último baseline publicado:** TASK-016, implementación `5b2e3c00e02885de6183823a3e6820d603ea032f` verificada en `origin/fix/auth-multitab-session-reliability`. Cierre documental incluido en la autorización.
 - **Modo continuo:** ACTIVO, reanudado explícitamente por el usuario para continuar secuencialmente desde TASK-010. No autoriza Git, Firebase, Vercel, producción ni main de tareas nuevas.
-- **Tarea actual:** TASK-016 VALIDATED localmente en `fix/auth-multitab-session-reliability`. TASK-015 COMPLETED y producción NO-GO.
+- **Tarea actual:** TASK-016 COMPLETED en `fix/auth-multitab-session-reliability`. TASK-015 COMPLETED y producción NO-GO.
 - **Validación local:** TASK-013: 554 unitarias/43 archivos; E2E completo 17/17 (11 Chromium, 3 Firefox, 3 WebKit), seguido de9/9 casos afectados de calendario tras ajustar objetivos táctiles/capturas. Lint, build y typecheck sin caché después del build correctos. Reutilizadas 536 Firestore vigentes de TASK-012: reglas, dominio, persistencia y servidor sin cambios; no se repiten suites ajenas al cambio de presentación.
-- **CI alojada:** consulta única autorizada: TASK-012 `cf75f7e`, [run5](https://github.com/echavarriaf/control-gastos/actions/runs/48355012826) completed/success; TASK-013 `319651d282e6e4a6548b146b116fedd2f483a7e1`, [run6](https://github.com/echavarriaf/control-gastos/actions/runs/48364191576) completed/success, verificado al reanudar TASK-014. [CI de TASK-014](https://github.com/echavarriaf/control-gastos/actions/runs/48400097142) en progreso al cierre de la evaluación.
+- **CI alojada:** consulta única autorizada: TASK-012 `cf75f7e`, [run5](https://github.com/echavarriaf/control-gastos/actions/runs/48355012826) completed/success; TASK-013 `319651d282e6e4a6548b146b116fedd2f483a7e1`, [run6](https://github.com/echavarriaf/control-gastos/actions/runs/48364191576) completed/success, verificado al reanudar TASK-014. [CI de TASK-014](https://github.com/echavarriaf/control-gastos/actions/runs/48400097142) en progreso al cierre de la evaluación. [CI TASK-016](https://github.com/echavarriaf/control-gastos/actions/runs/48403026977) en progreso en la consulta única del SHA de implementación.
 - **Secuencia:** TASK-010 → TASK-012 → TASK-013 → TASK-014. TASK-014 está COMPLETED en Git; INV-001 es investigación independiente.
-- **Siguiente paso:** autorización Git de TASK-016 y aceptación multipestaña con OAuth real en entorno aislado.
+- **Siguiente paso:** aceptación multipestaña con OAuth real en entorno aislado.
 - **Publicación Git:** Implementación/cierre TASK-013 publicados/verificados. TASK-014 publicada y SHA remoto verificado.
 - **Publicación Firebase:** TASK-013 y TASK-014 NOT_REQUIRED: sin cambios en reglas, índices o configuración Firebase. TASK-PUB-007 BLOCKED/PENDING_APPROVAL: transición y definitivo separados bajo docs/AUDIT-ROLLOUT.md, sin ventana iniciada, cambios ni autorizaciones nuevas. Firebase, Vercel, producción y main no publicados.
 - **Producción:** contrato v1 y actualización de clientes NO VERIFICADOS; auditoría obligatoria NO ACTIVADA/VERIFICADA. Último release Firebase registrado corresponde a TASK-011; no se repitió lectura productiva.
-- **Cambios locales:** implementación, pruebas y registro TASK-016. TASK-015 y su cierre `9292f75` se verificaron en remoto.
+- **Cambios locales:** validación de TASK-016 reutilizada en el cierre.
 
 ## Estados y operación
 
@@ -71,7 +71,7 @@ No incrustar un hash futuro en su propio commit. Tras verificar el push, guardar
 | TASK-013 | Modern Shared Date Picker | P2 | COMPLETED | Requisito del usuario, sin nuevo ID F | TASK-012 |
 | TASK-014 | Historical Biweekly Carry-Over Report | P2 | COMPLETED | Requisito del usuario, sin nuevo ID F | TASK-013, TASK-009 |
 | TASK-015 | Release Candidate and Production Readiness | P1 | COMPLETED | Evaluación solicitada; NO-GO | TASK-014 |
-| TASK-016 | Authentication and Multi-Tab Session Reliability | P1 | VALIDATED | INV-001 | TASK-015, TASK-014 |
+| TASK-016 | Authentication and Multi-Tab Session Reliability | P1 | COMPLETED | INV-001 | TASK-015, TASK-014 |
 | INV-001 | Investigate multi-tab logout observed in emulator | P2 | PLANNED | Observación de TASK-009; producción no comprobada | TASK-009 |
 | TASK-MGMT-001 | Persistent development task management | P2 | COMPLETED | Gestión solicitada; sin ID F | Ninguna |
 
@@ -296,12 +296,12 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 
 ## TASK-016
 
-- **P1 / VALIDATED localmente.** Rama desde `9292f75`, cierre TASK-015 publicado, con código idéntico al candidato `de105c0`. Resuelve INV-001.
+- **P1 / COMPLETED en Git.** Rama desde `9292f75`, cierre TASK-015 publicado, con código idéntico al candidato `de105c0`. Resuelve INV-001.
 - **Plan:** verificar migración de persistencia Firebase, proteger el ciclo de autorización por sesión, conservar formularios de un mismo usuario autorizado y desmontarlos al salir o cambiar de cuenta. Probar pestañas, recarga, actualización de token, autorización y salida global con datos sintéticos. Preparar aceptación OAuth real aislada.
 - **Causa y corrección:** el SDK intentaba mover la sesión guardada por Google en localStorage a IndexedDB al inicializar otra pestaña y retiraba la clave original. La otra pestaña interpretaba esa eliminación como cierre. El arranque y el login comparten la misma preferencia por localStorage y usan alternativas del SDK si no está disponible. El ciclo de autorización descarta respuestas de comprobaciones obsoletas y comparte una solicitud por UID mediante transacción. Los formularios permanecen montados durante comprobaciones del mismo usuario ya autorizado y se desmontan al cerrar sesión, cambiar UID o perder autorización.
 - **Aceptación manual:** [Matriz OAuth aislada](docs/AUTH-MULTITAB-ACCEPTANCE.md). Guardar borradores antes de recargar su propia pestaña. La recarga de otra pestaña y la renovación de credenciales no requieren reiniciar formularios. Verificar actualización desde una pestaña con el cliente anterior en el entorno de prueba.
 - **Validación:** 579 unitarias, E2E 25/25 (15 Chromium, 5 Firefox, 5 WebKit), lint, build, TypeScript sin caché y diff correctos. Seis ejecuciones de las nuevas regresiones cubren recarga, cambio de foco/cierre, renovación, aprobación, borrador, salida global y cambio de cuenta. Una colisión de creación devuelve already-exists y el SDK resuelve mediante reintento, sin duplicar solicitudes. Se reutilizan 536 pruebas de reglas porque los artefactos permanecen idénticos. Producción y OAuth real pendientes; pruebas emuladas con usuarios sintéticos.
-- **Publicación:** Git de TASK-016 requiere aprobación propia. Producción NO-GO. TASK-PUB-007 conserva el procedimiento de activación.
+- **Publicación:** Implementación `5b2e3c00e02885de6183823a3e6820d603ea032f` publicada y SHA remoto verificado; cierre bajo la misma autorización. Firebase NOT_REQUIRED. [CI Financial validation](https://github.com/echavarriaf/control-gastos/actions/runs/48403026977) in_progress, sin conclusión en la consulta única. Se reutilizó la validación local vigente. Producción NO-GO. TASK-PUB-007 conserva el procedimiento de activación.
 
 ## INV-001
 
