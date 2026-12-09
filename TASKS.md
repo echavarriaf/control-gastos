@@ -4,17 +4,17 @@ Este archivo es la fuente autoritativa del estado de tareas. Última revisión: 
 
 ## Estado actual
 
-- **Último baseline publicado:** TASK-008, implementación `7a31be615a235a8917a872358b62dcc9e9f13681`, cierre `986c144` en `origin/feat/pending-projected-card-amounts`, ambos pushes/hash remotos verificados el 2026-12-09; 473 unitarias/513 Firestore, TypeScript0, ESLint/build/artefactos/diff correctos.
-- **Modo continuo:** ACTIVO, reanudado por el usuario el 2026-12-09. Autorización explícita de Git para TASK-008 y registro TASK-012/reanudación con sus cierres; no autoriza futuras implementaciones, main, Vercel ni Firebase.
-- **Tarea actual:** TASK-009 VALIDATED, rama `test/ci-and-financial-e2e`, base `2881294`, esperando autorización Git. TASK-012 permanece P1/PLANNED; antes de implementar se presentarán sus decisiones financieras pendientes.
-- **Última tarea validada:** TASK-009: 482 unitarias/38 archivos, 513 Firestore/20 archivos, 4 E2E Chromium, typecheck0, lint/build/artefactos/diff correctos. **Última completada en Git:** TASK-008. Registro TASK-012/reanudación y cierre publicados; la función TASK-012 sigue PLANNED. Git no acredita producción ni auditoría activa.
-- **Próxima candidata:** TASK-010 tras autorización y verificación Git/cierre de TASK-009 y árbol limpio; después TASK-012, sujeta a resolver decisiones materiales antes de implementar. TASK-PUB-007 conserva publicación independiente pendiente.
+- **Último baseline publicado:** TASK-009, implementación `b8fb7f9666c4fffaab1731aa162b2e3d17610c86` en `origin/test/ci-and-financial-e2e`, push/hash remoto exacto verificados; validación local completa preservada, CI alojada aún no verificada.
+- **Modo continuo:** pausa solicitada por el usuario tras terminar las publicaciones autorizadas de TASK-009/cierre y documentación separada. No iniciar TASK-010. Git autorizado para estos alcances y sus cierres; no Firebase, Vercel, producción ni main.
+- **Tarea actual:** TASK-009 COMPLETED en Git; cierre documental autorizado en publicación. Después, únicamente optimización de flujo y registros documentales solicitados; no nueva implementación.
+- **Última tarea validada/completada en Git:** TASK-009: 482 unitarias/38 archivos, 513 Firestore/20 archivos, 4 E2E Chromium, typecheck0, lint/build/artefactos/diff correctos. Git y validación local no acreditan CI alojada ni producción.
+- **Punto de reanudación:** TASK-010 PLANNED, dependencias TASK-008/TASK-009 COMPLETED; especificar desde evidencia al reanudar explícitamente, después TASK-012 con decisiones materiales previas. No iniciar ahora.
 - **Tareas BLOCKED:** TASK-PUB-007, faltan autorizaciones/evidencia de integración a main, Vercel, actualización de clientes y activación. Dependencia de implementación TASK-007 completada.
-- **Publicación Git pendiente:** TASK-009 implementada y validada, sin commit ni aprobación nueva. TASK-008/cierre `7a31be6`/`986c144` y registro TASK-012/cierre `3ee206e`/`2881294` publicados/verificados. No iniciar TASK-010 mientras se espera.
+- **Publicación Git pendiente:** cierre TASK-009 autorizado y documentación separada de optimización/backlog autorizada. Implementación TASK-009 ya publicada/verificada.
 - **Publicación Firebase pendiente:** transición y activación definitiva TASK-007, PENDING_APPROVAL, coordinadas por TASK-PUB-007 según docs/AUDIT-ROLLOUT.md. Sin aprobación nueva ni ventana iniciada. TASK-008 y este registro: NOT_REQUIRED.
 - **Clientes en producción:** contrato v1 NO VERIFICADO; marcadores locales no acreditan despliegue ni flujos.
 - **Auditoría obligatoria en producción:** NO ACTIVADA/VERIFICADA; último release registrado corresponde a TASK-011. No se ha repetido comprobación remota Firebase en esta sesión.
-- **Cambios locales:** exclusivamente TASK-009, CI/E2E y conexión local a emuladores; no cambios en reglas financieras ni datos productivos.
+- **Cambios locales:** únicamente este cierre TASK-009; código validado publicado sin cambios. Documentación nueva se preparará en rama separada.
 
 ## Estados y operación
 
@@ -61,7 +61,7 @@ No incrustar un hash futuro en su propio commit. Tras verificar el push, guardar
 | TASK-007 | Strengthen financial audit guarantees | P2 | COMPLETED | F-06 | TASK-011 |
 | TASK-PUB-007 | Coordinated production activation of mandatory financial audit | P2 | BLOCKED | F-06 (publicación, sin nuevo hallazgo) | TASK-007 |
 | TASK-008 | Display pending and projected card amounts | P2 | COMPLETED | F-07 | TASK-007 |
-| TASK-009 | Continuous integration and end-to-end testing | P2 | VALIDATED | F-09 | TASK-008 |
+| TASK-009 | Continuous integration and end-to-end testing | P2 | COMPLETED | F-09 | TASK-008 |
 | TASK-010 | One-click pending transaction confirmation | P3 | PLANNED | F-07 (mejora opcional P3 del mismo hallazgo) | TASK-008, TASK-009 |
 | TASK-012 | Credit Card Installment Plans | P1 | PLANNED | Requisito del usuario, sin nuevo ID F | TASK-007, TASK-008, TASK-009, TASK-011 |
 | TASK-MGMT-001 | Persistent development task management | P2 | COMPLETED | Gestión solicitada; sin ID F | Ninguna |
@@ -200,7 +200,7 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 
 ## TASK-009
 
-- **Título / prioridad / estado:** Continuous integration and end-to-end testing / P2 / VALIDATED; PLANNED → READY → IN_PROGRESS el 2026-12-09, validación local completa y pendiente de aprobación Git.
+- **Título / prioridad / estado:** Continuous integration and end-to-end testing / P2 / COMPLETED; validación local y publicación Git verificadas el 2026-12-09. CI alojada se registra aparte.
 - **Hallazgos / dependencias:** F-09 / TASK-008 COMPLETED, implementación `7a31be6`, cierre `986c144`, publicaciones remotas verificadas. Registro TASK-012/reanudación y cierre `2881294` publicados/verificados antes de crear rama con árbol limpio.
 - **Objetivo:** validación reproducible en GitHub Actions y navegador real sobre datos sintéticos locales.
 - **Plan / archivos afectados:** añadir workflow CI sin secretos/deploys; configuración y runner Playwright; emuladores Auth/Firestore con reglas definitivas y puertos propios; fixtures y escenarios E2E; conexión explícita de SDK cliente/Admin a emuladores bajo guardas demo/loopback/desarrollo. Documentar comandos/límites y resultados en README/ROADMAP/CHANGELOG/TASKS. No alterar modelos financieros, persistencia de producción ni reglas/índices; sin migración.
@@ -208,9 +208,9 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 - **Requisitos:** CI en PR/push con npm ci, Node22/Java21, checker de artefactos, lint, unitarias, ambas suites de reglas, build y typecheck completo secuencial tras build, E2E Chromium. Sin credenciales reales, datos externos, FCM ni publicación automática. E2E autentica con popup Google emulado, respeta allowedUsers y autorización servidor, usa helpers reales/auditoría definitiva. Runner rechaza destinos distintos del demo/loopback y no reutiliza servidores. Artefactos de diagnóstico ignorados en Git.
 - **Aceptación:** ejecutar realmente Chromium contra app+emuladores, con login/autorización/aislamiento, compra pendiente y edición posted mismo ID/creación, estados independientes de pagos/origen externo, ahorro/recalibración y eliminación/restauración auditada; verificar fuente/evento/enlace y dinero derivado, no solo texto renderizado. CI reproduce comandos con fixtures sintéticos y captura fallos sin secretos. Registrar límites: no prueba Google real, navegador Safari ni producción; ejecución alojada Actions requiere publicar TASK-009.
 - **Validación requerida y resultados:** nueve guardas pasan; `npm test` 482/38 (473 anteriores conservadas +9), `npm run test:rules` 513/20 (transición/definitivo), `npm run test:e2e` 4/4 Chromium en21.2s, `npm run lint`, `npm run build`, `npm run typecheck -- --incremental false` secuencial después del build, `npm run audit:rules:check` y `git diff --check`: salida0. YAML/orden/permisos CI y lockfile revisados. Fallos intermedios de fixtures/locators/cierre async e informe generado resueltos sin cambiar fórmulas o excluir fuentes/tests. Ejecución alojada de Actions pendiente de publicación; no se confunde con validación local.
-- **Git:** rama `test/ci-and-financial-e2e`, base `2881294b201d148d7a5c54b8332f09a07b1c99fa`; implementación sin commit ni aprobación Git.
+- **Git:** rama `test/ci-and-financial-e2e`, base `2881294b201d148d7a5c54b8332f09a07b1c99fa`; implementación `b8fb7f9666c4fffaab1731aa162b2e3d17610c86`, publicada en `origin/test/ci-and-financial-e2e`; push y hash remoto exacto verificados. Cierre incluido en la autorización explícita.
 - **Firebase:** NOT_REQUIRED; solo configuración de emuladores locales, sin reglas o índices productivos nuevos. TASK-PUB-007 mantiene activación pendiente y autorizaciones separadas.
-- **Limitaciones / finalización:** VALIDATED el 2026-12-09; sin fecha de finalización Git. CI alojada, OAuth/FCM reales, Safari y producción no comprobados. Experimento multipestaña emulado mostró cierre de sesión, documentado para investigación independiente en ROADMAP; no forma parte de las cuatro pruebas finales ni existía en el baseline. No iniciar TASK-010/012 hasta publicación/cierre.
+- **Limitaciones / finalización:** VALIDATED y COMPLETED en Git el 2026-12-09. CI alojada aún no comprobada; OAuth/FCM reales, Safari y producción no comprobados. Experimento multipestaña emulado mostró cierre de sesión, documentado para investigación independiente en ROADMAP; no forma parte de las cuatro pruebas finales ni existía en el baseline. No iniciar TASK-010/012 hasta publicación/cierre.
 
 ## TASK-010
 
@@ -410,3 +410,9 @@ Entorno local Node24.11.0/JavaTemurin21.0.12.1/macOS; CI declara Node22/Java21/U
 Los ajustes de preparación corrigieron selector de solicitud enviada, carga de popup emulado, CDN de presentación opcional, contenedor del disponible, snapshot posterior a edición para restauración exacta y espera semántica del cierre async de formulario antes de abrir el siguiente. No se cambió el comportamiento de la aplicación para adaptar estos casos. El experimento añadido de varias pestañas se registró con reproducción/hipótesis y trazas en ROADMAP y `/private/tmp/task009-multitab-investigation`; queda fuera de la aceptación inicial de cuatro recorridos y no se afirma validado. No se eliminó ninguna prueba del baseline ni se ocultó el hallazgo como éxito.
 
 Git pendiente de nueva aprobación para TASK-009 y su cierre; usuario solo autorizó TASK-008 y registro TASK-012 con sus cierres, ya publicados/verificados. Firebase NOT_REQUIRED para TASK-009: no hay cambios de reglas/índices/configuración productiva. TASK-PUB-007 permanece BLOCKED/PENDING_APPROVAL sin ventana abierta ni autorización main/Vercel/Firebase. TASK-010 no iniciada; TASK-012 PLANNED y sus decisiones se presentarán antes de implementar comportamiento no definido.
+
+### Publicación Git TASK-009 — 2026-12-09
+
+Autorización explícita del usuario para implementación y cierre. Commit `b8fb7f9666c4fffaab1731aa162b2e3d17610c86` (`test: add CI and audited financial browser flows`), 18 archivos exclusivos; `git push --set-upstream origin test/ci-and-financial-e2e` correcto y `git ls-remote --heads origin test/ci-and-financial-e2e` confirmó el hash exacto. Validaciones locales anteriores reutilizadas: código/configuración/dependencias y entorno relevante sin cambios; diff/staging comprobados, sin repetir suites costosas.
+
+TASK-009 COMPLETED en Git; esto no acredita GitHub Actions alojada. Su consulta puntual se registrará por separado, sin polling repetido ni afirmar éxito no observado. Cierre limitado a la misma tarea, incluido en la autorización, sin autorreferencia. Firebase NOT_REQUIRED; TASK-PUB-007 conserva activación pendiente y AUDIT-ROLLOUT intacto. El usuario ordena publicar después solo la documentación autorizada y pausar antes de TASK-010.
