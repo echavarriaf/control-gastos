@@ -1,18 +1,21 @@
-export const COLECCIONES_HISTORIAL = ["gastos", "pagosTarjeta", "pagosFijos", "movimientosCuenta", "ingresos", "metasAhorro", "tarjetasCredito", "compromisosFijos", "configuracion", "cuentas"] as const;
+export const COLECCIONES_HISTORIAL = ["gastos", "pagosTarjeta", "pagosFijos", "movimientosCuenta", "ingresos", "metasAhorro", "tarjetasCredito", "compromisosFijos", "configuracion", "cuentas", "categoriasTarjeta"] as const;
 export type ColeccionHistorial = typeof COLECCIONES_HISTORIAL[number];
 export type AccionHistorial = "creado" | "editado" | "eliminado" | "recuperado" | "recalibrado";
 export interface EventoHistorial {
+  version?: 1;
   actorUid: string; coleccion: ColeccionHistorial; documentoId: string; accion: AccionHistorial;
   antes: Record<string, unknown> | null; despues: Record<string, unknown> | null; fecha: unknown;
 }
 export const ETIQUETAS_HISTORIAL: Record<ColeccionHistorial, string> = {
   gastos: "Gasto", pagosTarjeta: "Pago a tarjeta", pagosFijos: "Pago fijo", movimientosCuenta: "Movimiento de cuenta", ingresos: "Ingreso",
-  metasAhorro: "Meta de ahorro", tarjetasCredito: "Tarjeta", compromisosFijos: "Compromiso fijo", configuracion: "Configuración", cuentas: "Cuenta bancaria",
+  metasAhorro: "Meta de ahorro", tarjetasCredito: "Tarjeta", compromisosFijos: "Compromiso fijo", configuracion: "Configuración", cuentas: "Cuenta bancaria", categoriasTarjeta: "Categoría de tarjeta",
 };
 export function esColeccionHistorial(value: unknown): value is ColeccionHistorial {
   return typeof value === "string" && (COLECCIONES_HISTORIAL as readonly string[]).includes(value);
 }
 export const CAMPOS_HISTORIAL: Record<string, string> = {
+  categoriaPresupuesto: "Presupuesto asociado", requiereComentario: "Requiere comentario", orden: "Orden", esSistema: "Categoría del sistema",
+  ingresosIncluidosEnSaldoInicial: "Ingresos incluidos en saldo base", gastosIncluidosEnSaldoInicial: "Gastos incluidos en saldo base", pagosFijosIncluidosEnSaldoInicial: "Pagos fijos incluidos en saldo base", pagosTarjetaIncluidosEnSaldoInicial: "Pagos de tarjeta incluidos en saldo base", movimientosManualesIncluidosEnSaldoInicial: "Movimientos incluidos en saldo base",
   concepto: "Concepto", descripcion: "Descripción", nombre: "Nombre", monto: "Monto", fecha: "Fecha", categoria: "Categoría de presupuesto",
   categoriaTarjetaNombre: "Categoría de tarjeta", comentario: "Comentario", metodoPago: "Método de pago", metodo: "Método de pago",
   estadoTarjeta: "Estado en la tarjeta", estadoBanco: "Estado del retiro bancario", fechaLiquidacionBanco: "Fecha del retiro bancario", origenFondos: "Cuenta de origen", tarjetaId: "Tarjeta", compromisoId: "Compromiso fijo",
@@ -51,4 +54,10 @@ export function mezclarDatos(antes: Record<string, unknown>, cambios: Record<str
     } else resultado[campo] = valor;
   }
   return resultado;
+}
+
+/** Timestamp-only touches are omitted before any financial write is queued. */
+export function tieneCambioFinanciero(antes: Record<string, unknown>, despues: Record<string, unknown>): boolean {
+  const sinActualizacion = (datos: Record<string, unknown>) => Object.fromEntries(Object.entries(datos).filter(([campo]) => campo !== "actualizadoEn"));
+  return !mismosDatosHistorial(sinActualizacion(antes), sinActualizacion(despues));
 }

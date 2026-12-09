@@ -162,7 +162,7 @@ describe.sequential(
               firestore: {
                 rules:
                   readFileSync(
-                    "firestore.rules",
+                    "firestore.transition.rules",
                     "utf8",
                   ),
 

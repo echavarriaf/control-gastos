@@ -1,3 +1,4 @@
+import { escribirCambioFinancieroServidor } from "@/lib/history/server";
 import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { deleteApp, initializeApp, type App } from "firebase-admin/app";
@@ -219,5 +220,42 @@ describe("Bank settlement snapshot boundaries", () => {
     const response = method === "GET" ? await GET(request("GET")) : await PUT(request("PUT"));
     expect(response.status).toBe(200);
     expect((await accountRef().get()).data()?.pagosTarjetaIncluidosEnSaldoInicial).toEqual(["bank-only"]);
+  });
+});
+
+describe("Privileged financial audit atomicity", () => {
+  it("audits real legacy snapshot repair without manufacturing past movement events", async () => {
+    await seedMovements();
+    await accountRef().set({ ...baseline, creadoEn: FieldValue.serverTimestamp() });
+    const before = (await accountRef().get()).data()!;
+    expect((await GET(request("GET"))).status).toBe(200);
+    const after = (await accountRef().get()).data()!;
+    const history = await db.collection(`users/${state.uid}/historialCambios`).get();
+    expect(history.size).toBe(1);
+    expect(history.docs[0].data()).toMatchObject({ version: 1, actorUid: state.uid, accion: "editado", coleccion: "cuentas", antes: before, despues: after });
+    expect(after.creadoEn).toEqual(before.creadoEn);
+    const receipt = await db.doc(`users/${state.uid}/auditoriaFinanciera/cuentas/documentos/${EXPENSE_ACCOUNT_ID}`).get();
+    expect(receipt.data()).toEqual({ version: 1, eventoId: history.docs[0].id });
+    expect((await GET(request("GET"))).status).toBe(200);
+    expect((await db.collection(`users/${state.uid}/historialCambios`).get()).size).toBe(1);
+  });
+  it.each(["creado", "editado", "eliminado", "recuperado", "recalibrado"] as const)("rolls back privileged %s if audit creation fails", async accion => {
+    const existing = ["editado", "eliminado", "recalibrado"].includes(accion);
+    if (existing) await accountRef().set({ ...baseline, creadoEn: FieldValue.serverTimestamp() });
+    const original = (await accountRef().get()).data();
+    await expect(db.runTransaction(async transaction => {
+      const snapshot = await transaction.get(accountRef());
+      const before = snapshot.data() ?? null;
+      const after = accion === "eliminado" ? null : { ...baseline, ...before, saldoInicial: 2000 };
+      const create = transaction.create.bind(transaction);
+      vi.spyOn(transaction, "create").mockImplementation((ref, data) => {
+        if (ref.path.includes("/historialCambios/")) throw new Error("Simulated audit failure");
+        return create(ref, data);
+      });
+      escribirCambioFinancieroServidor(transaction, db, state.uid, "cuentas", EXPENSE_ACCOUNT_ID, before, after, accion);
+    })).rejects.toThrow("Simulated audit failure");
+    expect((await accountRef().get()).data()).toEqual(original);
+    expect((await db.collection(`users/${state.uid}/historialCambios`).get()).empty).toBe(true);
+    expect((await db.doc(`users/${state.uid}/auditoriaFinanciera/cuentas/documentos/${EXPENSE_ACCOUNT_ID}`).get()).exists).toBe(false);
   });
 });

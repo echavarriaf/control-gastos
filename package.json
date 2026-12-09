@@ -12,7 +12,9 @@
     "test": "vitest run --exclude \"src/lib/firestore/__tests__/**\" --reporter=dot",
     "test:watch": "vitest --exclude \"src/lib/firestore/__tests__/**\"",
     "test:rules": "firebase emulators:exec --only firestore --project demo-presupuesto \"vitest run src/lib/firestore/__tests__ --no-file-parallelism --reporter=dot\"",
-    "test:all": "npm test && npm run test:rules"
+    "test:all": "npm test && npm run test:rules",
+    "audit:rules:check": "node scripts/check-audit-rules.mjs",
+    "deploy:rules:transition": "npm run audit:rules:check && firebase deploy --config firebase.transition.json --only firestore:rules"
   },
   "dependencies": {
     "firebase": "^12.16.0",

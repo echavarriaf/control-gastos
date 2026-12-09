@@ -12,7 +12,7 @@ function base() {
 function ref(user = uid) { return doc(env.authenticatedContext(user).firestore(), "users", uid, "pagosTarjeta", "payment"); }
 beforeAll(async () => {
   env = await initializeTestEnvironment({ projectId: "demo-presupuesto", firestore: {
-    host: "127.0.0.1", port: 8080, rules: readFileSync("firestore.rules", "utf8"),
+    host: "127.0.0.1", port: 8080, rules: readFileSync("firestore.transition.rules", "utf8"),
   } });
 });
 beforeEach(async () => {

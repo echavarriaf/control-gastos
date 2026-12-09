@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ run: vi.fn(), refresh: vi.fn() }));
 vi.mock("firebase/firestore", () => ({ runTransaction: state.run, getDocFromServer: state.refresh, collection: vi.fn(), doc: vi.fn(), serverTimestamp: vi.fn() }));
 import { transaccionConHistorial } from "./client-writes";
@@ -44,4 +44,31 @@ describe("Verified stale-transaction retry", () => {
     await expect(transaccionConHistorial(referencia, async () => { throw error; })).rejects.toBe(error);
     expect(state.refresh).not.toHaveBeenCalled();
   });
+});
+
+it("retries a stale group when only its second financial document changed", async () => {
+  const second = { firestore: referencia.firestore } as DocumentReference;
+  let attempts = 0;
+  state.run.mockImplementation(async (_db, callback) => {
+    attempts++;
+    const result = await callback({ get: async (ref: DocumentReference) => snapshot(ref === second && attempts > 1 ? 70 : 50) });
+    if (attempts === 1) throw denegado;
+    return result;
+  });
+  state.refresh.mockImplementation(async (ref: DocumentReference) => snapshot(ref === second ? 70 : 50));
+  expect(await transaccionConHistorial(referencia, async () => "committed", [second])).toBe("committed");
+  expect(state.run).toHaveBeenCalledTimes(2);
+  expect(state.refresh).toHaveBeenCalledTimes(2);
+});
+
+afterEach(() => vi.unstubAllGlobals());
+it("notifies an unchanged permission rejection once without an unaudited fallback", async () => {
+  const browser = new EventTarget();
+  vi.stubGlobal("window", browser);
+  const notify = vi.fn(); browser.addEventListener("financial-write-rejected", notify);
+  state.run.mockImplementation(async (_db, callback) => { await callback({ get: async () => snapshot(50) }); throw denegado; });
+  state.refresh.mockResolvedValue(snapshot(50));
+  await expect(transaccionConHistorial(referencia, async () => {})).rejects.toBe(denegado);
+  expect(state.run).toHaveBeenCalledOnce();
+  expect(notify).toHaveBeenCalledOnce();
 });

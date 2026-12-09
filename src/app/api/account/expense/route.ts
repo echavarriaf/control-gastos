@@ -20,7 +20,7 @@ import {
   validarCuentaGastos,
 } from "@/lib/budget/expense-account";
 
-import { registrarHistorialServidor } from "@/lib/history/server";
+import { escribirCambioFinancieroServidor } from "@/lib/history/server";
 
 export const runtime =
   "nodejs";
@@ -723,13 +723,8 @@ export async function GET(
         ).length >
         0
       ) {
-        transaction.set(
-          referencia,
-          actualizaciones,
-          {
-            merge: true,
-          },
-        );
+        escribirCambioFinancieroServidor(transaction, getAdminDb(), autorizacion.uid, "cuentas", EXPENSE_ACCOUNT_ID,
+          data ?? null, { ...data, ...actualizaciones }, "editado");
       }
 
       return respuestaJson({
@@ -885,15 +880,7 @@ export async function PUT(
             .serverTimestamp();
       }
 
-      transaction.set(
-        referencia,
-        datosFirestore,
-        {
-          merge: true,
-        },
-      );
-
-      registrarHistorialServidor(transaction, getAdminDb(), autorizacion.uid, "cuentas", EXPENSE_ACCOUNT_ID,
+      escribirCambioFinancieroServidor(transaction, getAdminDb(), autorizacion.uid, "cuentas", EXPENSE_ACCOUNT_ID,
         existente.data() ?? null, { ...existente.data(), ...datosFirestore }, existente.exists ? "recalibrado" : "creado");
 
       return respuestaJson({

@@ -1202,6 +1202,39 @@ function pagoFijoValido(data) {
      * users/{userId}/... . Las colecciones financieras legacy de
      * la raíz quedan bloqueadas por el catch-all final.
      */
+    // The transition artifact changes only this literal; final rules fail closed.
+    function auditoriaObligatoria() { return true; }
+
+    function coleccionAuditada(coleccion) {
+      return coleccion in ["gastos", "pagosTarjeta", "pagosFijos", "movimientosCuenta", "ingresos", "metasAhorro", "tarjetasCredito", "compromisosFijos", "configuracion", "cuentas", "categoriasTarjeta"];
+    }
+
+    function enlaceAuditoriaValido(userId, coleccion, documentoId) {
+      let rutaEnlace = /databases/$(database)/documents/users/$(userId)/auditoriaFinanciera/$(coleccion)/documentos/$(documentoId);
+      let enlace = getAfter(rutaEnlace).data;
+      let rutaEvento = /databases/$(database)/documents/users/$(userId)/historialCambios/$(enlace.eventoId);
+      let evento = getAfter(rutaEvento).data;
+      let ruta = /databases/$(database)/documents/users/$(userId)/$(coleccion)/$(documentoId);
+      return coleccionAuditada(coleccion)
+        && enlace.keys().hasOnly(["version", "eventoId"]) && enlace.version == 1
+        && enlace.eventoId is string && enlace.eventoId.size() > 0 && !enlace.eventoId.matches(".*/.*")
+        && !exists(rutaEvento)
+        && evento.version == 1 && evento.actorUid == userId && evento.fecha == request.time
+        && evento.coleccion == coleccion && evento.documentoId == documentoId
+        && existsAfter(ruta) && evento.despues == getAfter(ruta).data
+        && ((!exists(ruta) && evento.accion == "creado" && evento.antes == null)
+          || (exists(ruta) && evento.accion == "editado" && evento.antes == get(ruta).data));
+    }
+
+    function mutacionAuditada(userId, coleccion, documentoId) {
+      return !auditoriaObligatoria() || enlaceAuditoriaValido(userId, coleccion, documentoId);
+    }
+
+    function creacionConservada() {
+      return resource.data.get("creadoEn", null) == null
+        || request.resource.data.get("creadoEn", null) == resource.data.creadoEn;
+    }
+
     match /users/{userId} {
       /*
        * El documento raíz lo administra Firebase Admin/migraciones.
@@ -1225,22 +1258,34 @@ function pagoFijoValido(data) {
         }
         allow read: if usuarioPropietarioAutorizado(userId);
         allow create: if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "metasAhorro", metaId)
           && exists(/databases/$(database)/documents/users/$(userId)/cuentas/cuenta-gastos)
           && metaValida(request.resource.data) && request.resource.data.apartado == 0
           && request.resource.data.archivada == false && request.resource.data.creadoEn == request.time;
-        allow update: if usuarioPropietarioAutorizado(userId) && resource.data.archivada == false
-          && metaValida(request.resource.data) && request.resource.data.creadoEn == resource.data.creadoEn;
+        allow update: if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "metasAhorro", metaId) && resource.data.archivada == false
+          && metaValida(request.resource.data) && creacionConservada();
+        allow delete: if false;
+      }
+
+      match /auditoriaFinanciera/{coleccion}/documentos/{documentoId} {
+        allow read: if usuarioPropietarioAutorizado(userId);
+        allow create, update: if usuarioPropietarioAutorizado(userId)
+          && enlaceAuditoriaValido(userId, coleccion, documentoId);
         allow delete: if false;
       }
 
       match /historialCambios/{eventoId} {
         function eventoValido(data) {
           let ruta = /databases/$(database)/documents/users/$(userId)/$(data.coleccion)/$(data.documentoId);
-          return data.keys().hasOnly(["actorUid", "coleccion", "documentoId", "accion", "antes", "despues", "fecha"])
+          return data.keys().hasOnly(["actorUid", "coleccion", "documentoId", "accion", "antes", "despues", "fecha", "version"])
             && data.keys().hasAll(["actorUid", "coleccion", "documentoId", "accion", "antes", "despues", "fecha"])
             && data.actorUid == request.auth.uid && data.actorUid == userId
-            && data.coleccion in ["gastos", "pagosTarjeta", "pagosFijos", "movimientosCuenta", "ingresos", "metasAhorro", "tarjetasCredito", "compromisosFijos", "configuracion", "cuentas"]
+            && data.coleccion in ["gastos", "pagosTarjeta", "pagosFijos", "movimientosCuenta", "ingresos", "metasAhorro", "tarjetasCredito", "compromisosFijos", "configuracion", "cuentas", "categoriasTarjeta"]
             && data.documentoId is string && data.documentoId.size() > 0 && !data.documentoId.matches(".*/.*")
+            && ((data.get("version", 0) == 1 && enlaceAuditoriaValido(userId, data.coleccion, data.documentoId)
+              && getAfter(/databases/$(database)/documents/users/$(userId)/auditoriaFinanciera/$(data.coleccion)/documentos/$(data.documentoId)).data.eventoId == eventoId)
+              || (!auditoriaObligatoria() && !data.keys().hasAny(["version"])))
             && data.fecha == request.time && data.despues is map
             && existsAfter(ruta) && data.despues == getAfter(ruta).data
             && ((data.accion == "creado" && data.antes == null && !exists(ruta))
@@ -1257,6 +1302,7 @@ function pagoFijoValido(data) {
 
         allow create:
           if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "gastos", gastoId)
           && gastoUsuarioValido(
             request.resource.data,
             userId
@@ -1264,17 +1310,17 @@ function pagoFijoValido(data) {
 
         allow update:
           if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "gastos", gastoId)
           && gastoUsuarioValido(
             request.resource.data,
             userId
           )
-          && request.resource.data.creadoEn ==
-            resource.data.creadoEn
+          && creacionConservada()
           && request.resource.data.actualizadoEn
             is timestamp;
 
         allow delete:
-          if usuarioPropietarioAutorizado(userId);
+          if !auditoriaObligatoria() && usuarioPropietarioAutorizado(userId);
       }
 
       match /pagosTarjeta/{pagoId} {
@@ -1283,6 +1329,7 @@ function pagoFijoValido(data) {
 
         allow create:
           if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "pagosTarjeta", pagoId)
           && pagoTarjetaUsuarioValido(
             request.resource.data,
             userId
@@ -1290,17 +1337,17 @@ function pagoFijoValido(data) {
 
         allow update:
           if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "pagosTarjeta", pagoId)
           && pagoTarjetaUsuarioValido(
             request.resource.data,
             userId
           )
-          && request.resource.data.creadoEn ==
-            resource.data.creadoEn
+          && creacionConservada()
           && request.resource.data.actualizadoEn
             is timestamp;
 
         allow delete:
-          if usuarioPropietarioAutorizado(userId);
+          if !auditoriaObligatoria() && usuarioPropietarioAutorizado(userId);
       }
 
     match /pagosFijos/{pagoFijoId} {
@@ -1309,6 +1356,7 @@ function pagoFijoValido(data) {
 
   allow create:
     if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "pagosFijos", pagoFijoId)
     && pagoFijoValido(
       request.resource.data
     )
@@ -1322,17 +1370,17 @@ function pagoFijoValido(data) {
 
   allow update:
     if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "pagosFijos", pagoFijoId)
     && pagoFijoValido(
       request.resource.data
     )
     && tarjetaIdUsuarioValido(request.resource.data.get("tarjetaId", null), userId)
-    && request.resource.data.creadoEn ==
-      resource.data.creadoEn
+    && creacionConservada()
     && request.resource.data.actualizadoEn
       is timestamp;
 
   allow delete:
-    if usuarioPropietarioAutorizado(userId);
+    if !auditoriaObligatoria() && usuarioPropietarioAutorizado(userId);
 }
 
       match /tarjetasCredito/{tarjetaId} {
@@ -1341,6 +1389,7 @@ function pagoFijoValido(data) {
 
         allow create, update:
           if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "tarjetasCredito", tarjetaId) && (!auditoriaObligatoria() || !exists(/databases/$(database)/documents/users/$(userId)/tarjetasCredito/$(tarjetaId)) || creacionConservada())
           && tarjetaCreditoValida(
             request.resource.data
           );
@@ -1355,12 +1404,14 @@ function pagoFijoValido(data) {
 
         allow create:
           if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "categoriasTarjeta", categoriaId)
           && categoriaTarjetaValida(
             request.resource.data
           );
 
         allow update:
           if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "categoriasTarjeta", categoriaId) && (!auditoriaObligatoria() || creacionConservada())
           && categoriaTarjetaValida(
             request.resource.data
           )
@@ -1379,6 +1430,7 @@ function pagoFijoValido(data) {
 
         allow create, update:
           if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "compromisosFijos", compromisoId) && (!auditoriaObligatoria() || !exists(/databases/$(database)/documents/users/$(userId)/compromisosFijos/$(compromisoId)) || creacionConservada())
           && compromisoFijoUsuarioValido(
             request.resource.data,
             userId
@@ -1394,6 +1446,8 @@ function pagoFijoValido(data) {
 
         allow create, update:
           if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "configuracion", "presupuestoFelo")
+          && (!auditoriaObligatoria() || !exists(/databases/$(database)/documents/users/$(userId)/configuracion/presupuestoFelo) || creacionConservada())
           && configuracionValida(
             request.resource.data
           );
@@ -1408,6 +1462,8 @@ function pagoFijoValido(data) {
 
         allow create, update:
           if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "configuracion", "ingresoPrincipal")
+          && (!auditoriaObligatoria() || !exists(/databases/$(database)/documents/users/$(userId)/configuracion/ingresoPrincipal) || creacionConservada())
           && configuracionIngresoValida(
             request.resource.data
           );
@@ -1422,6 +1478,7 @@ function pagoFijoValido(data) {
 
         allow create, update:
           if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "ingresos", ingresoId) && (!auditoriaObligatoria() || !exists(/databases/$(database)/documents/users/$(userId)/ingresos/$(ingresoId)) || creacionConservada())
           && ingresoValido(
             request.resource.data
           )
@@ -1429,7 +1486,7 @@ function pagoFijoValido(data) {
             == ingresoId;
 
         allow delete:
-          if usuarioPropietarioAutorizado(userId);
+          if !auditoriaObligatoria() && usuarioPropietarioAutorizado(userId);
       }
 
       match /movimientosCuenta/{movimientoId} {
@@ -1438,20 +1495,21 @@ function pagoFijoValido(data) {
 
         allow create:
           if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "movimientosCuenta", movimientoId)
           && movimientoCuentaValido(
             request.resource.data
           );
 
         allow update:
           if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "movimientosCuenta", movimientoId)
           && movimientoCuentaValido(
             request.resource.data
           )
-          && request.resource.data.creadoEn
-            == resource.data.creadoEn;
+          && creacionConservada();
 
         allow delete:
-          if usuarioPropietarioAutorizado(userId);
+          if !auditoriaObligatoria() && usuarioPropietarioAutorizado(userId);
       }
 
       /*

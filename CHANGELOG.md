@@ -100,3 +100,13 @@ Validación TASK-006: 423 unitarias, 452 Firestore (+8), TypeScript 0 tras repet
 - Esquema Firestore revisado con validación conjunta de estado/fecha bancaria y regresiones adversariales. No implica publicación Firebase; evidencia operativa de validación en TASKS.
 
 Validación TASK-011: 455 pruebas unitarias (+32), 484 Firestore (+32), TypeScript 0, ESLint/build/diff correctos. No se eliminaron pruebas previas.
+
+## TASK-007 — contrato verificable de auditoría financiera
+
+- Creación/edición cliente guarda fuente, evento v1 y enlace por documento atómicamente. Reglas definitivas verifican evento nuevo, propietario/ruta, imágenes completas y commit; rechazan ausencia, falsificación, reutilización/duplicado y borrado financiero cliente. Historial inmutable y creación original preservada.
+- Legacy adopta contrato al primer cambio sin migración masiva ni eventos inventados; estados de TASK-011 intactos. Categorías ahora auditadas con grupos acotados; operaciones excesivas rechazan sin escrituras parciales.
+- Helper Admin único para mutación/evento/enlace de papelera, recuperación, recalibración y reparación de snapshots. Pruebas fuerzan fallo del evento y verifican rollback de fuente y enlace.
+- Artefactos de transición/final con control de igualdad, versión servida sin caché y recarga voluntaria ante rechazos. No se modifican cálculos financieros, dependencias o datos de producción.
+- Rollout coordinado documentado en `docs/AUDIT-ROLLOUT.md`, registrado como TASK-PUB-007 para integración/Vercel/clientes/activación independientes. No se afirma que la protección esté activa en producción ni frente a credenciales Admin directas. Resultados finales y publicaciones se registran en TASKS.
+
+Validación local TASK-007 (2026-12-08): TypeScript0; 459 unitarias (+4), 513 Firestore (+29), ESLint/build/sincronización de reglas/diff correctos. Las 484 regresiones Firestore anteriores siguen ejecutándose para transición/legacy; la nueva suite definitiva comprueba el contrato obligatorio. Sin publicación Git/Firebase/Vercel de esta tarea ni activación productiva.

@@ -1,0 +1,1579 @@
+/*
+ * Nombre: Reglas de seguridad de Presupuesto Felo
+ * Ruta: firestore.rules
+ * Autor: Felix Echavarria
+ * Fecha: 2026-09-01
+ *
+ * Descripción:
+ * Protege los datos financieros de la aplicación y permite
+ * acceso únicamente a usuarios autenticados que estén activos
+ * en allowedUsers. También permite que una cuenta autenticada
+ * cree y consulte su propia solicitud de acceso pendiente.
+ * Cada escritura se valida antes de guardarse en Firestore.
+ */
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    /*
+     * Comprueba si existe una sesión de Firebase Authentication.
+     * Lo hace verificando que request.auth contenga un usuario.
+     */
+    function usuarioAutenticado() {
+      return request.auth != null;
+    }
+
+    /*
+     * Confirma que el usuario autenticado tiene permiso para usar
+     * la aplicación. Busca su UID en allowedUsers y exige activo=true.
+     */
+    function usuarioAutorizado() {
+      return usuarioAutenticado()
+        && exists(
+          /databases/$(database)/documents/allowedUsers/$(request.auth.uid)
+        )
+        && get(
+          /databases/$(database)/documents/allowedUsers/$(request.auth.uid)
+        ).data.activo == true;
+    }
+
+    /*
+     * Verifica que el usuario autenticado no solo esté autorizado,
+     * sino que además sea el propietario del namespace solicitado.
+     */
+    function usuarioPropietarioAutorizado(userId) {
+      return usuarioAutorizado()
+        && request.auth.uid == userId;
+    }
+
+    /*
+     * Valida textos obligatorios. Comprueba el tipo string y que
+     * su longitud esté dentro del mínimo y máximo permitidos.
+     */
+    function textoValido(value, minLength, maxLength) {
+      return value is string
+        && value.size() >= minLength
+        && value.size() <= maxLength;
+    }
+
+    /*
+     * Valida campos de texto opcionales. Acepta null o reutiliza
+     * textoValido para comprobar contenido y longitud.
+     */
+    function textoONullValido(value, minLength, maxLength) {
+      return value == null
+        || textoValido(value, minLength, maxLength);
+    }
+
+    /*
+     * Valida importes que pueden ser cero. Exige un número dentro
+     * del rango financiero permitido por la aplicación.
+     */
+    function montoValido(value) {
+      return value is number
+        && value >= 0
+        && value <= 1000000;
+    }
+
+    /*
+     * Valida importes obligatoriamente mayores que cero y evita
+     * valores negativos o exageradamente altos.
+     */
+    function montoPositivoValido(value) {
+      return value is number
+        && value > 0
+        && value <= 1000000;
+    }
+
+    /*
+     * Conserva fechas calendario históricas y timestamps ISO con zona.
+     * Valida el día real (incluidos bisiestos) además de hora y formato.
+     */
+    function fechaValida(value) {
+      return value is string
+        && value.size() >= 10
+        && value.size() <= 50
+        && fechaCalendarioValida(value[0:10])
+        && (
+          value.size() == 10
+          || value.matches(
+            '^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$'
+          )
+        );
+    }
+
+    function fechaCalendarioValida(value) {
+  return value is string
+
+    /*
+     * Estructura base:
+     * - mes 01..12
+     * - día 01..31
+     */
+    && value.matches(
+      '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+    )
+
+    /*
+     * Abril, junio, septiembre y noviembre
+     * nunca tienen día 31.
+     */
+    && !value.matches(
+      '^[0-9]{4}-(04|06|09|11)-31$'
+    )
+
+    /*
+     * Febrero nunca tiene 30 ni 31.
+     */
+    && !value.matches(
+      '^[0-9]{4}-02-(30|31)$'
+    )
+
+    /*
+     * Si no es 29 de febrero, no hay
+     * ninguna validación adicional.
+     *
+     * Si es 29 de febrero, el año debe
+     * ser bisiesto:
+     *
+     * - divisible entre 4
+     * - excepto siglos no divisibles entre 400
+     */
+    && (
+      !value.matches(
+        '^[0-9]{4}-02-29$'
+      )
+      || value.matches(
+        '^([0-9]{2}(0[48]|[2468][048]|[13579][26])|([02468][048]|[13579][26])00)-02-29$'
+      )
+    );
+}
+
+    /*
+     * Valida una fecha de calendario opcional. Acepta null o delega
+     * la comprobación a fechaCalendarioValida.
+     */
+    function fechaCalendarioONullValida(value) {
+      return value == null
+        || fechaCalendarioValida(value);
+    }
+
+    /*
+     * Valida periodos mensuales YYYY-MM. Comprueba longitud y patrón
+     * antes de aceptar el valor.
+     */
+    function periodoCalendarioValido(value) {
+      return value is string
+        && value.size() == 7
+        && value.matches(
+          '^[0-9]{4}-(0[1-9]|1[0-2])$'
+        );
+    }
+
+    /*
+     * Valida marcas de tiempo opcionales. Permite null o exige el
+     * tipo timestamp nativo de Firestore.
+     */
+    function timestampONull(value) {
+      return value == null
+        || value is timestamp;
+    }
+
+    /*
+     * Limita los gastos variables a las categorías soportadas.
+     * Actualmente solo acepta comida o gas.
+     */
+    function categoriaVariableValida(value) {
+      return value == "comida"
+        || value == "gas";
+    }
+
+    /*
+     * Limita la clasificación de pagos de tarjeta. Acepta comida,
+     * gas o general.
+     */
+    function categoriaPagoValida(value) {
+      return value == "comida"
+        || value == "gas"
+        || value == "general";
+    }
+
+    /*
+     * Una categoría de compra puede consumir Comida/Gas o no estar
+     * asociada a ningún presupuesto. `null` representa categorías
+     * como "Otro" y futuras clasificaciones libres.
+     */
+    function categoriaPresupuestoGastoValida(value) {
+      return value == null
+        || categoriaVariableValida(value);
+    }
+
+    /*
+     * Valida la configuración completa de una categoría de compra
+     * perteneciente al usuario.
+     */
+    function categoriaTarjetaValida(data) {
+      return data.keys().hasOnly([
+          "nombre",
+          "categoriaPresupuesto",
+          "requiereComentario",
+          "activa",
+          "orden",
+          "esSistema",
+          "creadoEn",
+          "actualizadoEn"
+        ])
+        && data.keys().hasAll([
+          "nombre",
+          "categoriaPresupuesto",
+          "requiereComentario",
+          "activa",
+          "orden",
+          "esSistema",
+          "creadoEn",
+          "actualizadoEn"
+        ])
+        && textoValido(data.nombre, 1, 100)
+        && categoriaPresupuestoGastoValida(
+          data.categoriaPresupuesto
+        )
+        && data.requiereComentario is bool
+        && data.activa is bool
+        && data.orden is int
+        && data.orden >= 0
+        && data.orden <= 100000
+        && data.esSistema is bool
+        && data.creadoEn is timestamp
+        && data.actualizadoEn is timestamp;
+    }
+
+    /*
+     * Confirma que la categoría elegida para un gasto exista dentro
+     * del mismo usuario, esté activa, apunte al mismo presupuesto y,
+     * cuando lo exija, tenga un comentario no vacío.
+     */
+    function categoriaTarjetaGastoValida(
+      categoriaTarjetaId,
+      categoriaPresupuesto,
+      categoriaTarjetaNombre,
+      comentario,
+      userId
+    ) {
+      let categoriaRef = /databases/$(database)/documents/users/$(userId)/categoriasTarjeta/$(categoriaTarjetaId);
+
+      return textoValido(
+          categoriaTarjetaId,
+          1,
+          100
+        )
+        && exists(categoriaRef)
+        && get(categoriaRef).data.activa == true
+        && get(categoriaRef).data.categoriaPresupuesto
+          == categoriaPresupuesto
+        && get(categoriaRef).data.nombre
+          == categoriaTarjetaNombre
+        && (
+          get(categoriaRef).data.requiereComentario != true
+          || textoValido(
+            comentario,
+            1,
+            500
+          )
+        );
+    }
+
+    /*
+     * Valida los métodos disponibles para compromisos y pagos fijos
+     * comparando el valor con la lista permitida.
+     */
+    function metodoPagoFijoValido(value) {
+      return value == "debito_automatico"
+        || value == "transferencia"
+        || value == "tarjeta"
+        || value == "efectivo"
+        || value == "otro";
+    }
+
+    /*
+     * Valida cómo se pagó un gasto variable. Solo permite efectivo,
+     * débito, cuenta bancaria o tarjeta de crédito.
+     */
+    function metodoPagoMovimientoValido(value) {
+      return value == "efectivo"
+        || value == "debito"
+        || value == "cuenta_bancaria"
+        || value == "tarjeta_credito";
+    }
+
+    function estadoTransaccionTarjetaValido(value) {
+      return value == "pendiente"
+        || value == "contabilizada";
+    }
+
+    function actualizadoEnValido(data) {
+      return !data.keys().hasAny([
+          "actualizadoEn"
+        ])
+        || data.actualizadoEn is timestamp;
+    }
+
+    /*
+     * Valida una referencia de tarjeta dentro del namespace privado
+     * del mismo usuario. Impide enlazar movimientos con tarjetas
+     * pertenecientes a otro UID.
+     */
+    function tarjetaIdUsuarioValido(value, userId) {
+      return value == null
+        || (
+          textoValido(value, 1, 100)
+          && exists(
+            /databases/$(database)/documents/users/$(userId)/tarjetasCredito/$(value)
+          )
+        );
+    }
+
+    /*
+     * Valida la frecuencia de un pago fijo. Solo permite mensual
+     * o quincenal.
+     */
+    function periodicidadValida(value) {
+      return value == "mensual"
+        || value == "quincenal";
+    }
+
+    /*
+     * Valida el estado del permiso de notificaciones del navegador
+     * usando únicamente los estados reconocidos por la aplicación.
+     */
+    function permisoPushValido(value) {
+      return value == "default"
+        || value == "granted"
+        || value == "denied"
+        || value == "no_soportado";
+    }
+
+    /*
+     * Valida el origen de un ingreso comparándolo con las fuentes
+     * financieras admitidas por la aplicación.
+     */
+    function fuenteIngresoValida(value) {
+      return value == "salario"
+        || value == "bono"
+        || value == "horas_extra"
+        || value == "reembolso"
+        || value == "otro";
+    }
+
+    /*
+     * Valida la frecuencia configurada para ingresos recurrentes
+     * contra la lista de ciclos compatibles.
+     */
+    function frecuenciaIngresoValida(value) {
+      return value == "semanal"
+        || value == "cada_2_semanas"
+        || value == "dos_veces_mes"
+        || value == "mensual"
+        || value == "variable";
+    }
+
+    function movimientoCuentaValido(data) {
+  return data.keys().hasOnly([
+      "direccion",
+      "concepto",
+      "monto",
+      "fecha",
+      "notas",
+      "creadoEn",
+      "actualizadoEn"
+    ])
+    && data.keys().hasAll([
+      "direccion",
+      "concepto",
+      "monto",
+      "fecha",
+      "notas",
+      "creadoEn",
+      "actualizadoEn"
+    ])
+    && (
+      data.direccion == "entrada"
+      || data.direccion == "salida"
+    )
+    && textoValido(
+      data.concepto,
+      1,
+      120
+    )
+    && montoPositivoValido(
+      data.monto
+    )
+    && fechaCalendarioValida(
+      data.fecha
+    )
+    && data.notas is string
+    && data.notas.size() <= 500
+    && data.creadoEn is timestamp
+    && data.actualizadoEn is timestamp;
+}
+
+    /*
+     * Valida el estado de un ingreso. Solo acepta proyectado,
+     * recibido o cancelado.
+     */
+    function estadoIngresoValido(value) {
+      return value == "proyectado"
+        || value == "recibido"
+        || value == "cancelado";
+    }
+
+    /*
+     * Valida la estrategia usada para pagar una tarjeta: saldo
+     * completo, pago objetivo o pago mínimo.
+     */
+    function estrategiaPagoTarjetaValida(value) {
+      return value == "saldo_completo"
+        || value == "pago_objetivo"
+        || value == "pago_minimo";
+    }
+
+    /*
+     * Valida un documento completo de tarjeta. Controla campos,
+     * tipos, saldo, fechas, días, estrategia y marcas de tiempo.
+     */
+    function tarjetaCreditoValida(data) {
+      return data.keys().hasOnly([
+          "nombre",
+          "ultimosCuatro",
+          "saldoInicial",
+          "fechaSaldoInicial",
+          "diaCorte",
+          "diaPago",
+          "activa",
+          "estrategiaPago",
+          "pagoObjetivo",
+          "limiteCredito",
+          "notas",
+          "creadoEn",
+          "actualizadoEn"
+        ])
+        && data.keys().hasAll([
+          "nombre",
+          "ultimosCuatro",
+          "saldoInicial",
+          "fechaSaldoInicial",
+          "diaCorte",
+          "diaPago",
+          "activa",
+          "estrategiaPago",
+          "pagoObjetivo",
+          "limiteCredito",
+          "notas",
+          "creadoEn",
+          "actualizadoEn"
+        ])
+        && textoValido(data.nombre, 1, 100)
+        && data.ultimosCuatro is string
+        && (
+          data.ultimosCuatro == ""
+          || data.ultimosCuatro.matches('^[0-9]{4}$')
+        )
+        && montoValido(data.saldoInicial)
+        && fechaCalendarioValida(data.fechaSaldoInicial)
+        && data.diaCorte is int
+        && data.diaCorte >= 1
+        && data.diaCorte <= 31
+        && data.diaPago is int
+        && data.diaPago >= 1
+        && data.diaPago <= 31
+        && data.activa is bool
+        && estrategiaPagoTarjetaValida(data.estrategiaPago)
+        && (
+          data.pagoObjetivo == null
+          || montoPositivoValido(data.pagoObjetivo)
+        )
+        && (
+          data.estrategiaPago != "pago_objetivo"
+          || data.pagoObjetivo != null
+        )
+        && (
+          data.limiteCredito == null
+          || montoPositivoValido(data.limiteCredito)
+        )
+        && data.notas is string
+        && data.notas.size() <= 1000
+        && data.creadoEn is timestamp
+        && data.actualizadoEn is timestamp;
+    }
+
+    /*
+     * Valida un gasto variable privado. Además de comprobar la
+     * estructura, la categoría configurable y tarjetaId deben
+     * pertenecer al mismo UID.
+     */
+    function gastoUsuarioValido(data, userId) {
+      return data.keys().hasOnly([
+          "concepto",
+          "monto",
+          "categoria",
+          "categoriaTarjetaId",
+          "categoriaTarjetaNombre",
+          "comentario",
+          "fecha",
+          "metodoPago",
+          "tarjetaId",
+          "estadoTarjeta",
+          "creadoEn",
+          "actualizadoEn"
+        ])
+        && data.keys().hasAll([
+          "concepto",
+          "monto",
+          "categoria",
+          "categoriaTarjetaId",
+          "categoriaTarjetaNombre",
+          "comentario",
+          "fecha",
+          "metodoPago",
+          "tarjetaId",
+          "estadoTarjeta",
+          "creadoEn"
+        ])
+        && textoValido(data.concepto, 1, 200)
+        && montoValido(data.monto)
+        && categoriaPresupuestoGastoValida(
+          data.categoria
+        )
+        && textoValido(
+          data.categoriaTarjetaNombre,
+          1,
+          100
+        )
+        && data.comentario is string
+        && data.comentario.size() <= 500
+        && categoriaTarjetaGastoValida(
+          data.categoriaTarjetaId,
+          data.categoria,
+          data.categoriaTarjetaNombre,
+          data.comentario,
+          userId
+        )
+        && fechaValida(data.fecha)
+        && metodoPagoMovimientoValido(data.metodoPago)
+        && tarjetaIdUsuarioValido(
+          data.tarjetaId,
+          userId
+        )
+        && (
+          (
+            data.metodoPago == "tarjeta_credito"
+            && data.tarjetaId != null
+          )
+          || (
+            data.metodoPago != "tarjeta_credito"
+            && data.tarjetaId == null
+          )
+        )
+        && (
+          (
+            data.metodoPago == "tarjeta_credito"
+            && data.tarjetaId != null
+            && estadoTransaccionTarjetaValido(
+              data.estadoTarjeta
+            )
+          )
+          || (
+            data.metodoPago != "tarjeta_credito"
+            && data.tarjetaId == null
+            && data.estadoTarjeta == null
+          )
+        )
+        && data.creadoEn is timestamp
+        && actualizadoEnValido(data);
+    }
+
+    /*
+     * Valida un pago real a tarjeta privado. La tarjeta pagada debe
+     * pertenecer al mismo namespace del usuario autenticado.
+     */
+    function pagoTarjetaUsuarioValido(data, userId) {
+      return data.keys().hasOnly([
+          "concepto",
+          "tarjeta",
+          "monto",
+          "categoria",
+          "fecha",
+          "tarjetaId",
+          "estadoTarjeta",
+          "estadoBanco",
+          "fechaLiquidacionBanco",
+          "origenFondos",
+          "referencia",
+          "notas",
+          "creadoEn",
+          "actualizadoEn"
+        ])
+        && data.keys().hasAll([
+          "concepto",
+          "tarjeta",
+          "monto",
+          "categoria",
+          "fecha",
+          "tarjetaId",
+          "estadoTarjeta",
+          "referencia",
+          "notas",
+          "creadoEn"
+        ])
+        && textoValido(data.concepto, 1, 200)
+        && textoValido(data.tarjeta, 1, 200)
+        && montoValido(data.monto)
+        && categoriaPagoValida(data.categoria)
+        && fechaValida(data.fecha)
+        && tarjetaIdUsuarioValido(
+          data.tarjetaId,
+          userId
+        )
+        && data.tarjetaId != null
+        && estadoTransaccionTarjetaValido(
+            data.estadoTarjeta
+          )
+        && (
+          data.get("origenFondos", "cuenta_gastos") == "cuenta_gastos"
+          || data.get("origenFondos", "cuenta_gastos") == "cuenta_externa"
+        )
+        && (!data.keys().hasAny(["estadoBanco", "fechaLiquidacionBanco"])
+          || (data.keys().hasAll(["estadoBanco", "fechaLiquidacionBanco"])
+            && (data.estadoBanco == "pendiente" || data.estadoBanco == "completado")
+            && ((data.estadoBanco == "pendiente" && data.fechaLiquidacionBanco == null)
+              || (data.estadoBanco == "completado" && fechaCalendarioValida(data.fechaLiquidacionBanco)))))
+        && data.referencia is string
+        && data.referencia.size() <= 250
+        && data.notas is string
+        && data.notas.size() <= 1000
+        && data.creadoEn is timestamp
+        && actualizadoEnValido(data);
+    }
+
+    /*
+ * Valida un pago de compromiso fijo.
+ *
+ * 2B.2:
+ * Cuando el pago se realiza con tarjeta, exige una tarjeta válida
+ * perteneciente al mismo usuario. Para cualquier otro método,
+ * tarjetaId debe ser null.
+ */
+function pagoFijoValido(data) {
+  return data.keys().hasOnly([
+      "compromisoId",
+      "descripcion",
+      "monto",
+      "fecha",
+      "metodo",
+      "periodicidad",
+      "quincena",
+      "periodo",
+      "tarjetaId",
+      "estadoTarjeta",
+      "referencia",
+      "notas",
+      "creadoEn",
+      "actualizadoEn"
+    ])
+    && data.keys().hasAll([
+      "compromisoId",
+      "descripcion",
+      "monto",
+      "fecha",
+      "metodo",
+      "periodicidad",
+      "quincena",
+      "periodo",
+      "referencia",
+      "notas",
+      "creadoEn"
+    ])
+    && textoValido(
+      data.compromisoId,
+      1,
+      100
+    )
+    && textoValido(
+      data.descripcion,
+      1,
+      250
+    )
+    && montoValido(
+      data.monto
+    )
+    && fechaValida(
+      data.fecha
+    )
+    && metodoPagoFijoValido(
+      data.metodo
+    )
+    && periodicidadValida(
+      data.periodicidad
+    )
+    && (
+      data.quincena == 1
+      || data.quincena == 2
+    )
+    && periodoCalendarioValido(
+      data.periodo
+    )
+
+    /*
+     * Si el gasto fijo se pagó con tarjeta,
+     * exige tarjeta y un estado válido.
+     *
+     * Para cualquier otro método, ambos
+     * campos deben permanecer en null.
+     */
+    && (
+  (
+    data.metodo == "tarjeta"
+    && data.get(
+      "tarjetaId",
+      null
+    ) != null
+    && textoValido(
+      data.get(
+        "tarjetaId",
+        null
+      ),
+      1,
+      100
+    )
+    && data.get(
+      "estadoTarjeta",
+      null
+    ) == "contabilizada"
+  )
+  ||
+  (
+    data.metodo != "tarjeta"
+    && data.get(
+      "tarjetaId",
+      null
+    ) == null
+    && data.get(
+      "estadoTarjeta",
+      null
+    ) == null
+  )
+)
+
+    && data.referencia is string
+    && data.referencia.size() <= 250
+    && data.notas is string
+    && data.notas.size() <= 1000
+    && data.creadoEn is timestamp
+
+    /*
+     * Los documentos antiguos pueden no tenerlo.
+     * Los editados sí recibirán actualizadoEn.
+     */
+    && timestampONull(
+      data.get(
+        "actualizadoEn",
+        null
+      )
+    );
+}
+
+    /*
+     * Valida la quincena presupuestaria. Solo admite los valores
+     * numéricos 1 o 2.
+     */
+    function quincenaValida(value) {
+      return value == 1
+        || value == 2;
+    }
+
+    /*
+     * Valida la prioridad de un compromiso fijo comparándola con
+     * los niveles admitidos por el sistema.
+     */
+    function prioridadPagoValida(value) {
+      return value == 1
+        || value == 2
+        || value == 3;
+    }
+
+    /*
+     * Valida un compromiso fijo privado. Si referencia una tarjeta,
+     * esa tarjeta debe pertenecer al mismo UID.
+     */
+    function compromisoFijoUsuarioValido(data, userId) {
+  return data.keys().hasOnly([
+      "descripcion",
+      "monto",
+      "diaVencimiento",
+      "quincenaPresupuestaria",
+      "prioridad",
+      "metodoPagoPreferido",
+      "tarjetaId",
+      "activo",
+      "creadoEn",
+      "actualizadoEn"
+    ])
+    && data.keys().hasAll([
+      "descripcion",
+      "monto",
+      "diaVencimiento",
+      "quincenaPresupuestaria",
+      "prioridad",
+      "metodoPagoPreferido",
+      "tarjetaId",
+      "activo",
+      "actualizadoEn"
+    ])
+    && textoValido(
+      data.descripcion,
+      1,
+      250
+    )
+    && montoPositivoValido(
+      data.monto
+    )
+    && data.diaVencimiento is int
+    && data.diaVencimiento >= 1
+    && data.diaVencimiento <= 31
+
+    && quincenaValida(
+      data.quincenaPresupuestaria
+    )
+
+    && prioridadPagoValida(
+      data.prioridad
+    )
+
+    && metodoPagoFijoValido(
+      data.metodoPagoPreferido
+    )
+
+    && tarjetaIdUsuarioValido(
+      data.tarjetaId,
+      userId
+    )
+
+    /*
+     * La configuración de tarjeta debe
+     * coincidir con el método elegido.
+     *
+     * tarjeta:
+     *   tarjetaId obligatoria.
+     *
+     * cualquier otro método:
+     *   tarjetaId debe ser null.
+     */
+    && (
+      (
+        data.metodoPagoPreferido == "tarjeta"
+        && data.tarjetaId != null
+      )
+      || (
+        data.metodoPagoPreferido != "tarjeta"
+        && data.tarjetaId == null
+      )
+    )
+
+    && data.activo is bool
+
+    && timestampONull(
+      data.get(
+        "creadoEn",
+        null
+      )
+    )
+
+    && data.actualizadoEn is timestamp;
+}
+
+    /*
+     * Valida los límites mensual y quincenal de una categoría.
+     * Exige ambos importes dentro del rango permitido.
+     */
+    function limiteValido(data) {
+      return data is map
+        && data.keys().hasOnly([
+          "mensual",
+          "quincenal"
+        ])
+        && data.keys().hasAll([
+          "mensual",
+          "quincenal"
+        ])
+        && montoValido(data.mensual)
+        && montoValido(data.quincenal);
+    }
+
+    /*
+     * Valida la configuración general del presupuesto. Exige límites
+     * completos para comida y gas, además de la fecha de actualización.
+     */
+    function configuracionValida(data) {
+      return data.keys().hasOnly([
+          "limites",
+          "actualizadoEn"
+        ])
+        && data.keys().hasAll([
+          "limites",
+          "actualizadoEn"
+        ])
+        && data.limites is map
+        && data.limites.keys().hasOnly([
+          "comida",
+          "gas"
+        ])
+        && data.limites.keys().hasAll([
+          "comida",
+          "gas"
+        ])
+        && limiteValido(data.limites.comida)
+        && limiteValido(data.limites.gas)
+        && fechaValida(data.actualizadoEn);
+    }
+
+    /*
+     * Valida la plantilla del ingreso principal. Comprueba monto,
+     * frecuencia, fecha ancla, intervalo, estado y notas.
+     */
+    function configuracionIngresoValida(data) {
+      return data.keys().hasOnly([
+          "descripcion",
+          "montoEstimado",
+          "fuente",
+          "frecuencia",
+          "fechaAncla",
+          "intervaloDias",
+          "activa",
+          "notas",
+          "actualizadoEn"
+        ])
+        && data.keys().hasAll([
+          "descripcion",
+          "montoEstimado",
+          "fuente",
+          "frecuencia",
+          "fechaAncla",
+          "intervaloDias",
+          "activa",
+          "notas",
+          "actualizadoEn"
+        ])
+        && textoValido(data.descripcion, 1, 200)
+        && montoPositivoValido(data.montoEstimado)
+        && fuenteIngresoValida(data.fuente)
+        && frecuenciaIngresoValida(data.frecuencia)
+        && fechaCalendarioValida(data.fechaAncla)
+        && data.intervaloDias is int
+        && data.intervaloDias >= 1
+        && data.intervaloDias <= 366
+        && data.activa is bool
+        && data.notas is string
+        && data.notas.size() <= 1000
+        && fechaValida(data.actualizadoEn);
+    }
+
+    /*
+     * Valida cada ingreso programado o recibido. Comprueba identidad
+     * del ciclo, fechas, numeración, fuente, estado y marcas de tiempo.
+     */
+    function ingresoValido(data) {
+      return data.keys().hasOnly([
+          "configuracionIngresoId",
+          "cicloPagoId",
+          "descripcion",
+          "monto",
+          "fechaProgramada",
+          "fechaRecibida",
+          "periodoCalendario",
+          "numeroPagoMes",
+          "numeroPagoAnual",
+          "fuente",
+          "estado",
+          "recurrente",
+          "notas",
+          "creadoEn",
+          "actualizadoEn"
+        ])
+        && data.keys().hasAll([
+          "configuracionIngresoId",
+          "cicloPagoId",
+          "descripcion",
+          "monto",
+          "fechaProgramada",
+          "fechaRecibida",
+          "periodoCalendario",
+          "numeroPagoMes",
+          "numeroPagoAnual",
+          "fuente",
+          "estado",
+          "recurrente",
+          "notas",
+          "creadoEn",
+          "actualizadoEn"
+        ])
+        && textoONullValido(
+          data.configuracionIngresoId,
+          1,
+          100
+        )
+        && textoValido(data.cicloPagoId, 1, 150)
+        && textoValido(data.descripcion, 1, 200)
+        && montoPositivoValido(data.monto)
+        && fechaCalendarioValida(data.fechaProgramada)
+        && fechaCalendarioONullValida(data.fechaRecibida)
+        && periodoCalendarioValido(data.periodoCalendario)
+        && data.numeroPagoMes is int
+        && data.numeroPagoMes >= 1
+        && data.numeroPagoMes <= 3
+        && data.numeroPagoAnual is int
+        && data.numeroPagoAnual >= 1
+        && data.numeroPagoAnual <= 27
+        && fuenteIngresoValida(data.fuente)
+        && estadoIngresoValido(data.estado)
+        && data.recurrente is bool
+        && data.notas is string
+        && data.notas.size() <= 1000
+        && fechaValida(data.creadoEn)
+        && fechaValida(data.actualizadoEn)
+        && (
+          data.estado != "recibido"
+          || data.fechaRecibida != null
+        );
+    }
+
+    /*
+     * Valida la solicitud inicial creada por una cuenta que todavía
+     * no está autorizada. Exige que el UID coincida con la sesión,
+     * que el estado sea pendiente y que los campos administrativos
+     * permanezcan sin revisar ni notificar.
+     */
+    function solicitudAccesoInicialValida(data, userId) {
+      return data.keys().hasOnly([
+          "uid",
+          "nombre",
+          "email",
+          "fotoUrl",
+          "estado",
+          "solicitadoEn",
+          "actualizadoEn",
+          "revisadoEn",
+          "revisadoPor",
+          "correoNotificacionEnviado",
+          "correoNotificacionEnviadoEn"
+        ])
+        && data.keys().hasAll([
+          "uid",
+          "nombre",
+          "email",
+          "fotoUrl",
+          "estado",
+          "solicitadoEn",
+          "actualizadoEn",
+          "revisadoEn",
+          "revisadoPor",
+          "correoNotificacionEnviado",
+          "correoNotificacionEnviadoEn"
+        ])
+        && textoValido(data.uid, 1, 128)
+        && data.uid == userId
+        && request.auth.uid == userId
+        && textoValido(data.nombre, 1, 150)
+        && textoValido(data.email, 3, 320)
+        && textoONullValido(data.fotoUrl, 1, 2000)
+        && data.estado == "pendiente"
+        && fechaValida(data.solicitadoEn)
+        && fechaValida(data.actualizadoEn)
+        && data.revisadoEn == null
+        && data.revisadoPor == null
+        && data.correoNotificacionEnviado == false
+        && data.correoNotificacionEnviadoEn == null;
+    }
+
+    /*
+     * Devuelve la lista exacta de campos que un navegador puede
+     * escribir en notificationDevices.
+     */
+    function camposClienteDispositivo() {
+      return [
+        "uid",
+        "installationId",
+        "activo",
+        "app",
+        "permiso",
+        "dispositivo",
+        "plataforma",
+        "idioma",
+        "zonaHoraria",
+        "userAgent",
+        "actualizadoEn",
+        "registradoEn",
+        "desactivadoEn"
+      ];
+    }
+
+    /*
+     * Valida la información de un dispositivo de notificaciones.
+     * Comprueba identidad, permiso, plataforma y timestamps.
+     */
+    function dispositivoClienteValido(
+      data,
+      userId
+    ) {
+      return data.keys().hasAll([
+          "uid",
+          "installationId",
+          "activo",
+          "app",
+          "permiso",
+          "dispositivo",
+          "plataforma",
+          "idioma",
+          "zonaHoraria",
+          "userAgent",
+          "actualizadoEn",
+          "registradoEn",
+          "desactivadoEn"
+        ])
+        && data.uid == userId
+        && textoValido(data.uid, 1, 128)
+        && textoValido(data.installationId, 10, 500)
+        && data.activo is bool
+        && data.app == "presupuesto-felo"
+        && permisoPushValido(data.permiso)
+        && textoValido(data.dispositivo, 1, 100)
+        && textoValido(data.plataforma, 1, 200)
+        && textoValido(data.idioma, 1, 50)
+        && textoValido(data.zonaHoraria, 1, 100)
+        && textoValido(data.userAgent, 1, 1000)
+        && data.actualizadoEn is timestamp
+        && timestampONull(data.registradoEn)
+        && timestampONull(data.desactivadoEn);
+    }
+
+    /*
+     * Cada usuario autenticado puede leer únicamente
+     * su propio documento de autorización.
+     *
+     * Estos documentos se administran desde Firebase Console
+     * o mediante Firebase Admin SDK.
+     */
+    match /allowedUsers/{userId} {
+      allow get:
+        if usuarioAutenticado()
+        && request.auth.uid == userId;
+
+      allow list, create, update, delete:
+        if false;
+    }
+
+    /*
+     * Una cuenta autenticada puede consultar y crear únicamente su
+     * propia solicitud. El navegador no puede listarla, modificarla
+     * ni eliminarla después de crearla.
+     */
+    match /accessRequests/{userId} {
+      allow get:
+        if usuarioAutenticado()
+        && request.auth.uid == userId;
+
+      allow create:
+        if usuarioAutenticado()
+        && request.auth.uid == userId
+        && solicitudAccesoInicialValida(
+          request.resource.data,
+          userId
+        );
+
+      allow list, update, delete:
+        if false;
+    }
+
+    /*
+     * ============================================================
+     * DATOS PRIVADOS POR USUARIO
+     * ============================================================
+     *
+     * Toda la información financiera del cliente vive debajo de
+     * users/{userId}/... . Las colecciones financieras legacy de
+     * la raíz quedan bloqueadas por el catch-all final.
+     */
+    // The transition artifact changes only this literal; final rules fail closed.
+    function auditoriaObligatoria() { return false; }
+
+    function coleccionAuditada(coleccion) {
+      return coleccion in ["gastos", "pagosTarjeta", "pagosFijos", "movimientosCuenta", "ingresos", "metasAhorro", "tarjetasCredito", "compromisosFijos", "configuracion", "cuentas", "categoriasTarjeta"];
+    }
+
+    function enlaceAuditoriaValido(userId, coleccion, documentoId) {
+      let rutaEnlace = /databases/$(database)/documents/users/$(userId)/auditoriaFinanciera/$(coleccion)/documentos/$(documentoId);
+      let enlace = getAfter(rutaEnlace).data;
+      let rutaEvento = /databases/$(database)/documents/users/$(userId)/historialCambios/$(enlace.eventoId);
+      let evento = getAfter(rutaEvento).data;
+      let ruta = /databases/$(database)/documents/users/$(userId)/$(coleccion)/$(documentoId);
+      return coleccionAuditada(coleccion)
+        && enlace.keys().hasOnly(["version", "eventoId"]) && enlace.version == 1
+        && enlace.eventoId is string && enlace.eventoId.size() > 0 && !enlace.eventoId.matches(".*/.*")
+        && !exists(rutaEvento)
+        && evento.version == 1 && evento.actorUid == userId && evento.fecha == request.time
+        && evento.coleccion == coleccion && evento.documentoId == documentoId
+        && existsAfter(ruta) && evento.despues == getAfter(ruta).data
+        && ((!exists(ruta) && evento.accion == "creado" && evento.antes == null)
+          || (exists(ruta) && evento.accion == "editado" && evento.antes == get(ruta).data));
+    }
+
+    function mutacionAuditada(userId, coleccion, documentoId) {
+      return !auditoriaObligatoria() || enlaceAuditoriaValido(userId, coleccion, documentoId);
+    }
+
+    function creacionConservada() {
+      return resource.data.get("creadoEn", null) == null
+        || request.resource.data.get("creadoEn", null) == resource.data.creadoEn;
+    }
+
+    match /users/{userId} {
+      /*
+       * El documento raíz lo administra Firebase Admin/migraciones.
+       * El cliente no necesita leerlo ni escribirlo para acceder a
+       * sus subcolecciones.
+       */
+      allow read, write:
+        if false;
+
+      match /metasAhorro/{metaId} {
+        function metaValida(data) {
+          return data.keys().hasOnly(["nombre", "objetivo", "apartado", "fechaObjetivo", "notas", "archivada", "creadoEn", "actualizadoEn"])
+            && data.keys().hasAll(["nombre", "objetivo", "apartado", "fechaObjetivo", "notas", "archivada", "creadoEn", "actualizadoEn"])
+            && data.nombre is string && data.nombre.size() > 0 && data.nombre.size() <= 100
+            && data.objetivo is number && data.objetivo >= 0.01 && data.objetivo <= 1000000
+            && data.apartado is number && data.apartado >= 0 && data.apartado <= data.objetivo
+            && fechaCalendarioONullValida(data.fechaObjetivo)
+            && data.notas is string && data.notas.size() <= 500
+            && data.archivada is bool && (!data.archivada || data.apartado == 0)
+            && data.creadoEn is timestamp && data.actualizadoEn == request.time;
+        }
+        allow read: if usuarioPropietarioAutorizado(userId);
+        allow create: if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "metasAhorro", metaId)
+          && exists(/databases/$(database)/documents/users/$(userId)/cuentas/cuenta-gastos)
+          && metaValida(request.resource.data) && request.resource.data.apartado == 0
+          && request.resource.data.archivada == false && request.resource.data.creadoEn == request.time;
+        allow update: if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "metasAhorro", metaId) && resource.data.archivada == false
+          && metaValida(request.resource.data) && creacionConservada();
+        allow delete: if false;
+      }
+
+      match /auditoriaFinanciera/{coleccion}/documentos/{documentoId} {
+        allow read: if usuarioPropietarioAutorizado(userId);
+        allow create, update: if usuarioPropietarioAutorizado(userId)
+          && enlaceAuditoriaValido(userId, coleccion, documentoId);
+        allow delete: if false;
+      }
+
+      match /historialCambios/{eventoId} {
+        function eventoValido(data) {
+          let ruta = /databases/$(database)/documents/users/$(userId)/$(data.coleccion)/$(data.documentoId);
+          return data.keys().hasOnly(["actorUid", "coleccion", "documentoId", "accion", "antes", "despues", "fecha", "version"])
+            && data.keys().hasAll(["actorUid", "coleccion", "documentoId", "accion", "antes", "despues", "fecha"])
+            && data.actorUid == request.auth.uid && data.actorUid == userId
+            && data.coleccion in ["gastos", "pagosTarjeta", "pagosFijos", "movimientosCuenta", "ingresos", "metasAhorro", "tarjetasCredito", "compromisosFijos", "configuracion", "cuentas", "categoriasTarjeta"]
+            && data.documentoId is string && data.documentoId.size() > 0 && !data.documentoId.matches(".*/.*")
+            && ((data.get("version", 0) == 1 && enlaceAuditoriaValido(userId, data.coleccion, data.documentoId)
+              && getAfter(/databases/$(database)/documents/users/$(userId)/auditoriaFinanciera/$(data.coleccion)/documentos/$(data.documentoId)).data.eventoId == eventoId)
+              || (!auditoriaObligatoria() && !data.keys().hasAny(["version"])))
+            && data.fecha == request.time && data.despues is map
+            && existsAfter(ruta) && data.despues == getAfter(ruta).data
+            && ((data.accion == "creado" && data.antes == null && !exists(ruta))
+              || (data.accion == "editado" && data.antes is map && exists(ruta) && data.antes == get(ruta).data && data.antes != data.despues));
+        }
+        allow read: if usuarioPropietarioAutorizado(userId);
+        allow create: if usuarioPropietarioAutorizado(userId) && eventoValido(request.resource.data);
+        allow update, delete: if false;
+      }
+
+      match /gastos/{gastoId} {
+        allow read:
+          if usuarioPropietarioAutorizado(userId);
+
+        allow create:
+          if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "gastos", gastoId)
+          && gastoUsuarioValido(
+            request.resource.data,
+            userId
+          );
+
+        allow update:
+          if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "gastos", gastoId)
+          && gastoUsuarioValido(
+            request.resource.data,
+            userId
+          )
+          && creacionConservada()
+          && request.resource.data.actualizadoEn
+            is timestamp;
+
+        allow delete:
+          if !auditoriaObligatoria() && usuarioPropietarioAutorizado(userId);
+      }
+
+      match /pagosTarjeta/{pagoId} {
+        allow read:
+          if usuarioPropietarioAutorizado(userId);
+
+        allow create:
+          if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "pagosTarjeta", pagoId)
+          && pagoTarjetaUsuarioValido(
+            request.resource.data,
+            userId
+          );
+
+        allow update:
+          if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "pagosTarjeta", pagoId)
+          && pagoTarjetaUsuarioValido(
+            request.resource.data,
+            userId
+          )
+          && creacionConservada()
+          && request.resource.data.actualizadoEn
+            is timestamp;
+
+        allow delete:
+          if !auditoriaObligatoria() && usuarioPropietarioAutorizado(userId);
+      }
+
+    match /pagosFijos/{pagoFijoId} {
+  allow read:
+    if usuarioPropietarioAutorizado(userId);
+
+  allow create:
+    if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "pagosFijos", pagoFijoId)
+    && pagoFijoValido(
+      request.resource.data
+    )
+    && tarjetaIdUsuarioValido(
+    request.resource.data.get(
+      "tarjetaId",
+      null
+    ),
+    userId
+  );
+
+  allow update:
+    if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "pagosFijos", pagoFijoId)
+    && pagoFijoValido(
+      request.resource.data
+    )
+    && tarjetaIdUsuarioValido(request.resource.data.get("tarjetaId", null), userId)
+    && creacionConservada()
+    && request.resource.data.actualizadoEn
+      is timestamp;
+
+  allow delete:
+    if !auditoriaObligatoria() && usuarioPropietarioAutorizado(userId);
+}
+
+      match /tarjetasCredito/{tarjetaId} {
+        allow read:
+          if usuarioPropietarioAutorizado(userId);
+
+        allow create, update:
+          if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "tarjetasCredito", tarjetaId) && (!auditoriaObligatoria() || !exists(/databases/$(database)/documents/users/$(userId)/tarjetasCredito/$(tarjetaId)) || creacionConservada())
+          && tarjetaCreditoValida(
+            request.resource.data
+          );
+
+        allow delete:
+          if false;
+      }
+
+      match /categoriasTarjeta/{categoriaId} {
+        allow read:
+          if usuarioPropietarioAutorizado(userId);
+
+        allow create:
+          if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "categoriasTarjeta", categoriaId)
+          && categoriaTarjetaValida(
+            request.resource.data
+          );
+
+        allow update:
+          if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "categoriasTarjeta", categoriaId) && (!auditoriaObligatoria() || creacionConservada())
+          && categoriaTarjetaValida(
+            request.resource.data
+          )
+          && (
+            resource.data.esSistema != true
+            || request.resource.data.esSistema == true
+          );
+
+        allow delete:
+          if false;
+      }
+
+      match /compromisosFijos/{compromisoId} {
+        allow read:
+          if usuarioPropietarioAutorizado(userId);
+
+        allow create, update:
+          if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "compromisosFijos", compromisoId) && (!auditoriaObligatoria() || !exists(/databases/$(database)/documents/users/$(userId)/compromisosFijos/$(compromisoId)) || creacionConservada())
+          && compromisoFijoUsuarioValido(
+            request.resource.data,
+            userId
+          );
+
+        allow delete:
+          if false;
+      }
+
+      match /configuracion/presupuestoFelo {
+        allow read:
+          if usuarioPropietarioAutorizado(userId);
+
+        allow create, update:
+          if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "configuracion", "presupuestoFelo")
+          && (!auditoriaObligatoria() || !exists(/databases/$(database)/documents/users/$(userId)/configuracion/presupuestoFelo) || creacionConservada())
+          && configuracionValida(
+            request.resource.data
+          );
+
+        allow delete:
+          if false;
+      }
+
+      match /configuracion/ingresoPrincipal {
+        allow read:
+          if usuarioPropietarioAutorizado(userId);
+
+        allow create, update:
+          if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "configuracion", "ingresoPrincipal")
+          && (!auditoriaObligatoria() || !exists(/databases/$(database)/documents/users/$(userId)/configuracion/ingresoPrincipal) || creacionConservada())
+          && configuracionIngresoValida(
+            request.resource.data
+          );
+
+        allow delete:
+          if false;
+      }
+
+      match /ingresos/{ingresoId} {
+        allow read:
+          if usuarioPropietarioAutorizado(userId);
+
+        allow create, update:
+          if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "ingresos", ingresoId) && (!auditoriaObligatoria() || !exists(/databases/$(database)/documents/users/$(userId)/ingresos/$(ingresoId)) || creacionConservada())
+          && ingresoValido(
+            request.resource.data
+          )
+          && request.resource.data.cicloPagoId
+            == ingresoId;
+
+        allow delete:
+          if !auditoriaObligatoria() && usuarioPropietarioAutorizado(userId);
+      }
+
+      match /movimientosCuenta/{movimientoId} {
+        allow read:
+          if usuarioPropietarioAutorizado(userId);
+
+        allow create:
+          if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "movimientosCuenta", movimientoId)
+          && movimientoCuentaValido(
+            request.resource.data
+          );
+
+        allow update:
+          if usuarioPropietarioAutorizado(userId)
+          && mutacionAuditada(userId, "movimientosCuenta", movimientoId)
+          && movimientoCuentaValido(
+            request.resource.data
+          )
+          && creacionConservada();
+
+        allow delete:
+          if !auditoriaObligatoria() && usuarioPropietarioAutorizado(userId);
+      }
+
+      /*
+       * Cada dispositivo push pertenece exclusivamente al UID.
+       * El navegador puede crear o actualizar su propio registro,
+       * pero no listar FIDs ni leer registros de dispositivos.
+       */
+      match /notificationDevices/{deviceId} {
+        allow get, list:
+          if false;
+
+        allow create:
+          if usuarioPropietarioAutorizado(userId)
+          && request.resource.data.keys().hasOnly(
+            camposClienteDispositivo()
+          )
+          && dispositivoClienteValido(
+            request.resource.data,
+            userId
+          );
+
+        allow update:
+          if usuarioPropietarioAutorizado(userId)
+          && request.resource.data
+            .diff(resource.data)
+            .affectedKeys()
+            .hasOnly(
+              camposClienteDispositivo()
+            )
+          && dispositivoClienteValido(
+            request.resource.data,
+            userId
+          )
+          && resource.data.uid == userId
+          && request.resource.data.uid
+            == resource.data.uid
+          && request.resource.data.installationId
+            == resource.data.installationId;
+
+        allow delete:
+          if false;
+      }
+
+      /*
+       * El estado de deduplicación de alertas es únicamente servidor.
+       * Firebase Admin puede leerlo/escribirlo ignorando estas reglas.
+       */
+      match /notificationAlertStates/{alertId} {
+        allow read, write:
+          if false;
+      }
+    }
+
+    /*
+     * Las colecciones push legacy de la raíz también quedan
+     * bloqueadas por el catch-all final.
+     */
+
+    /*
+     * Todo lo que no esté declarado queda bloqueado.
+     */
+    match /{document=**} {
+      allow read, write:
+        if false;
+    }
+  }
+}

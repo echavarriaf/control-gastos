@@ -1,11 +1,8 @@
 "use client";
 
 import {
-  addDoc,
   onSnapshot,
   serverTimestamp,
-  updateDoc,
-  writeBatch,
 } from "firebase/firestore";
 
 import {
@@ -27,9 +24,7 @@ import type {
   NuevaCategoriaTarjeta,
 } from "@/lib/budget/card-categories";
 
-import {
-  db,
-} from "@/lib/firebase";
+import { addDocConHistorial as addDoc, updateDocConHistorial as updateDoc, escribirGrupoConHistorial } from "@/lib/history/client-writes";
 
 import {
   getUserCollection,
@@ -472,36 +467,12 @@ async function crearCategoriasInicialesFaltantes(
     return;
   }
 
-  const batch =
-    writeBatch(
-      db,
-    );
+  await escribirGrupoConHistorial(faltantes.map(categoria => ({
+    referencia: getUserDocument(uid, "categoriasTarjeta", categoria.id),
+    datos: { ...categoria.datos, creadoEn: serverTimestamp(), actualizadoEn: serverTimestamp() },
+    crearSoloSiFalta: true,
+  })));
 
-  faltantes.forEach(
-    (
-      categoria,
-    ) => {
-      batch.set(
-        getUserDocument(
-          uid,
-          "categoriasTarjeta",
-          categoria.id,
-        ),
-
-        {
-          ...categoria.datos,
-
-          creadoEn:
-            serverTimestamp(),
-
-          actualizadoEn:
-            serverTimestamp(),
-        },
-      );
-    },
-  );
-
-  await batch.commit();
 }
 
 /**
@@ -1181,27 +1152,6 @@ export function useCardCategories() {
           return false;
         }
 
-        const reordenadas =
-          [
-            ...ordenadas,
-          ];
-
-        [
-          reordenadas[
-            indice
-          ],
-          reordenadas[
-            nuevoIndice
-          ],
-        ] = [
-          reordenadas[
-            nuevoIndice
-          ],
-          reordenadas[
-            indice
-          ],
-        ];
-
         setReordenando(
           true,
         );
@@ -1211,39 +1161,25 @@ export function useCardCategories() {
         );
 
         try {
-          const batch =
-            writeBatch(
-              db,
-            );
-
-          reordenadas.forEach(
-            (
-              categoria,
-              posicion,
-            ) => {
-              batch.update(
-                getUserDocument(
-                  uid,
-                  "categoriasTarjeta",
-                  categoria.id,
-                ),
-
-                {
-                  orden:
-                    (
-                      posicion +
-                      1
-                    ) *
-                    10,
-
-                  actualizadoEn:
-                    serverTimestamp(),
-                },
-              );
-            },
-          );
-
-          await batch.commit();
+          const primera = ordenadas[indice];
+          const segunda = ordenadas[nuevoIndice];
+          if (primera.orden === segunda.orden) {
+            const reordenadas = [...ordenadas];
+            [reordenadas[indice], reordenadas[nuevoIndice]] = [segunda, primera];
+            // Do not partially reorder when the operation exceeds the audited
+            // transaction budget. No category is written until the limit passes.
+            const operaciones = reordenadas.map((item, posicion) => ({
+              referencia: getUserDocument(uid, "categoriasTarjeta", item.id),
+              datos: { orden: (posicion + 1) * 10, actualizadoEn: serverTimestamp() },
+              actual: item.orden,
+            })).filter(item => item.actual !== item.datos.orden);
+            await escribirGrupoConHistorial(operaciones);
+            return true;
+          }
+          await escribirGrupoConHistorial([
+            { referencia: getUserDocument(uid, "categoriasTarjeta", primera.id), datos: { orden: segunda.orden, actualizadoEn: serverTimestamp() } },
+            { referencia: getUserDocument(uid, "categoriasTarjeta", segunda.id), datos: { orden: primera.orden, actualizadoEn: serverTimestamp() } },
+          ]);
 
           return true;
         } catch (
@@ -1255,7 +1191,7 @@ export function useCardCategories() {
           );
 
           setError(
-            "No se pudo cambiar el orden de las categorías.",
+            ordenarError instanceof Error ? ordenarError.message : "No se pudo cambiar el orden de las categorías.",
           );
 
           return false;

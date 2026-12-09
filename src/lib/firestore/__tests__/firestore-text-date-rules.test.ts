@@ -88,7 +88,7 @@ function write(target: Target, value: unknown, suffix: string) {
 
 beforeAll(async () => {
   env = await initializeTestEnvironment({
-    projectId: "demo-presupuesto", firestore: { host: "127.0.0.1", port: 8080, rules: readFileSync("firestore.rules", "utf8") },
+    projectId: "demo-presupuesto", firestore: { host: "127.0.0.1", port: 8080, rules: readFileSync("firestore.transition.rules", "utf8") },
   });
 });
 beforeEach(async () => {

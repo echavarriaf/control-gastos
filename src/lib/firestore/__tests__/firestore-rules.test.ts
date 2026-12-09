@@ -250,7 +250,7 @@ describe.sequential(
       async () => {
         const rules =
           readFileSync(
-            "firestore.rules",
+            "firestore.transition.rules",
             "utf8",
           );
 
