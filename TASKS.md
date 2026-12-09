@@ -4,17 +4,17 @@ Este archivo es la fuente autoritativa del estado de tareas. Última revisión: 
 
 ## Estado actual
 
-- **Último baseline publicado:** TASK-011, implementación `85fb22956a605fc9b94978704869cc1f6bd0dc85` y cierre `123478dc7c0f57a65563dec2ec6a33fdf683705e`, remoto verificado; 455 unitarias/484 Firestore, TypeScript0, lint/build correctos.
-- **Modo continuo:** ACTIVO. Implementación secuencial y especificación autorizadas; Git, merge a main, Vercel y Firebase tienen autorizaciones independientes.
-- **Tarea actual:** TASK-007, VALIDATED, rama `feat/financial-audit-guarantees`, base `123478dc7c0f57a65563dec2ec6a33fdf683705e`. Decisión resuelta: auditoría obligatoria con transición coordinada y gradual. Validación local completa; pendiente de aprobación Git.
-- **Última tarea validada:** TASK-007: TypeScript0, 459 unitarias/36 archivos, 513 Firestore/20 archivos, ESLint/build/sincronización/diff correctos. **Última completada en Git:** TASK-011; TASK-007 no tiene commit propio ni publicación.
-- **Próxima candidata de desarrollo:** TASK-008 tras validar/publicar TASK-007. TASK-PUB-007 registra por separado la integración/despliegue/activación; su dependencia operativa de main/Vercel no bloquea por sí sola TASK-008 (instrucción del usuario).
-- **Tareas `BLOCKED`:** TASK-PUB-007, falta TASK-007 publicada y autorizaciones/evidencia de integración a main, Vercel, actualización de clientes y activación. TASK-007 ya no está bloqueada por una decisión de negocio.
-- **Publicación Git pendiente:** implementación y cierre TASK-007, requieren nueva aprobación. TASK-011 y su cierre publicados/verificados.
-- **Publicación Firebase pendiente:** TASK-007, PENDING_APPROVAL, transición y activación definitiva coordinadas por TASK-PUB-007; solo `firestore:rules` en `control-gastos-f89e4` tras comparación y aprobación de cada fase. No se publicaron recursos en esta tarea.
-- **Clientes en producción:** contrato v1 NO VERIFICADO. La ruta `/api/version` y marcador HTML son evidencia de versión preparada localmente, no prueba de despliegue ni de todos los flujos.
+- **Último baseline publicado:** TASK-007, implementación `2b4af71bc15d5993ba52638cf85919a0a6b918d1`, remoto `origin/feat/financial-audit-guarantees` verificado; TypeScript0, 459 unitarias/513 Firestore, ESLint/build/sincronización/diff correctos.
+- **Modo continuo:** ACTIVO. Git, main, Vercel y Firebase mantienen autorizaciones independientes; el usuario autoriza Git de TASK-007 y su cierre, no publicación de reglas.
+- **Tarea actual:** TASK-007, COMPLETED en Git; cierre documental autorizado en publicación. Activación productiva separada y pendiente en TASK-PUB-007.
+- **Última tarea validada/completada en Git:** TASK-007. Git publicado no significa cliente desplegado ni auditoría obligatoria activa en producción.
+- **Próxima candidata de desarrollo:** TASK-008 tras verificar publicación del cierre y árbol limpio. Su presentación de importes no requiere cambiar el contrato de escritura. TASK-PUB-007 no bloquea esa continuación por la dependencia externa de main/Vercel.
+- **Tareas `BLOCKED`:** TASK-PUB-007, faltan autorizaciones/evidencia de integración a main, Vercel, actualización de clientes y activación. Dependencia de implementación TASK-007 satisfecha en Git.
+- **Publicación Git pendiente:** solo este registro de cierre de TASK-007, incluido en la autorización; implementación ya publicada/verificada.
+- **Publicación Firebase pendiente:** transición y activación definitiva de TASK-007, PENDING_APPROVAL, coordinadas por TASK-PUB-007. Ninguna regla publicada en esta tarea; el usuario confirma no publicar todavía las definitivas.
+- **Clientes en producción:** contrato v1 NO VERIFICADO. `/api/version` y marcador HTML preparados; no acreditan despliegue ni todos los flujos.
 - **Auditoría obligatoria en producción:** NO ACTIVADA/VERIFICADA por TASK-007; último release verificado corresponde a TASK-011. Reglas transitorias tampoco publicadas por esta tarea.
-- **Cambios locales:** exclusivamente contrato/helpers/reglas/transición/regresiones y documentación TASK-007; se preservó y amplió la investigación local previa. Sin datos de producción ni migraciones masivas.
+- **Cambios locales:** exclusivamente registro de finalización de TASK-007. Sin datos de producción, migraciones, merge o despliegue.
 
 ## Estados y operación
 
@@ -58,7 +58,7 @@ No incrustar un hash futuro en su propio commit. Tras verificar el push, guardar
 | TASK-005 | Correct push notification financial calculations | P1 | COMPLETED | F-03 | TASK-004 |
 | TASK-006 | Validate credit-card ownership in fixed-payment edits | P1 | COMPLETED | F-05 | TASK-005 |
 | TASK-011 | Independent Credit Card Payment and Bank Settlement States | P1 | COMPLETED | Requisito del usuario, sin ID F nuevo | TASK-006 |
-| TASK-007 | Strengthen financial audit guarantees | P2 | VALIDATED | F-06 | TASK-011 |
+| TASK-007 | Strengthen financial audit guarantees | P2 | COMPLETED | F-06 | TASK-011 |
 | TASK-PUB-007 | Coordinated production activation of mandatory financial audit | P2 | BLOCKED | F-06 (publicación, sin nuevo hallazgo) | TASK-007 |
 | TASK-008 | Display pending and projected card amounts | P2 | PLANNED | F-07 | TASK-007 |
 | TASK-009 | Continuous integration and end-to-end testing | P2 | PLANNED | F-09 | TASK-008 |
@@ -155,18 +155,18 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 
 ## TASK-007
 
-- **Título / prioridad / estado:** Strengthen financial audit guarantees / P2 / VALIDATED; implementación y validación completas, Git y producción pendientes.
+- **Título / prioridad / estado:** Strengthen financial audit guarantees / P2 / COMPLETED; implementación Git publicada/verificada, producción pendiente.
 - **Hallazgos / dependencias:** F-06 / TASK-011 COMPLETED, Git y reglas publicados/verificados.
 - **Objetivo:** impedir mutaciones financieras cliente sin auditoría atómica nueva, verificable e inmutable, y cubrir las operaciones privilegiadas de la aplicación.
 - **Alcance:** helpers cliente/Admin, categorías, reparación de snapshots legacy, reglas definitivas/transitorias, preservación de creación, señal de versión y rechazo/recarga, pruebas y guía de rollout. Sin cambiar fórmulas ni estados TASK-011.
 - **Requisitos:** documento financiero + evento v1 nuevo + enlace estable por documento en la misma transacción; imágenes originales/finales exactas, UID y ruta propios, timestamp de commit y no reutilización/duplicado. No añadir campos a documentos financieros ni migrar/enmendar pasado. Bloquear borrado financiero cliente en fase definitiva y mantener papelera/restauración Admin atómicas. Proteger creación; revisar límites por operación; no degradar a writes sin auditoría. Auditar cuentas GET de reparación además de PUT/recalibración. Admin directo/credenciales privilegiadas no quedan sujetos a reglas.
 - **Aceptación:** contrato válido pasa; sin evento, imágenes falsas, evento anterior/duplicado/ajeno o alteración de creación rechazan sin mutación parcial; historial inmutable; concurrencia/reintentos acotados; legacy editable al primer cambio; categorías iniciales no sobrescritas en concurrencia; eliminación/restauración/recalibración y cuatro combinaciones TASK-011 preservadas. Reglas transitorias permiten protocolo anterior únicamente durante una ventana de cierre explícita. Activación productiva independiente y posterior a verificar aplicación compatible.
 - **Validación requerida:** typecheck completo, unitarias, todas las suites de esquema/legacy bajo transición y suite definitiva adversarial por colección, pruebas de rollback Admin, ESLint, build, sincronización de artefactos y diff. Resultados ejecutados: `npm run typecheck` y `npm run typecheck -- --incremental false` 0 diagnósticos; `npm test` 459/36 (+4 respecto TASK-011); `npm run test:rules` 513/20 (+29); `npm run lint`, `npm run build`, `npm run audit:rules:check` y `git diff --check` correctos.
-- **Git:** `feat/financial-audit-guarantees`, base `123478dc7c0f57a65563dec2ec6a33fdf683705e`; se preservaron TASKS/ROADMAP locales de la investigación anterior. Sin commit/push de TASK-007.
+- **Git:** `feat/financial-audit-guarantees`, base `123478dc7c0f57a65563dec2ec6a33fdf683705e`; se preservaron TASKS/ROADMAP locales de la investigación anterior. Commit `2b4af71bc15d5993ba52638cf85919a0a6b918d1` publicado en `origin/feat/financial-audit-guarantees`; `git ls-remote` confirmó el hash exacto el 2026-12-08.
 - **Firebase:** PENDING_APPROVAL; implementación de reglas preparadas, publicación trasladada a TASK-PUB-007. Ni transición ni reglas definitivas desplegadas. No se solicita aún activación restrictiva: faltan producción compatible y autorizaciones.
 - **Clientes / activación:** aplicación compatible solo local; producción y pestañas actualizadas no verificadas; auditoría obligatoria productiva no activada/verificada. La validación local no cambia estos campos.
 - **Limitaciones:** no WORM ni protección frente a credenciales Admin directas; grupos auditados limitados a tres categorías o dos registros con referencias externas. Reordenamiento legacy con empates que requiera más de tres filas se rechaza íntegramente, sin aplicación parcial. Sesiones antiguas sin contrato serán rechazadas al activar reglas finales y deben recargar. No se probó navegador ni cliente real de producción en esta implementación. Incidencia `.next` previa no se oculta ni se considera resuelta.
-- **Fecha de finalización:** validación local 2026-12-08; finalización Git pendiente, activación productiva separada.
+- **Fecha de finalización:** 2026-12-08, Git verificado; activación productiva separada y pendiente.
 
 ## TASK-PUB-007
 
@@ -333,3 +333,11 @@ La decisión pendiente descrita en la investigación anterior quedó resuelta: a
 Suite completa ejecutada: 459 unitarias/36 archivos (baseline455/35), 513 Firestore/20 archivos (baseline484/19). Se conservan las aserciones y 484 casos anteriores; sus pruebas de esquema/legacy cargan explícitamente el artefacto de transición. El caso existente que omite historial de un toque solo-timestamp sigue pasando porque ahora se omite también la escritura financiera, no porque se permita escribir sin auditar. La suite definitiva nueva verifica once documentos/colecciones de escritura cliente, ausencia/falsificación/replay/duplicados/propiedad/creación inmutable, cadenas concurrentes, legacy, presupuestos de accesos y las cuatro combinaciones de estados TASK-011. Seis casos adicionales verifican reparación real auditada e inyección de fallo del evento Admin para creado/editado/eliminado/recuperado/recalibrado, con fuente/enlace/historial sin cambios parciales. Unitarias prueban además reintento de grupo cuyo segundo documento cambió, aviso único sin fallback, versión servida sin caché e identidad de artefactos salvo puerta de activación.
 
 TypeScript completo 0, incluida repetición sin caché secuencial después del build; ESLint y build de producción correctos, `/api/version` incluido. `audit:rules:check` y diff correctos. Los avisos MetadataLookupWarning del emulador no impidieron su salida0. Hubo fallos intermedios de preparación (fixtures incompletas sin actualizadoEn y carga de fase incorrecta en suites con readFileSync multilínea), corregidos antes de esta validación; no se desactivaron pruebas ni se relajaron esquemas para obtener éxito. Ninguna modificación a fórmulas, reglas de dinero, dependencias, datos reales ni configuración TypeScript para ocultar la incidencia `.next` previa. No se ejecutó navegador productivo ni se verificó un despliegue de aplicación v1. TASK-PUB-007 sigue BLOCKED; la protección productiva no se declara activa. TASK-008 no se ha iniciado.
+
+### Publicación Git TASK-007 verificada — 2026-12-08
+
+Autorización explícita del usuario para implementación y registro documental de finalización. Se inspeccionaron status/diff y los 41 archivos pendientes eran exclusivos de TASK-007, sin secretos ni cambios ajenos. Commit `2b4af71bc15d5993ba52638cf85919a0a6b918d1` (`feat: enforce verifiable atomic financial audit contract`) publicado con upstream `origin/feat/financial-audit-guarantees`; push correcto y `git ls-remote --heads origin feat/financial-audit-guarantees` devolvió el hash exacto. Árbol limpio tras implementación, antes de este cierre. Validación previa preservada (459 unitarias, 513 Firestore, TypeScript0, ESLint/build correctos); diff y sincronización de reglas repetidos correctamente antes de publicar.
+
+TASK-PUB-007 permanece BLOCKED/PENDING_APPROVAL, no activada en producción. No se publicó transición ni reglas definitivas; no hubo merge a main ni Vercel. [docs/AUDIT-ROLLOUT.md](docs/AUDIT-ROLLOUT.md) sigue siendo referencia obligatoria, con verificación de clientes, ventana de transición con cierre explícito, aprobaciones por fase y rollback compatible.
+
+Compatibilidad revisada de tareas posteriores: TASK-008 debe presentar datos derivados sin writes ni cambios de cálculo; TASK-009 debe ejecutar ambas fases de reglas, checker de artefactos y escenarios de writes auditados en emulador, sin confundir versión local con producción; TASK-010 debe actualizar el mismo movimiento mediante helpers v1, preservando creación, independencia tarjeta/banco y sin borrar/recrear. Cualquier futura escritura financiera debe conservar fuente/evento/enlace atómicos; ninguna tarea puede reintroducir SDK writes directos ni publicar reglas por aprobar Git. Estos requisitos se revisarán en sus ramas dedicadas antes de implementar. El seguimiento de cierre se publica bajo esta misma autorización, sin cadena de commits autorreferenciales.
