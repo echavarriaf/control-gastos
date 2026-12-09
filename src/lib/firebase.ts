@@ -7,13 +7,16 @@ import {
 } from "firebase/app";
 import {
   getAuth,
+  connectAuthEmulator,
   type Auth,
 } from "firebase/auth";
 import {
   getFirestore,
+  connectFirestoreEmulator,
   initializeFirestore,
   type Firestore,
 } from "firebase/firestore";
+import { validarEmuladoresLocales } from "./firebase-emulators";
 
 const firebaseConfig: FirebaseOptions = {
   apiKey:
@@ -119,6 +122,17 @@ export const auth: Auth =
 export const db: Firestore =
   globalThis.__presupuestoFeloFirestore ??
   crearFirestore();
+
+if (process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === "true") {
+  validarEmuladoresLocales({
+    projectId: firebaseConfig.projectId,
+    nodeEnv: process.env.NODE_ENV,
+    authHost: "127.0.0.1:9099",
+    firestoreHost: "127.0.0.1:8085",
+  });
+  if (!auth.emulatorConfig) connectAuthEmulator(auth, "http://127.0.0.1:9099");
+  if (!globalThis.__presupuestoFeloFirestore) connectFirestoreEmulator(db, "127.0.0.1", 8085);
+}
 
 if (typeof window !== "undefined") {
   globalThis.__presupuestoFeloFirestore =

@@ -127,3 +127,10 @@ Validación TASK-008: TypeScript0 tras preservar duplicados generados y regenera
 - TASK-012 — Credit Card Installment Plans registrada como P1/PLANNED en TASKS y ROADMAP: cuatro modelos, múltiples planes, vinculación a principal existente sin duplicar deuda, costes estimados/reales, calendario/progreso, correcciones y pago anticipado. Decisiones financieras pendientes documentadas antes de implementar.
 - Secuencia propuesta TASK-008 → TASK-009 → TASK-010 → TASK-012; dependencia de auditoría/estados independientes preservada. TASK-PUB-007 conserva su activación separada bajo AUDIT-ROLLOUT; ningún despliegue o merge realizado. Registro documental en rama dedicada con procedencia del parche previo, sin cambios de código de aplicación durante esta reanudación.
 - Los registros anteriores de publicación pendiente son evidencia histórica de cada validación; el estado vigente y las comprobaciones de reanudación se mantienen en TASKS.
+
+## TASK-009 — CI y pruebas integrales Chromium
+
+- Workflow de GitHub Actions para PR/push: npm ci, checker de auditoría, lint, unitarias, emulador de ambas fases, build, TypeScript completo y E2E. Permisos de lectura y artefactos de fallo; sin publicación automática ni secretos reales.
+- Playwright como única dependencia de desarrollo nueva (sin actualizar las existentes); runner reproducible sobre Auth/Firestore locales y Next, con proyecto demo/loopback protegidos. Sin login de prueba ni cambios a cálculos/reglas de producción.
+- Cuatro recorridos de sesión/autorización/aislamiento, estados emisor-banco/externos, ahorro/recalibración y compra pendiente/posted/papelera; verifican fuentes, eventos y enlaces auditados, además de dinero visible. Nueve pruebas de guardas de aislamiento.
+- Observación exploratoria de cierre de sesión al abrir otra pestaña con emulador documentada para investigación separada; no se afirma cobertura multipestaña, OAuth/FCM reales ni CI alojada. Evidencia y validación completa en TASKS. TASK-PUB-007 conserva activación independiente pendiente.

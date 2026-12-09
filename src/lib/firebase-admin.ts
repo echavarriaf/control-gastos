@@ -1,4 +1,5 @@
 import "server-only";
+import { validarEmuladoresLocales } from "./firebase-emulators";
 
 import {
   cert,
@@ -70,6 +71,14 @@ export function getFirebaseAdminApp(): App {
     getRequiredServerEnv(
       "FIREBASE_ADMIN_PROJECT_ID",
     );
+
+  if (process.env.FIREBASE_AUTH_EMULATOR_HOST || process.env.FIRESTORE_EMULATOR_HOST) {
+    validarEmuladoresLocales({ projectId, nodeEnv: process.env.NODE_ENV,
+      authHost: process.env.FIREBASE_AUTH_EMULATOR_HOST,
+      firestoreHost: process.env.FIRESTORE_EMULATOR_HOST });
+    cachedApp = initializeApp({ projectId }, ADMIN_APP_NAME);
+    return cachedApp;
+  }
 
   const clientEmail =
     getRequiredServerEnv(
