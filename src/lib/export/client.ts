@@ -20,6 +20,15 @@ export async function descargarExportacion(uid: string, opciones: OpcionesExport
   const blob = await response.blob();
   if (auth.currentUser?.uid !== uid) throw new Error("La sesión cambió. No se ha iniciado la descarga.");
   const nombre = `${opciones.formato}_${opciones.desde}_${opciones.hasta}.csv`;
+  descargarBlobCSV(blob, nombre);
+  const contador = response.headers.get("X-Export-Record-Count");
+  const cantidad = contador === null ? NaN : Number(contador);
+  return { nombre, registros: Number.isInteger(cantidad) && cantidad >= 0 ? cantidad : null };
+}
+
+
+/** Download already authorized/report-scoped CSV data using the existing Safari-safe lifecycle. */
+export function descargarBlobCSV(blob: Blob, nombre: string) {
   const url = URL.createObjectURL(blob);
   const enlace = document.createElement("a");
   try {
@@ -30,7 +39,4 @@ export async function descargarExportacion(uid: string, opciones: OpcionesExport
     // Safari needs the object URL to remain valid while the download starts.
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }
-  const contador = response.headers.get("X-Export-Record-Count");
-  const cantidad = contador === null ? NaN : Number(contador);
-  return { nombre, registros: Number.isInteger(cantidad) && cantidad >= 0 ? cantidad : null };
 }

@@ -3,7 +3,7 @@ import { Timestamp, type Firestore, type Query, type QueryDocumentSnapshot, type
 import { COLECCIONES_EXPORTABLES, type OpcionesExportacion, type RegistroExportable } from "./types";
 
 /** Fetch each bounded query in pages; never truncate the financial export at a row limit. */
-async function leerPaginas(consulta: Query, transaction: Transaction): Promise<QueryDocumentSnapshot[]> {
+export async function leerPaginas(consulta: Query, transaction: Transaction): Promise<QueryDocumentSnapshot[]> {
   const documentos: QueryDocumentSnapshot[] = [];
   let cursor: QueryDocumentSnapshot | undefined;
   while (true) {

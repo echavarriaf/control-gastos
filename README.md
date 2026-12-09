@@ -145,6 +145,10 @@ Los avances requieren asignaciones explícitas de pagos existentes; confirma tam
 
 Los formularios financieros, filtros y planes de cuotas usan el mismo calendario morado: mes/año, Hoy, selección por teclado y entrada manual nativa. Alt + flecha abajo abre el calendario; Escape lo cierra y devuelve el foco. Los límites y campos obligatorios se conservan, y los selectores especializados de mes/período siguen separados. El calendario mantiene fechas locales `YYYY-MM-DD`; los formatos de persistencia y cálculos financieros no cambian.
 
+### Historial de arrastres
+
+El informe **Historial de arrastres** muestra excedentes (+) y déficits (−) generados por quincena, por separado de los arrastres entrantes/salientes reconstruidos por el cálculo vigente. Los sobrantes positivos no se transfieren como crédito. Se usan quincenas presupuestarias de comida/gas, no ciclos de cobro. Límites sin historia verificable aparecen como no disponibles; una estimación con límites actuales debe activarse y se presenta aparte. El historial se recalcula con movimientos actualmente conservados y no certifica una fotografía pasada ni una transferencia persistida independiente. El informe es de solo lectura y permite descargar CSV.
+
 ## Organización
 
 ```text
