@@ -6,15 +6,15 @@ Este archivo es la fuente autoritativa del estado de tareas. Última revisión: 
 
 - **Último baseline publicado:** TASK-009, implementación `b8fb7f9666c4fffaab1731aa162b2e3d17610c86`, cierre `6e378c8f7a67948a63b0c60af682dbaf3b67f68c` en `origin/test/ci-and-financial-e2e`; ambos pushes/hash remotos verificados el 2026-12-09.
 - **Modo continuo:** PAUSADO por instrucción explícita del usuario tras publicar los alcances autorizados. Solo cierre documental en curso; no iniciar TASK-010 ni otras implementaciones.
-- **Tarea actual:** TASK-009 COMPLETED en Git. Registro documental autorizado de optimización/TASK-013/INV-001 en `docs/workflow-task013-and-pause`, base `6e378c8`, sin cambios de aplicación.
+- **Tarea actual:** ninguna implementación en curso; TASK-009 COMPLETED en Git. Optimización y registro TASK-013/INV-001 publicados en `docs/workflow-task013-and-pause` mediante `14ca891463e0b52ae77d29ff0a4eade91719bad1`; cierre documental incluido en la autorización. TASK-010 no iniciada.
 - **Validación local:** TASK-009, 482 unitarias/38 archivos, 513 Firestore/20 archivos, 4 Chromium, typecheck/lint/build/artefactos/diff correctos. Evidencia reutilizada: código, configuración, dependencias y entorno relevante sin cambios. Validación documental separada; no repetir suites costosas por estos textos.
 - **CI alojada:** consulta única el 2026-12-09 para cierre TASK-009 `6e378c8`: [Financial validation, run2](https://github.com/echavarriaf/control-gastos/actions/runs/48331534232), `in_progress`, `conclusion: null`. Éxito NO VERIFICADO; no volver a consultar repetidamente. Revisar esa ejecución al reanudar si sigue sin resultado registrado.
 - **Backlog al reanudar:** TASK-010 → TASK-012 (resolver decisiones financieras antes de implementar) → TASK-013. INV-001 es investigación independiente, no bloqueo financiero inventado; su priorización se revisará al reanudar.
 - **Punto exacto de reanudación:** desde el último cierre de `docs/workflow-task013-and-pause`, comprobar Git y cualquier resultado alojado aún no verificado; TASK-010 sigue PLANNED, sin rama/implementación, dependencias TASK-008 y TASK-009 COMPLETED. Especificarla y validarla solo después de nueva instrucción de reanudar.
-- **Publicación Git:** TASK-009/cierre publicados; documentación y su cierre autorizados, a verificar en remoto antes de finalizar. No hay autorización Git para TASK-010/012/013/INV-001 futuros.
+- **Publicación Git:** TASK-009/cierre y documentación `14ca891` publicados y verificados; este seguimiento final usa la misma autorización. Sin publicaciones pendientes tras el cierre. No hay autorización Git para implementaciones futuras TASK-010/012/013/INV-001.
 - **Publicación Firebase:** TASK-009 y este registro NOT_REQUIRED. TASK-PUB-007 BLOCKED/PENDING_APPROVAL: transición y definitivo separados bajo docs/AUDIT-ROLLOUT.md, sin ventana iniciada, cambios ni autorizaciones nuevas. Firebase, Vercel, producción y main no publicados.
 - **Producción:** contrato v1 y actualización de clientes NO VERIFICADOS; auditoría obligatoria NO ACTIVADA/VERIFICADA. Último release Firebase registrado corresponde a TASK-011; no se repitió lectura productiva.
-- **Cambios locales:** exclusivamente documentación autorizada (AGENTS/TASKS/ROADMAP/CHANGELOG). Conservar árbol limpio al finalizar y mantener pausa.
+- **Entrega:** únicamente cierre documental de lo autorizado; comprobar árbol limpio y hashes remotos tras su push. Desarrollo PAUSADO, sin trabajo siguiente iniciado.
 
 ## Estados y operación
 
@@ -452,3 +452,9 @@ El usuario autoriza un commit/push documental separado (y su cierre) para optimi
 Una sola consulta al conector GitHub, `fetch_commit_workflow_runs`, repositorio `echavarriaf/control-gastos`, evento push, SHA `6e378c8f7a67948a63b0c60af682dbaf3b67f68c`: ejecución [48331534232](https://github.com/echavarriaf/control-gastos/actions/runs/48331534232), Financial validation, número2, estado `in_progress`, conclusión null. Publicación Git verificada y validación local preservada; **CI alojada todavía no acreditada como exitosa**. No se espera ni se repite polling. Este snapshot corresponde a ese SHA, no certifica ejecuciones posteriores de documentación ni producción. Punto de reanudación incluye revisar el resultado pendiente una vez y después especificar TASK-010, si el usuario reanuda.
 
 Validación del registro documental: 16 IDs/registros únicos (15 TASK y una INV), estados/índice consistentes, dependencias existentes/acíclicas, enlaces y anclas locales válidos. Diff limitado a los cuatro documentos autorizados; reglas, configuración productiva, código, dependencias y AUDIT-ROLLOUT idénticos al baseline publicado. Solo comprobaciones documentales/diff; se reutiliza la validación local completa de TASK-009 sin ejecutar suites redundantes.
+
+### Cierre del registro documental — 2026-12-09
+
+Commit `14ca891463e0b52ae77d29ff0a4eade91719bad1` (`docs: optimize workflow and register shared date picker`), solo AGENTS/TASKS/ROADMAP/CHANGELOG, publicado en `origin/docs/workflow-task013-and-pause` y hash remoto exacto confirmado. Registro completado; TASK-013 e INV-001 siguen PLANNED, no implementados. Cierre limitado a ese alcance bajo la misma aprobación; sin autorreferencia ni otra solicitud.
+
+Se preservan las validaciones locales de TASK-009 y el snapshot único de Actions en curso, sin afirmar CI exitosa ni repetir suites. Verificaciones documentales/diff completas y código/configuración/dependencias/reglas/rollout intactos. Tras publicar este seguimiento, comprobar ambos remotos y árbol limpio; mantener PAUSADO. Reanudación exacta: consultar resultado alojado pendiente y especificar TASK-010 desde esta rama, solo tras instrucción de reanudar. No Firebase, Vercel, producción ni merge a main.
