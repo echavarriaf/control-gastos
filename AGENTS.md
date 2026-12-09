@@ -848,7 +848,7 @@ After EVERY completed development change, feature, fix, or implementation step:
 4. confirm that the change is complete;
 5. inspect `git status`;
 6. summarize what changed;
-7. ask the user exactly once whether they want to upload the completed change to Git.
+7. ask exactly once for commit/push approval only if that exact scope is not already explicitly authorized; otherwise execute the approved publication automatically, including its completion record.
 
 Use wording similar to:
 
@@ -1027,7 +1027,7 @@ For relevant tasks, completion means:
 
 After all applicable validation passes, the final step before moving on is:
 
-**Ask the user whether they want the completed change committed and pushed to Git.**
+**Resolve Git publication: ask once if approval is missing; if explicitly authorized, automatically commit/push and verify the same-task completion record without another approval.**
 
 Do not consider the Git upload itself mandatory for task completion.
 
@@ -1043,13 +1043,13 @@ Savings goals, cash-flow projections, bank reconciliation, movement editing, per
 
 TASK-001 identified open issues in pending bank reservations, external pending payment reservations, push parity, fixed-payment reference validation, audit enforcement boundaries and full TypeScript validation. No production fixes were authorized by that documentation audit.
 
-Create a dedicated branch before new implementation work, based on the latest validated implementation and including all completed dependencies. Preserve backwards compatibility and the financial rules above. After EACH validated task, ask whether the user wants it committed and pushed; resolve publication decisions and pending completion-record updates before automatically continuing in continuous mode. Firebase publication requires its separate approval under section 22.
+Create a dedicated branch before new implementation work, based on the latest validated implementation and including all completed dependencies. Preserve backwards compatibility and the financial rules above. After EACH validated task, resolve Git approval once (reuse explicit approval for that exact scope and its completion record); verify publication and closure before continuing, and only while continuous mode is active. Firebase publication requires its separate approval under section 22.
 
 ## Mandatory persistent task management
 
 For every development session:
 
-1. Read AGENTS, [TASKS.md](TASKS.md), ROADMAP, README and CHANGELOG before starting work; inspect TASKS' summary, task record, status definitions and validation evidence.
+1. Consult AGENTS and [TASKS.md](TASKS.md) for the current instructions, summary, task record and evidence. Reuse verified context when unchanged; read only relevant sections/files in ROADMAP, README, CHANGELOG and the implementation. Recheck changed or uncertain evidence instead of rereading the entire repository.
 2. Inspect the current Git status, branch, latest commit and relevant upstream evidence. Preserve unrelated and previously validated local changes.
 3. Identify unfinished work and pending Git/Firebase publication. A `VALIDATED` task awaiting approval must not be reported as `COMPLETED` or silently abandoned.
 4. Verify dependencies. Normally they must be `COMPLETED`; an explicit user instruction can authorize a scoped task on a preserved `VALIDATED` dependency, with the exception recorded. A `READY` label alone does not satisfy dependencies.
@@ -1057,17 +1057,17 @@ For every development session:
 6. Set the current task to `IN_PROGRESS` when implementation begins. Use only the statuses defined in TASKS; record a concrete blocker or failed command when applicable.
 7. After implementation and required validation, update the task record and the summary. Use `VALIDATED` only when the acceptance criteria and checks are satisfied; use `COMPLETED` only after successful commit and push.
 8. Record exact validation commands/results, scope, remaining limitations and verified dates. Do not fabricate historical evidence, deployment results or passing checks. If required validation fails, use `VALIDATION_FAILED` and resolve/report it before claiming validation.
-9. Ask for explicit permission before committing and pushing, following section 38. A previous task's authorization does not authorize publishing a new task. Inspect the diff and include only the approved scope.
+9. Require explicit permission for the publication scope under section 38; once granted, automate add/commit/push and the same-task completion record without redundant approval. Another task needs its own authorization. Inspect the diff and include only the approved scope.
 10. Track Firebase independently with its task publication status and follow section 22: finish and validate first, verify resources/project, ask once and wait for explicit approval. Git publication is not Firebase authorization.
 11. Record the actual implementation hash, verified remote publication and COMPLETED status. User approval of a validated implementation also authorizes its completion-record commit/push, limited to that same task. Verify both publications; Firebase and merge to main remain independent.
 12. Identify the next eligible task from TASKS and verify its dependencies. In continuous mode, use ROADMAP, AGENTS, current repository evidence and existing business rules to specify a `PLANNED` task's technical requirements, scope, regression tests, acceptance criteria and validation. Mark it `READY` only when sufficiently defined; never invent material financial/business decisions.
-13. Follow the continuous development policy below. Once publication decisions are resolved and the working tree is ready, automatically start the next eligible task without requesting a separate implementation prompt. Keep tasks sequential; never implement several tasks in one patch or bypass per-task validation/publication approvals.
+13. Follow the continuous development policy below. Only when continuous mode remains active, publication decisions are resolved and the working tree is ready, automatically start the next eligible task without requesting a separate implementation prompt. Keep tasks sequential; never implement several tasks in one patch or bypass per-task validation/publication approvals.
 
-### Continuous development mode — enabled by the user
+### Continuous development mode — controlled by the user
 
 The user has authorized sequential backlog implementation, including technical specification of PLANNED tasks from existing requirements. This persistent authorization remains active across sessions until the user pauses, revokes or changes it. It authorizes implementation, not Git/Firebase publication, merges to main, production deployment, history rewriting or production-data changes.
 
-For each task: select it and verify dependencies; derive and record missing technical details from evidence; set `READY`; create a dedicated branch from the latest validated implementation containing completed dependencies; set `IN_PROGRESS`; inspect and implement the smallest correct change; run appropriate tests, full TypeScript validation, complete unit/emulator suites when applicable, ESLint, production build and diff checks; resolve introduced failures; update TASKS, ROADMAP, CHANGELOG and other relevant docs; set `VALIDATED`; report concisely in Spanish and request commit/push approval.
+For each task: select it and verify dependencies; derive and record missing technical details from evidence; set `READY`; create a dedicated branch from the latest validated implementation containing completed dependencies; set `IN_PROGRESS`; inspect and implement the smallest correct change; use focused tests while implementing, then complete all required validation before VALIDATED (full TypeScript, unit/emulator suites when applicable, ESLint, build and diff); reuse unchanged verified results under section 47 and repeat affected checks when necessary; resolve introduced failures; update TASKS, ROADMAP, CHANGELOG and other relevant docs; set `VALIDATED`; report concisely in Spanish and request only missing commit/push approval; execute an existing exact authorization without asking again.
 
 When Git publication is authorized, commit/push only the approved task, verify its remote hash, update TASKS to COMPLETED and publish the completion-record follow-up under the same authorization, limited to that task. Do not recursively record the follow-up commit itself. Continue when publication decisions are resolved and the working tree is ready.
 
@@ -1114,7 +1114,7 @@ Test the result.
 
 Preserve existing business rules unless the task explicitly changes them.
 
-After each completed and validated change, ask whether the user wants it committed and pushed to Git.
+After each validated change, ask once for missing Git approval or execute the exact publication already authorized, including its same-task completion record.
 
 ## Git completion-record policy — current user authorization
 
@@ -1135,3 +1135,15 @@ Canonical `firestore.rules` enforces the contract and denies client financial de
 `firestore.transition.rules` is a temporary rollout artifact, identical except for the enforcement gate. Run `npm run audit:rules:check` whenever rules change; test both transition/legacy and definitive adversarial suites. Never silently publish transition or final rules. Follow [docs/AUDIT-ROLLOUT.md](docs/AUDIT-ROLLOUT.md), with independent approvals for each Firebase phase, main integration and Vercel. Require a named owner/deadline before opening a transition window, and close it explicitly. Final activation requires verified compatible production and client-update evidence; version markers alone do not prove all financial flows.
 
 Track implementation validation, Git publication, production client update and enforcement activation separately in TASKS. Per the user's explicit TASK-007 instruction, TASK-PUB-007 owns the future integration/deployment/activation dependency and does not block TASK-008 once TASK-007's implementation is completed in Git. This exception permits subsequent development, never an unapproved deployment or indefinite unaudited production exception. No main merge, Vercel/Firebase publication or production-data writes are authorized by continuous mode.
+
+# 47. Efficient development and publication — permanent workflow
+
+- Explicit Git authorization covers automated add/commit/push and the same-task completion record. Verify remote hashes; do not ask again for an already approved scope or for individual Git commands. It does not authorize another implementation.
+- Inspect only files relevant to the current task. Reuse verified repository/documentation context; check Git and changed evidence before relying on it. Avoid repeated full reads and unrelated exploration.
+- Run focused tests during implementation. Before marking an implementation VALIDATED, finish all required checks and preserve their commands/results and relevant baseline in TASKS.
+- Do not repeat expensive suites when the validated code, configuration, dependencies and relevant environment remain unchanged. Record why previous evidence still applies. Repeat affected checks after changes, failures, uncertain/stale evidence or environment differences; broaden only as needed to meet required validation. Documentation-only edits need document/link/status/diff checks unless they affect executable behavior or invalidate other evidence.
+- Keep reports concise. Store permanent rules here, operational status/validation/publication in TASKS, strategic priorities in ROADMAP and brief milestones in CHANGELOG; link instead of duplicating implementation detail.
+- Never reduce security, financial integrity, or required test coverage to save resources. No skipped regressions, weakened assertions, relaxed schemas or hidden failures for efficiency.
+- Distinguish local validation, Git publication, hosted CI and production verification. Never claim hosted CI passed without checking the relevant SHA/run. Make a bounded status query at a useful point; do not repeatedly poll Actions. If unavailable or running, record that snapshot and a resume check.
+- Firebase (including transition/final audit rules), Vercel, production deployments and merge to main retain independent explicit approvals. Follow docs/AUDIT-ROLLOUT.md and preserve TASK-PUB-007's rollout requirements.
+- An explicit pause overrides automatic continuation. Finish only publications/work the user authorized before that pause; leave a clean tree and exact resume point in TASKS. Do not start the next task while paused.

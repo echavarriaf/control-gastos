@@ -134,3 +134,9 @@ Validación TASK-008: TypeScript0 tras preservar duplicados generados y regenera
 - Playwright como única dependencia de desarrollo nueva (sin actualizar las existentes); runner reproducible sobre Auth/Firestore locales y Next, con proyecto demo/loopback protegidos. Sin login de prueba ni cambios a cálculos/reglas de producción.
 - Cuatro recorridos de sesión/autorización/aislamiento, estados emisor-banco/externos, ahorro/recalibración y compra pendiente/posted/papelera; verifican fuentes, eventos y enlaces auditados, además de dinero visible. Nueve pruebas de guardas de aislamiento.
 - Observación exploratoria de cierre de sesión al abrir otra pestaña con emulador documentada para investigación separada; no se afirma cobertura multipestaña, OAuth/FCM reales ni CI alojada. Evidencia y validación completa en TASKS. TASK-PUB-007 conserva activación independiente pendiente.
+
+## 2026-12-09 — flujo optimizado y backlog registrado
+
+- Política permanente en AGENTS §47 y operación en TASKS: reutilización de contexto/evidencia sin cambios, validación completa requerida, publicaciones y cierres bajo la misma aprobación, consultas CI acotadas y autorizaciones de despliegue independientes.
+- TASK-013 P2/PLANNED registrada después de TASK-012; INV-001 separa la investigación multipestaña emulada, sin atribuir impacto productivo. Requisitos/evidencia enlazados en TASKS/ROADMAP, sin implementación.
+- Pausa explícita después de publicaciones autorizadas; punto de reanudación TASK-010. TASK-PUB-007 y AUDIT-ROLLOUT preservados.
