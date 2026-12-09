@@ -1,20 +1,20 @@
 # Registro operativo de desarrollo
 
-Este archivo es la fuente autoritativa del estado de tareas. Última revisión: **2026-12-08**. Los hallazgos y prioridades estratégicas viven en [ROADMAP.md](ROADMAP.md); las reglas permanentes y financieras en [AGENTS.md](AGENTS.md). El modo continuo autoriza implementación secuencial del backlog, manteniendo validación por tarea y aprobaciones independientes de publicación.
+Este archivo es la fuente autoritativa del estado de tareas. Última revisión: **2026-12-09**. Los hallazgos y prioridades estratégicas viven en [ROADMAP.md](ROADMAP.md); las reglas permanentes y financieras en [AGENTS.md](AGENTS.md). El modo continuo autoriza implementación secuencial del backlog, manteniendo validación por tarea y aprobaciones independientes de publicación.
 
 ## Estado actual
 
-- **Último baseline publicado:** TASK-007, implementación `2b4af71bc15d5993ba52638cf85919a0a6b918d1`, remoto `origin/feat/financial-audit-guarantees` verificado; TypeScript0, 459 unitarias/513 Firestore, ESLint/build/sincronización/diff correctos.
+- **Último baseline publicado:** TASK-008, implementación `7a31be615a235a8917a872358b62dcc9e9f13681`, remoto `origin/feat/pending-projected-card-amounts` verificado; TypeScript0, 473 unitarias/513 Firestore, ESLint/build/sincronización/diff correctos.
 - **Modo continuo:** ACTIVO. Git, main, Vercel y Firebase mantienen autorizaciones independientes; el usuario autoriza Git de TASK-007 y su cierre, no publicación de reglas.
-- **Tarea actual:** TASK-008, VALIDATED, rama `feat/pending-projected-card-amounts`, base `66f767f42486851f9eccba65d9427a12300c40b2` publicada/verificada. TASK-007 y cierre publicados con árbol limpio antes de crear rama; activación productiva separada en TASK-PUB-007.
-- **Última tarea validada:** TASK-008: 473 unitarias/37 archivos, 513 Firestore/20 archivos, TypeScript0, ESLint/build/sincronización/diff correctos. **Última completada en Git:** TASK-007; Git publicado no significa cliente desplegado ni auditoría obligatoria activa en producción.
+- **Tarea actual:** TASK-008, COMPLETED, rama `feat/pending-projected-card-amounts`, base `66f767f42486851f9eccba65d9427a12300c40b2` publicada/verificada. TASK-007 y cierre publicados con árbol limpio antes de crear rama; activación productiva separada en TASK-PUB-007.
+- **Última tarea validada:** TASK-008: 473 unitarias/37 archivos, 513 Firestore/20 archivos, TypeScript0, ESLint/build/sincronización/diff correctos. **Última completada en Git:** TASK-008; Git publicado no significa cliente desplegado ni auditoría obligatoria activa en producción.
 - **Próxima candidata:** TASK-009 tras publicar TASK-008. TASK-PUB-007 sigue bloqueada por integración/despliegue/activación y no se inicia por esta tarea.
 - **Tareas `BLOCKED`:** TASK-PUB-007, faltan autorizaciones/evidencia de integración a main, Vercel, actualización de clientes y activación. Dependencia de implementación TASK-007 satisfecha en Git.
-- **Publicación Git pendiente:** implementación y cierre de TASK-008 requieren autorización nueva. TASK-007 `2b4af71bc15d5993ba52638cf85919a0a6b918d1` y cierre `66f767f42486851f9eccba65d9427a12300c40b2` publicados/verificados.
+- **Publicación Git pendiente:** cierre de TASK-008 incluido en la autorización explícita; implementación ya publicada y verificada. TASK-007 `2b4af71bc15d5993ba52638cf85919a0a6b918d1` y cierre `66f767f42486851f9eccba65d9427a12300c40b2` publicados/verificados.
 - **Publicación Firebase pendiente:** transición y activación definitiva de TASK-007, PENDING_APPROVAL, coordinadas por TASK-PUB-007. Ninguna regla publicada en esta tarea; el usuario confirma no publicar todavía las definitivas.
 - **Clientes en producción:** contrato v1 NO VERIFICADO. `/api/version` y marcador HTML preparados; no acreditan despliegue ni todos los flujos.
 - **Auditoría obligatoria en producción:** NO ACTIVADA/VERIFICADA por TASK-007; último release verificado corresponde a TASK-011. Reglas transitorias tampoco publicadas por esta tarea.
-- **Cambios locales:** exclusivamente TASK-008: especificación y presentación/agregados de importes derivados. Sin escrituras financieras ni cambios de reglas.
+- **Cambios locales:** solo este cierre de TASK-008; registro TASK-012/reanudación preservado por separado para su propio commit autorizado. Sin escrituras financieras ni cambios de reglas.
 
 ## Estados y operación
 
@@ -60,7 +60,7 @@ No incrustar un hash futuro en su propio commit. Tras verificar el push, guardar
 | TASK-011 | Independent Credit Card Payment and Bank Settlement States | P1 | COMPLETED | Requisito del usuario, sin ID F nuevo | TASK-006 |
 | TASK-007 | Strengthen financial audit guarantees | P2 | COMPLETED | F-06 | TASK-011 |
 | TASK-PUB-007 | Coordinated production activation of mandatory financial audit | P2 | BLOCKED | F-06 (publicación, sin nuevo hallazgo) | TASK-007 |
-| TASK-008 | Display pending and projected card amounts | P2 | VALIDATED | F-07 | TASK-007 |
+| TASK-008 | Display pending and projected card amounts | P2 | COMPLETED | F-07 | TASK-007 |
 | TASK-009 | Continuous integration and end-to-end testing | P2 | PLANNED | F-09 | TASK-008 |
 | TASK-010 | One-click pending transaction confirmation | P3 | PLANNED | F-07 (mejora opcional P3 del mismo hallazgo) | TASK-008, TASK-009 |
 | TASK-MGMT-001 | Persistent development task management | P2 | COMPLETED | Gestión solicitada; sin ID F | Ninguna |
@@ -185,17 +185,17 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 
 ## TASK-008
 
-- **Título / prioridad / estado:** Display pending and projected card amounts / P2 / VALIDATED; implementación y validación local completas.
+- **Título / prioridad / estado:** Display pending and projected card amounts / P2 / COMPLETED; implementación validada y publicación Git verificada.
 - **Hallazgos / dependencias:** F-07 / TASK-007 COMPLETED, commit y cierre remotos verificados; TASK-011 incluida. TASK-PUB-007 no es dependencia de implementación.
 - **Objetivo:** mostrar compras pendientes, pagos pendientes de reconocimiento en tarjeta y deuda proyectada separados del saldo oficial, por tarjeta y agregado.
 - **Alcance:** agregador puro, conexión BudgetContent y CreditCardsView, regresiones de agregado/UI y documentación. Sin writes, persistencia, reglas, confirmación en un clic ni cambios de fórmula/consumo variable.
 - **Requisitos:** usar `comprasPendientes`, `pagosPendientes`, `saldoProyectado` existentes; sumar sus valores por tarjeta con redondeo a centavos, incluyendo la misma lista de tarjetas que los totales oficiales actuales. Deuda proyectada conserva el suelo0 existente por tarjeta y no compensa créditos de otra. Etiquetas explícitas: Compras pendientes; Pagos pendientes en tarjeta; Deuda proyectada. Pagos pendientes se refieren al emisor, no al retiro bancario (puede estar completado); pagos externos mantienen esa misma proyección del emisor, sin efecto bancario. Mostrar crédito a favor oficial como ahora, sin inventar crédito proyectado ni reglas nuevas. Carga/error no muestra cifras parciales como definitivas; pendientes/proyección visibles sin abrir detalles.
 - **Aceptación:** ceros/estado vacío; solo pendientes, solo contabilizadas, mezcla, legacy sin estado, múltiples/inactivas, redondeo y crédito/sobrepago; agregado coincide con suma de métricas por tarjeta. Fixture oficial100 + compra pendiente75 muestra100/75/175; al contabilizar muestra175/0/175. Pago pendiente del emisor se presenta como tal aunque el banco ya lo debitó. Carga/error oculta importes; no se añaden acciones ni writes y se conserva contrato v1/rollout separado.
 - **Validación requerida:** pruebas de agregado y UI, typecheck completo, unitarias, suite Firestore de ambas fases, lint, build, auditoría de artefactos y diff; resultados: `npm run typecheck -- --incremental false` 0; unitarias473/37 (+14), Firestore513/20 (sin reducción), ESLint/build/artefactos/diff correctos.
-- **Git:** rama `feat/pending-projected-card-amounts`, base `66f767f42486851f9eccba65d9427a12300c40b2`; sin commit de implementación. Árbol limpio al empezar.
+- **Git:** rama `feat/pending-projected-card-amounts`, base `66f767f42486851f9eccba65d9427a12300c40b2`; implementación `7a31be615a235a8917a872358b62dcc9e9f13681`, publicada en `origin/feat/pending-projected-card-amounts`; hash exacto verificado con `git ls-remote`. Árbol limpio al empezar.
 - **Firebase:** NOT_REQUIRED; no cambia recursos. La transición/activación pendiente de TASK-PUB-007 no se publica al subir esta tarea.
 - **Limitaciones:** deuda proyectada existente no expone crédito a favor futuro; la UI lo etiqueta como deuda y conserva crédito oficial aparte. TASK-010 sigue siendo la confirmación en un clic futura, no parte de este alcance.
-- **Fecha de validación:** 2026-12-08. **Finalización Git:** pendiente.
+- **Fecha de validación:** 2026-12-08, repetida el 2026-12-09. **Finalización Git:** 2026-12-09, push y hash remoto verificados.
 
 ## TASK-009
 
@@ -353,3 +353,9 @@ Evidencia: aggregate.ts suma todos los resúmenes existentes pero no sus tres im
 Typecheck inicial falló por recurrencia local de tres copias idénticas `.next/types/* 2.ts` (TS6200/TS2300/TS2428). Comparación byte a byte y hashes/mtime/ctime conservados en `/private/tmp/task008-next-duplicates-emhqzxtk/manifest.json`; se trasladaron únicamente las copias verificadas a ese respaldo, fuera del repositorio, antes de regenerar build. Repetición completa0 sin cambios de tsconfig, exclusiones o modo estricto. No se considera investigada/resuelta su causa. En la comprobación completa posterior se corrigió también un flag de expresión regular de un test nuevo incompatible con el target ES2017, sin cambiar el target ni la intención del test; la repetición completa pasó con0. No hay errores de código fuente pendientes.
 
 Cambios de producción limitados a agregación derivada y presentación/conexión de lectura. No se modifica persistencia, reglas, helpers de auditoría, fórmulas de banco/ventanas ni estados TASK-011. No hay publicación Firebase requerida por TASK-008; TASK-PUB-007 sigue BLOCKED/PENDING_APPROVAL y AUDIT-ROLLOUT.md es obligatorio antes de cualquier activación. No se hizo commit/push de TASK-008 ni deploy/main. Pruebas de UI son renderizado estático; no se verificó navegador ni producción. Próxima candidata de desarrollo: TASK-009 tras autorización y verificación Git de TASK-008.
+
+### Publicación Git TASK-008 — 2026-12-09
+
+Commit `7a31be615a235a8917a872358b62dcc9e9f13681` (`feat: display pending and projected card amounts`), nueve archivos exclusivos de TASK-008. Push a `origin/feat/pending-projected-card-amounts` correcto y `git ls-remote --heads origin feat/pending-projected-card-amounts` coincide exactamente. Registro TASK-012 separado antes del staging, con copia íntegra preservada; no se incluyó en este commit ni en este cierre. Autorización explícita del usuario incluye publicación de implementación y cierre.
+
+Revalidación previa completa el 2026-12-09: 17 pruebas focalizadas, 473 unitarias/37 archivos, 513 Firestore/20 archivos, TypeScript sin caché0 después del build, ESLint/build/artefactos/diff correctos. Sin modificación de código desde esa validación. Firebase NOT_REQUIRED para TASK-008; TASK-PUB-007 sigue BLOCKED/PENDING_APPROVAL. No hay merge a main, Vercel, cambios a datos productivos ni reglas publicadas. Este seguimiento limitado se publica bajo la misma aprobación, sin autorreferencia.
