@@ -261,7 +261,7 @@ Validación TASK-008: 473 unitarias, 513 Firestore, TypeScript0 sin caché tras 
 
 ## TASK-012 — Credit Card Installment Plans (P1)
 
-Registrada inicialmente como PLANNED; dependencias TASK-007/008/009/010/011 completadas en Git. El usuario aprobó D1A–D4A y autorizó la implementación, con fotografía inicial sin movimientos históricos ficticios, porciones parciales y asignaciones verificables. Implementación **VALIDATED localmente**, pendiente de aprobación Git; evidencia y publicación en [TASKS](TASKS.md#task-012); reglas aprobadas, arquitectura y límites en [TASK-012-DECISIONS](docs/TASK-012-DECISIONS.md).
+Registrada inicialmente como PLANNED; dependencias TASK-007/008/009/010/011 completadas en Git. El usuario aprobó D1A–D4A y autorizó la implementación, con fotografía inicial sin movimientos históricos ficticios, porciones parciales y asignaciones verificables. Implementación **COMPLETED en Git**, `cf75f7e`, remoto verificado; evidencia y publicación en [TASKS](TASKS.md#task-012); reglas aprobadas, arquitectura y límites en [TASK-012-DECISIONS](docs/TASK-012-DECISIONS.md).
 
 El modelo mantiene el principal dentro del saldo oficial existente y sustituye esa porción por cuotas en reservas/proyecciones sin duplicarla. Los borradores quedan fuera de los cálculos oficiales. La API servidor conserva auditoría v1, creación original y aislamiento; ambos artefactos de reglas siguen intactos. No se activa TASK-PUB-007 ni se autorizan Firebase/Vercel/main. Después de publicar y cerrar TASK-012, continúa TASK-013 → TASK-014; INV-001 sigue independiente.
 

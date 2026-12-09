@@ -4,11 +4,11 @@ Hitos comprobados mediante el historial Git y el árbol en `6dab6c7618cd1f701398
 
 El estado operativo y las publicaciones se consultan en [TASKS.md](TASKS.md). Este documento registra hitos; un resultado de validación no acredita por sí solo commit, push ni publicación Firebase.
 
-## Hito local validado — TASK-012
+## Hito Git — TASK-012 (`cf75f7e`)
 
 - Planes de cuotas con cuatro modelos, fotografía inicial de planes existentes, calendario del emisor y porciones de compras contabilizadas; asociación sin duplicar deuda ni fabricar pagos históricos.
 - Distribución de pagos explícita, cargos reales separados de estimaciones, anticipos/liquidación y correcciones auditados; reservas a cinco días y proyecciones sin duplicados. Disponible no verificado ante inconsistencias.
-- [Decisiones y contrato](docs/TASK-012-DECISIONS.md); [validación y estado Git](TASKS.md#task-012). Publicación Git y cierre autorizados, pendientes de verificación remota; sin cambios de reglas/dependencias ni despliegues. TASK-PUB-007 pendiente.
+- [Decisiones y contrato](docs/TASK-012-DECISIONS.md); [validación y estado Git](TASKS.md#task-012). Implementación publicada y hash remoto verificado; cierre documental bajo la misma autorización. CI alojada queued en consulta única; sin cambios de reglas/dependencias ni despliegues. TASK-PUB-007 pendiente.
 
 ## Hito documental — TASK-MGMT-001
 
