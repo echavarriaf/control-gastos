@@ -287,9 +287,9 @@ Límites: Google está emulado; no FCM/Safari/producción ni garantía multipest
 
 ## TASK-013 — Modern Shared Date Picker (P2)
 
-Implementación **VALIDATED localmente**, pendiente de autorización Git. `DateField` compartido sustituye los 18 puntos de fecha inspeccionados, incluidos inicio/fotografía/primer vencimiento y calendario de cuotas TASK-012. Entrada manual y restricciones nativas conservadas; calendario de344px, objetivos cercanos a44px, mes/año/Hoy, selección/fecha actual diferenciadas, teclado/foco/ARIA y portal en capa superior sin recortes. Ninguna dependencia nueva ni cambios a fórmulas, persistencia, reglas o períodos financieros.
+Implementación **COMPLETED en Git**, `319651d`, remoto verificado. `DateField` compartido sustituye los 18 puntos de fecha inspeccionados, incluidos inicio/fotografía/primer vencimiento y calendario de cuotas TASK-012. Entrada manual y restricciones nativas conservadas; calendario de344px, objetivos cercanos a44px, mes/año/Hoy, selección/fecha actual diferenciadas, teclado/foco/ARIA y portal en capa superior sin recortes. Ninguna dependencia nueva ni cambios a fórmulas, persistencia, reglas o períodos financieros.
 
-[Requisitos, validación y estado](TASKS.md#task-013). Chromium/Firefox/WebKit automatizados y móvil comprobados; Safari real y lectores de pantalla manuales no certificados. CI preparada para los tres motores, aún no ejecutada sobre TASK-013 sin publicar. Después de resolver Git/cierre, siguiente TASK-014; INV-001 y TASK-PUB-007 conservan su estado independiente.
+[Requisitos, validación y estado](TASKS.md#task-013). Chromium/Firefox/WebKit automatizados y móvil comprobados; Safari real y lectores de pantalla manuales no certificados. CI de TASK-013 in_progress en la consulta única de su SHA publicado; TASK-012 success verificado. Después de resolver Git/cierre, siguiente TASK-014; INV-001 y TASK-PUB-007 conservan su estado independiente.
 
 ## TASK-014 — Historical Biweekly Carry-Over Report (P2)
 
