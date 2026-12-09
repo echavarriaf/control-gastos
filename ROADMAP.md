@@ -303,7 +303,11 @@ Reutiliza el cálculo actual sin cambiarlo: comida/gas usan quincenas calendario
 
 ## TASK-016 — Authentication and Multi-Tab Session Reliability (P1)
 
-[Registro operativo](TASKS.md#task-016). Corrección de INV-001 validada con Firebase emulado en Chromium, Firefox y WebKit. Git pendiente de aprobación. La aceptación con OAuth real sigue siendo una condición para revisar la decisión NO-GO.
+[Registro operativo](TASKS.md#task-016). Corrección de INV-001 validada con Firebase emulado en Chromium, Firefox y WebKit. Implementación y cierre publicados y verificados. La aceptación con OAuth real sigue siendo una condición para revisar la decisión NO-GO.
+
+## TASK-017 — Isolated Staging Environment and User Acceptance Testing (P1)
+
+[Diseño recomendado y autorizaciones](docs/STAGING-UAT.md). Priorizar staging sintético con Google OAuth real, Firestore transitorio y Safari real en Mac y iPhone. Preparación externa pendiente de aprobación.
 
 ## TASK-010 — contabilización directa de pendientes
 

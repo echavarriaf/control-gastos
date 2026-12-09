@@ -4,17 +4,17 @@ Este archivo es la fuente autoritativa del estado de tareas. Última revisión: 
 
 ## Estado actual
 
-- **Último baseline publicado:** TASK-016, implementación `5b2e3c00e02885de6183823a3e6820d603ea032f` verificada en `origin/fix/auth-multitab-session-reliability`. Cierre documental incluido en la autorización.
+- **Último baseline publicado:** TASK-016, implementación `5b2e3c00e02885de6183823a3e6820d603ea032f` verificada en `origin/fix/auth-multitab-session-reliability`. Cierre documental `2909db7662d331cc5f2d78a730e5898fc8bb22f2` publicado y verificado.
 - **Modo continuo:** ACTIVO, reanudado explícitamente por el usuario para continuar secuencialmente desde TASK-010. No autoriza Git, Firebase, Vercel, producción ni main de tareas nuevas.
-- **Tarea actual:** TASK-016 COMPLETED en `fix/auth-multitab-session-reliability`. TASK-015 COMPLETED y producción NO-GO.
+- **Tarea actual:** TASK-017 P1 PLANNED. Diseño listo para revisión en `docs/isolated-staging-acceptance`. Producción NO-GO.
 - **Validación local:** TASK-013: 554 unitarias/43 archivos; E2E completo 17/17 (11 Chromium, 3 Firefox, 3 WebKit), seguido de9/9 casos afectados de calendario tras ajustar objetivos táctiles/capturas. Lint, build y typecheck sin caché después del build correctos. Reutilizadas 536 Firestore vigentes de TASK-012: reglas, dominio, persistencia y servidor sin cambios; no se repiten suites ajenas al cambio de presentación.
 - **CI alojada:** consulta única autorizada: TASK-012 `cf75f7e`, [run5](https://github.com/echavarriaf/control-gastos/actions/runs/48355012826) completed/success; TASK-013 `319651d282e6e4a6548b146b116fedd2f483a7e1`, [run6](https://github.com/echavarriaf/control-gastos/actions/runs/48364191576) completed/success, verificado al reanudar TASK-014. [CI de TASK-014](https://github.com/echavarriaf/control-gastos/actions/runs/48400097142) en progreso al cierre de la evaluación. [CI TASK-016](https://github.com/echavarriaf/control-gastos/actions/runs/48403026977) en progreso en la consulta única del SHA de implementación.
 - **Secuencia:** TASK-010 → TASK-012 → TASK-013 → TASK-014. TASK-014 está COMPLETED en Git; INV-001 es investigación independiente.
-- **Siguiente paso:** aceptación multipestaña con OAuth real en entorno aislado.
+- **Siguiente paso:** revisar y autorizar el plan de staging. INV-001 resuelta técnicamente con Firebase emulado y pendiente de OAuth real.
 - **Publicación Git:** Implementación/cierre TASK-013 publicados/verificados. TASK-014 publicada y SHA remoto verificado.
 - **Publicación Firebase:** TASK-013 y TASK-014 NOT_REQUIRED: sin cambios en reglas, índices o configuración Firebase. TASK-PUB-007 BLOCKED/PENDING_APPROVAL: transición y definitivo separados bajo docs/AUDIT-ROLLOUT.md, sin ventana iniciada, cambios ni autorizaciones nuevas. Firebase, Vercel, producción y main no publicados.
 - **Producción:** contrato v1 y actualización de clientes NO VERIFICADOS; auditoría obligatoria NO ACTIVADA/VERIFICADA. Último release Firebase registrado corresponde a TASK-011; no se repitió lectura productiva.
-- **Cambios locales:** validación de TASK-016 reutilizada en el cierre.
+- **Cambios locales:** registro y diseño TASK-017.
 
 ## Estados y operación
 
@@ -72,7 +72,8 @@ No incrustar un hash futuro en su propio commit. Tras verificar el push, guardar
 | TASK-014 | Historical Biweekly Carry-Over Report | P2 | COMPLETED | Requisito del usuario, sin nuevo ID F | TASK-013, TASK-009 |
 | TASK-015 | Release Candidate and Production Readiness | P1 | COMPLETED | Evaluación solicitada; NO-GO | TASK-014 |
 | TASK-016 | Authentication and Multi-Tab Session Reliability | P1 | COMPLETED | INV-001 | TASK-015, TASK-014 |
-| INV-001 | Investigate multi-tab logout observed in emulator | P2 | PLANNED | Observación de TASK-009; producción no comprobada | TASK-009 |
+| TASK-017 | Isolated Staging Environment and User Acceptance Testing | P1 | PLANNED | Aceptación OAuth real y de lanzamiento | TASK-015, TASK-016 |
+| INV-001 | Investigate multi-tab logout observed in emulator | P2 | COMPLETED | Corrección emulada en TASK-016; aceptación OAuth en TASK-017 | TASK-009 |
 | TASK-MGMT-001 | Persistent development task management | P2 | COMPLETED | Gestión solicitada; sin ID F | Ninguna |
 
 La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no un nuevo hallazgo del roadmap. F-08 (deuda técnica) y F-10 (verificación de despliegues) permanecen en el roadmap sin una tarea de implementación asignada; no se crean IDs financieros nuevos.
@@ -303,15 +304,17 @@ La prioridad P2 de TASK-MGMT-001 es una clasificación operativa documental, no 
 - **Validación:** 579 unitarias, E2E 25/25 (15 Chromium, 5 Firefox, 5 WebKit), lint, build, TypeScript sin caché y diff correctos. Seis ejecuciones de las nuevas regresiones cubren recarga, cambio de foco/cierre, renovación, aprobación, borrador, salida global y cambio de cuenta. Una colisión de creación devuelve already-exists y el SDK resuelve mediante reintento, sin duplicar solicitudes. Se reutilizan 536 pruebas de reglas porque los artefactos permanecen idénticos. Producción y OAuth real pendientes; pruebas emuladas con usuarios sintéticos.
 - **Publicación:** Implementación `5b2e3c00e02885de6183823a3e6820d603ea032f` publicada y SHA remoto verificado; cierre bajo la misma autorización. Firebase NOT_REQUIRED. [CI Financial validation](https://github.com/echavarriaf/control-gastos/actions/runs/48403026977) in_progress, sin conclusión en la consulta única. Se reutilizó la validación local vigente. Producción NO-GO. TASK-PUB-007 conserva el procedimiento de activación.
 
+## TASK-017
+
+- **P1 / PLANNED.** [Diseño de staging y UAT](docs/STAGING-UAT.md) desde el cierre de TASK-016 publicado y verificado.
+- **Objetivo:** ejecutar las listas de aceptación TASK-015 y TASK-016 en Mac y iPhone con OAuth Google real y Firestore transitorio, incluyendo compatibilidad legacy/v1, con datos sintéticos y servicios gratuitos.
+- **Estado:** recomendados Firebase Spark y Vercel Hobby separados. Pendientes autorización de Git, creación de recursos, publicación Firebase y despliegue Vercel, cada uno en su alcance. Producción permanece NO-GO; TASK-PUB-007 pendiente.
+
 ## INV-001
 
 - **Resultado en TASK-015:** pérdida de sesión y de borrador reproducida en 3/4 intentos en Chromium emulado, con y sin reloj fijo. Validación con OAuth real requerida para aprobar la salida. Causa identificada y corrección validada en emulador por TASK-016. Impacto productivo y aceptación con OAuth real pendientes. [Reproducción](docs/RELEASE-READINESS.md#reproducción-de-inv-001).
 
-- **Título / prioridad / estado:** Investigate multi-tab logout observed in emulator / P2 operativa / PLANNED; investigación independiente registrada por solicitud del usuario, sin corrección implementada.
-- **Dependencia / evidencia:** TASK-009 COMPLETED aporta harness; reproducción, snapshot y posibles causas en [ROADMAP](ROADMAP.md#observación-de-sesión-en-varias-pestañas--entorno-e2e-task-009). Solo observado con Auth emulado; impacto productivo NO DEMOSTRADO.
-- **Objetivo / alcance:** reproducir de forma controlada dos pestañas del mismo contexto, aislar reloj fijo/emulador/persistencia del SDK y distinguir cierre de sesión de recarga/HMR/cambios de autorización. Revisar inicialización de Auth y persistencia explícita solo con evidencia. Preservar autorización/solicitud de acceso y no crear bypass ni relajar reglas.
-- **Aceptación / validación:** registrar matriz reproducible y causa respaldada por datos; comparar con/sin reloj y contextos, recarga y eventos de almacenamiento. Reproducción en producción solo con entorno/cuenta de prueba y permisos apropiados; no inferir afectación real desde el emulador. Proponer corrección acotada y regresión si se confirma; cualquier implementación posterior requiere su validación y aprobación Git. No convertir una hipótesis en cambio de autenticación.
-- **Programación / Git / Firebase:** priorización pendiente al reanudar; no interrumpe tareas ni bloquea TASK-012 por suposición. Sin rama/implementación. Firebase NOT_REQUIRED para registro/investigación local; publicación y datos reales mantienen autorizaciones independientes. No iniciada, sin finalización.
+- **Cierre técnico:** resuelta en Firebase emulado por TASK-016, implementación publicada en `5b2e3c0`. Los casos de navegador verificaron borrador, recarga, renovación, salida global e aislamiento entre cuentas. La aceptación con OAuth real queda abierta y se verifica en TASK-017. No se ha comprobado el impacto productivo.
 
 ## TASK-MGMT-001
 
