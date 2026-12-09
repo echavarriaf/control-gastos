@@ -1,5 +1,7 @@
 "use client";
 
+import { DateField } from "@/components/ui/DateField";
+
 import {
   Banknote,
   LoaderCircle,
@@ -436,8 +438,7 @@ export function ManualDepositModal({
                 Fecha recibida
               </span>
 
-              <input
-                type="date"
+              <DateField
                 value={
                   fecha
                 }
@@ -445,9 +446,7 @@ export function ManualDepositModal({
                   event,
                 ) =>
                   setFecha(
-                    event
-                      .target
-                      .value,
+                    event,
                   )
                 }
                 disabled={

@@ -1,4 +1,5 @@
 import React from "react";
+import { DateField } from "@/components/ui/DateField";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Movimiento, TarjetaCredito } from "@/lib/budget/types";
 
@@ -64,7 +65,7 @@ function field(id: string) { return find(element => element.props.id === id); }
 function change(id: string, value: string) {
   const handler = field(id).props.onChange;
   if (typeof handler !== "function") throw new Error("Missing change handler");
-  handler({ target: { value } });
+  handler(field(id).type === DateField ? value : { target: { value } });
 }
 async function submit() {
   const handler = find(element => element.type === "form").props.onSubmit;

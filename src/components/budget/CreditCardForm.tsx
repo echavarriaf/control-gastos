@@ -1,5 +1,7 @@
 "use client";
 
+import { DateField } from "@/components/ui/DateField";
+
 import {
   ArrowLeft,
   CreditCard,
@@ -268,8 +270,7 @@ function CreditCardForm({
           label="Fecha del saldo"
           helper="Punto de partida para calcular el saldo futuro."
         >
-          <input
-            type="date"
+          <DateField
             value={
               formulario
                 .fechaSaldoInicial
@@ -278,7 +279,7 @@ function CreditCardForm({
               actualizarCampo(
                 setFormulario,
                 "fechaSaldoInicial",
-                event.target.value,
+                event,
               )
             }
             disabled={guardando}

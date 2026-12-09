@@ -1,5 +1,7 @@
 "use client";
 
+import { DateField } from "@/components/ui/DateField";
+
 import {
   CalendarDays,
   CreditCard,
@@ -372,11 +374,10 @@ export function FixedPaymentModal({
             )}
 
             <Field id="pago-fijo-fecha" label="Fecha" icon={CalendarDays}>
-              <input
+              <DateField
                 id="pago-fijo-fecha"
-                type="date"
                 value={fecha}
-                onChange={(event) => setFecha(event.target.value)}
+                onChange={(event) => setFecha(event)}
                 disabled={guardando}
                 className={inputClassName}
               />

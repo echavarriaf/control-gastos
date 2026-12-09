@@ -1,4 +1,5 @@
 import React from "react";
+import { DateField } from "@/components/ui/DateField";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const hooks = vi.hoisted(() => ({ states: [] as unknown[], cursor: 0, uid: "owner" as string | null, descargar: vi.fn() }));
 vi.mock("react", async importOriginal => ({
@@ -42,7 +43,7 @@ beforeEach(() => {
 });
 describe("CSV export form", () => {
   it("defaults to the selected full calendar month and submits summary selection", async () => {
-    const dates = walk(render()).filter(element => element.props.type === "date");
+    const dates = walk(render()).filter(element => element.type === DateField);
     expect(dates.map(element => element.props.value)).toEqual(["2026-11-01", "2026-11-30"]);
     const select = walk(render()).find(element => element.type === "select")?.props.onChange;
     if (typeof select !== "function") throw new Error("Missing format selector");
@@ -52,7 +53,7 @@ describe("CSV export form", () => {
     expect(content(render())).toContain("Descarga iniciada: export.csv (4 registros de origen)");
   });
   it("uses the leap month's actual final day", () => {
-    expect(walk(render("2024-02")).filter(element => element.props.type === "date").map(element => element.props.value)).toEqual(["2024-02-01", "2024-02-29"]);
+    expect(walk(render("2024-02")).filter(element => element.type === DateField).map(element => element.props.value)).toEqual(["2024-02-01", "2024-02-29"]);
   });
   it("disables fields while downloading and exposes server failures", async () => {
     let rechazar: (error: Error) => void = () => {};

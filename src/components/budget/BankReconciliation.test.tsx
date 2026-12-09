@@ -1,4 +1,5 @@
 import React from "react";
+import { DateField } from "@/components/ui/DateField";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MovimientoCuentaGastos } from "@/lib/budget/expense-account";
 
@@ -29,14 +30,14 @@ const salida: MovimientoCuentaGastos = { id: "manual:1", tipo: "movimiento_manua
 let props: Parameters<typeof BankReconciliation>[0];
 function render() { hooks.index = 0; return BankReconciliation(props); }
 function field(type: string) {
-  const result = walk(render()).find(element => element.type === "input" && element.props.type === type);
+  const result = walk(render()).find(element => (type === "date" ? element.type === DateField : element.type === "input" && element.props.type === type));
   if (!result) throw new Error(`Missing ${type}`);
   return result;
 }
 function change(type: string, value: Record<string, unknown>) {
   const handler = field(type).props.onChange;
   if (typeof handler !== "function") throw new Error("Missing input handler");
-  handler({ target: value });
+  handler(type === "date" ? value.value : { target: value });
 }
 beforeEach(() => {
   hooks.states = [];

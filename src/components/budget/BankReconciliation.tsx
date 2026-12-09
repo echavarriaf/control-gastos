@@ -1,5 +1,7 @@
 "use client";
 
+import { DateField } from "@/components/ui/DateField";
+
 import { useState } from "react";
 import type { MovimientoCuentaGastos } from "@/lib/budget/expense-account";
 import { claveRevisionMovimiento, conciliarCuenta } from "@/lib/budget/reconciliation";
@@ -49,8 +51,8 @@ export function BankReconciliation({ movimientos, fechaSaldoInicial, cargando, e
               onChange={event => setSaldo(event.target.value)} placeholder="0.00" className={campo} />
           </label>
           <label className="text-xs font-bold text-slate-700">Fecha del saldo
-            <input type="date" min={fechaSaldoInicial} max={fechaInputLocal()} value={fecha} disabled={cargando || Boolean(errorDatos)}
-              onChange={event => setFecha(event.target.value)} className={campo} />
+            <DateField min={fechaSaldoInicial} max={fechaInputLocal()} value={fecha} disabled={cargando || Boolean(errorDatos)}
+              onChange={event => setFecha(event)} className={campo} />
           </label>
         </div>
         {cargando && <p role="status" className="text-xs text-slate-600">Cargando movimientos para comparar…</p>}

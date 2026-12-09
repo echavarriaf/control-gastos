@@ -1,5 +1,7 @@
 "use client";
 
+import { DateField } from "@/components/ui/DateField";
+
 import {
   ArrowDownCircle,
   ArrowUpCircle,
@@ -788,11 +790,10 @@ export function VariableMovementForm({
                     Fecha
                   </label>
 
-                  <input
+                  <DateField
                     id="movimiento-fecha"
-                    type="date"
                     value={fecha}
-                    onChange={(event) => setFecha(event.target.value)}
+                    onChange={(event) => setFecha(event)}
                     disabled={guardando}
                     className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm font-bold text-slate-800 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60"
                   />
@@ -1058,8 +1059,8 @@ export function VariableMovementForm({
                   </select>
                   {estadoBanco === "completado" && <>
                     <label htmlFor="movimiento-fecha-banco" className="block text-xs font-black text-slate-700">Fecha del retiro bancario</label>
-                    <input id="movimiento-fecha-banco" type="date" required value={fechaLiquidacionBanco || fecha}
-                      disabled={guardando} onChange={event => setFechaLiquidacionBanco(event.target.value)}
+                    <DateField id="movimiento-fecha-banco" required value={fechaLiquidacionBanco || fecha}
+                      disabled={guardando} onChange={event => setFechaLiquidacionBanco(event)}
                       className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm font-bold" />
                   </>}
                   <p className="text-[11px] text-slate-500">{origenFondos === "cuenta_externa"

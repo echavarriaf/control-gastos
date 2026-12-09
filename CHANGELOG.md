@@ -4,6 +4,11 @@ Hitos comprobados mediante el historial Git y el árbol en `6dab6c7618cd1f701398
 
 El estado operativo y las publicaciones se consultan en [TASKS.md](TASKS.md). Este documento registra hitos; un resultado de validación no acredita por sí solo commit, push ni publicación Firebase.
 
+## Hito local validado — TASK-013
+
+- Calendario compartido en formularios financieros, filtros y planes de cuotas, con mes/año/Hoy, entrada manual, foco/teclado y presentación adaptable. Fechas locales, restricciones y persistencia financiera conservadas.
+- Cobertura de calendario en Chromium/Firefox/WebKit y viewport móvil; CI ampliada a esos motores. [Estado y evidencia](TASKS.md#task-013), publicación Git y cierre autorizados, pendientes de verificación; sin despliegues. TASK-PUB-007 pendiente.
+
 ## Hito Git — TASK-012 (`cf75f7e`)
 
 - Planes de cuotas con cuatro modelos, fotografía inicial de planes existentes, calendario del emisor y porciones de compras contabilizadas; asociación sin duplicar deuda ni fabricar pagos históricos.

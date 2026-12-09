@@ -141,6 +141,10 @@ La sección **Planes de cuotas** en Tarjetas permite simular y registrar calenda
 
 Los avances requieren asignaciones explícitas de pagos existentes; confirma también su distribución cuando no se aplique nada a un plan, sin suponer que el remanente pagó deuda ordinaria. El banco conserva su estado independiente. Registra los cargos reales una vez en Movimientos y vincúlalos antes de asignarles pagos. Correcciones, anticipos y liquidación usan datos confirmados del emisor. Si faltan referencias o el principal no concuerda con el saldo oficial, el disponible y la proyección requieren conciliación. [Reglas y contrato de TASK-012](docs/TASK-012-DECISIONS.md).
 
+### Selector de fechas compartido
+
+Los formularios financieros, filtros y planes de cuotas usan el mismo calendario morado: mes/año, Hoy, selección por teclado y entrada manual nativa. Alt + flecha abajo abre el calendario; Escape lo cierra y devuelve el foco. Los límites y campos obligatorios se conservan, y los selectores especializados de mes/período siguen separados. El calendario mantiene fechas locales `YYYY-MM-DD`; los formatos de persistencia y cálculos financieros no cambian.
+
 ## Organización
 
 ```text
@@ -206,7 +210,7 @@ La comprobación reutiliza la fecha calendario para la parte anterior a `T` y va
 | `npm run test:watch` | Pruebas unitarias en modo observación. |
 | `npm run test:rules` | Arranca el emulador, prueba reglas y consistencia transaccional de la cuenta, y lo detiene. |
 | `npm run test:all` | Ejecuta pruebas unitarias y de reglas. |
-| `npm run test:e2e` | Chromium contra la aplicación y Auth/Firestore emulados con datos sintéticos. |
+| `npm run test:e2e` | Regresiones Chromium y calendario en Chromium/Firefox/WebKit contra Auth/Firestore emulados con datos sintéticos. |
 | `npm run build` | Compila y comprueba tipos para producción. |
 | `npm run start` | Sirve el build de producción. |
 
@@ -222,16 +226,18 @@ Hay excepciones locales documentadas a `react-hooks/set-state-in-effect` en carg
 
 ### CI y pruebas de navegador (TASK-009)
 
-[El workflow](.github/workflows/ci.yml) valida pushes y pull requests con Node22/Java21: instalación desde lockfile, checker de reglas, lint, unitarias, emulador de ambas fases de auditoría, build, TypeScript completo después del build y E2E Chromium. No tiene credenciales de producción ni pasos de publicación. La ejecución alojada solo puede comprobarse después de subir el workflow; passing local no acredita GitHub Actions ni producción.
+[El workflow](.github/workflows/ci.yml) valida pushes y pull requests con Node22/Java21: instalación desde lockfile, checker de reglas, lint, unitarias, emulador de ambas fases de auditoría, build, TypeScript completo después del build y E2E Chromium más calendario en Firefox/WebKit. No tiene credenciales de producción ni pasos de publicación. La ejecución alojada solo puede comprobarse después de subir el workflow; passing local no acredita GitHub Actions ni producción.
 
 Para ejecutar el navegador localmente, con Java21 y los puertos libres:
 
 ```bash
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm run test:e2e
 ```
 
-El runner fija `demo-presupuesto-e2e`, Auth en `127.0.0.1:9099`, Firestore en `127.0.0.1:8085`, hub4405, logging4505 y Next dev en `127.0.0.1:3100`; no reutiliza servidores existentes. Arranca y detiene los servicios mediante `firebase.e2e.json`, sin importar ni exportar datos. No ejecutarlo junto a build, otro Next del mismo directorio o las suites de reglas: comparten artefactos Next o puertos auxiliares. La primera instalación/build puede necesitar red para Chromium/JAR/fuentes de Google. No requiere copiar credenciales Admin: el runner sustituye configuración Firebase, vacía claves Admin/FCM/cron y activa solo los emuladores. El código rechaza producción, proyectos distintos del demo y endpoints Admin distintos de estos puertos locales. No hay login ni autorización de prueba incorporados en la UI: se usa el popup Google del emulador y el flujo habitual de solicitud/allowedUsers. Las escrituras financieras usan reglas definitivas y helpers reales; los datos iniciales Admin son fixtures sintéticos, sin atribuirles auditoría retrospectiva.
+El runner fija `demo-presupuesto-e2e`, Auth en `127.0.0.1:9099`, Firestore en `127.0.0.1:8085`, hub4405, logging4505 y Next dev en `127.0.0.1:3100`; no reutiliza servidores existentes. Arranca y detiene los servicios mediante `firebase.e2e.json`, sin importar ni exportar datos. No ejecutarlo junto a build, otro Next del mismo directorio o las suites de reglas: comparten artefactos Next o puertos auxiliares. La primera instalación/build puede necesitar red para navegadores/JAR/fuentes de Google. No requiere copiar credenciales Admin: el runner sustituye configuración Firebase, vacía claves Admin/FCM/cron y activa solo los emuladores. El código rechaza producción, proyectos distintos del demo y endpoints Admin distintos de estos puertos locales. No hay login ni autorización de prueba incorporados en la UI: se usa el popup Google del emulador y el flujo habitual de solicitud/allowedUsers. Las escrituras financieras usan reglas definitivas y helpers reales; los datos iniciales Admin son fixtures sintéticos, sin atribuirles auditoría retrospectiva.
+
+Para ejecutar solo el calendario: `npm run test:e2e -- shared-date-picker.spec.ts` (opcional `--project=chromium`). Se reenvían los argumentos a Playwright manteniendo el bloqueo a emuladores demo. CI instala los tres motores con `--with-deps`. En macOS, Firefox usa datos temporales aislados del perfil personal. WebKit automatizado no acredita Safari real.
 
 Los recorridos comprueban sesión persistente y acceso cruzado, estados pendientes/contabilizados, emisor y banco independientes, externos, reservas/disponible, ahorro, recalibración y papelera/restauración, con documentos/eventos/enlaces verificados. No prueban OAuth Google real, FCM real, Safari ni despliegues productivos. La sesión en varias pestañas tiene una observación emulada pendiente de investigación documentada en ROADMAP; no está acreditada por estos cuatro recorridos. El selector emulado bloquea únicamente sus CDN opcionales de presentación; no simula respuestas de Auth, Firestore o API financiera. Informes/trazas/capturas de fallo quedan en `playwright-report/` y `test-results/`, fuera de Git y del lint de fuentes; CI los conserva siete días en fallos. [Configuración Playwright](playwright.config.ts) y [conexión a Auth emulado](https://firebase.google.com/docs/emulator-suite/connect_auth).
 

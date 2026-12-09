@@ -1,5 +1,7 @@
 "use client";
 
+import { DateField } from "@/components/ui/DateField";
+
 import {
   FormEvent,
   useEffect,
@@ -321,12 +323,11 @@ export default function IncomeReceiptModal({
               Fecha recibida
             </span>
 
-            <input
-              type="date"
+            <DateField
               value={fechaRecibida}
               onChange={(event) =>
                 setFechaRecibida(
-                  event.target.value,
+                  event,
                 )
               }
               disabled={guardando}

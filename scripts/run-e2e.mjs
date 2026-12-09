@@ -19,8 +19,11 @@ const env = { ...process.env,
   GOOGLE_APPLICATION_CREDENTIALS: "",
   CRON_SECRET: "",
 };
+// Forward focused Playwright arguments with shell-safe quoting; no arguments still runs the full configured suite.
+const quote = value => "'" + value.replaceAll("'", "'\"'\"'") + "'";
+const command = "playwright test" + process.argv.slice(2).map(value => " " + quote(value)).join("");
 const child = spawn("node_modules/.bin/firebase", ["emulators:exec", "--config", "firebase.e2e.json",
-  "--project", "demo-presupuesto-e2e", "--only", "auth,firestore", "playwright test"], { env, stdio: "inherit" });
+  "--project", "demo-presupuesto-e2e", "--only", "auth,firestore", command], { env, stdio: "inherit" });
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => child.kill(signal));
 child.on("error", error => { console.error(error.message); process.exitCode = 1; });
 child.on("exit", code => { process.exitCode = code ?? 1; });

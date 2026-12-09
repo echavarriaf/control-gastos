@@ -1,5 +1,7 @@
 "use client";
 
+import { DateField } from "@/components/ui/DateField";
+
 import {
   CalendarDays,
   DollarSign,
@@ -320,12 +322,11 @@ export function IncomeSettingsModal({
             <div className="relative mt-2">
               <CalendarDays className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
 
-              <input
-                type="date"
+              <DateField
                 value={fechaAncla}
                 onChange={(event) =>
                   setFechaAncla(
-                    event.target.value,
+                    event,
                   )
                 }
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm font-bold text-slate-900 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"

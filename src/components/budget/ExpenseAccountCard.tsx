@@ -1,5 +1,7 @@
 "use client";
 
+import { DateField } from "@/components/ui/DateField";
+
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -950,14 +952,13 @@ export function ExpenseAccountCard({
                       Fecha
                     </label>
 
-                    <input
+                    <DateField
                       id="expense-account-movement-date"
-                      type="date"
                       min={account.cuenta.fechaSaldoInicial}
                       max={fechaHoyISO()}
                       value={fechaMovimiento}
                       onChange={(event) =>
-                        setFechaMovimiento(event.target.value)
+                        setFechaMovimiento(event)
                       }
                       disabled={
                         account.guardandoMovimientoManual ||
@@ -1701,12 +1702,11 @@ export function ExpenseAccountCard({
                       Fecha del saldo
                     </label>
 
-                    <input
+                    <DateField
                       id="expense-account-date"
-                      type="date"
                       value={fechaSaldoInicial}
                       onChange={(event) =>
-                        setFechaSaldoInicial(event.target.value)
+                        setFechaSaldoInicial(event)
                       }
                       disabled={account.guardando}
                       className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 disabled:opacity-60"

@@ -1,5 +1,7 @@
 "use client";
 
+import { DateField } from "@/components/ui/DateField";
+
 import { useState, type FormEvent } from "react";
 import type { SavingsGoalsController } from "@/hooks/useSavingsGoals";
 import type { MetaAhorro } from "@/lib/budget/savings-goals";
@@ -68,7 +70,7 @@ function EditorMeta({ meta, ahorros, onCerrar }: { meta: MetaAhorro | null; ahor
     <label className="block text-xs font-bold text-slate-700">Objetivo en dólares
       <input type="number" required min="0.01" max="1000000" step="0.01" inputMode="decimal" value={objetivo} onChange={event => setObjetivo(event.target.value)} disabled={guardando} className={campo} /></label>
     <label className="block text-xs font-bold text-slate-700">Fecha objetivo (opcional)
-      <input type="date" value={fecha} onChange={event => setFecha(event.target.value)} disabled={guardando} className={campo} /></label>
+      <DateField value={fecha} onChange={event => setFecha(event)} disabled={guardando} className={campo} /></label>
     <label className="block text-xs font-bold text-slate-700">Notas (opcional)
       <textarea maxLength={500} value={notas} onChange={event => setNotas(event.target.value)} disabled={guardando} className={campo} /></label>
     <div className="flex flex-wrap gap-2"><button type="submit" disabled={guardando} className={boton}>{guardando ? "Guardando…" : "Guardar meta"}</button>

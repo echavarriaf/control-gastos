@@ -1,5 +1,7 @@
 "use client";
 
+import { DateField } from "@/components/ui/DateField";
+
 import { normalizarEstadoBanco, fechaRetiroTarjeta } from "@/lib/budget/card-payment-settlement";
 
 import { etiquetaOrigenFondosPago } from "@/lib/budget/payment-origin";
@@ -435,11 +437,10 @@ export function VariableMovementsSection({
                         Fecha exacta
                       </span>
 
-                      <input
-                        type="date"
+                      <DateField
                         value={filtroFecha}
                         onChange={(event) =>
-                          cambiarFiltroFecha(event.target.value)
+                          cambiarFiltroFecha(event)
                         }
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-slate-700 outline-none transition duration-200 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
                       />

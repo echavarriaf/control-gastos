@@ -1,4 +1,6 @@
 "use client";
+import { DateField } from "@/components/ui/DateField";
+
 import { useState, type FormEvent } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { descargarExportacion } from "@/lib/export/client";
@@ -33,10 +35,10 @@ function ExportarUsuario({ uid, mes }: { uid: string; mes: string }) {
       <p className="text-xs leading-5 text-slate-600">Descarga un CSV compatible con Excel, con ingresos, gastos, pagos y movimientos de cuenta del intervalo elegido. Incluye historial anterior al saldo base y permite hasta 366 días por archivo.</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-xs font-bold text-slate-700">Desde
-          <input type="date" required value={desde} onChange={event => setDesde(event.target.value)} disabled={descargando} className={campo} />
+          <DateField required value={desde} onChange={event => setDesde(event)} disabled={descargando} className={campo} />
         </label>
         <label className="text-xs font-bold text-slate-700">Hasta
-          <input type="date" required value={hasta} onChange={event => setHasta(event.target.value)} disabled={descargando} className={campo} />
+          <DateField required value={hasta} onChange={event => setHasta(event)} disabled={descargando} className={campo} />
         </label>
       </div>
       <label className="block text-xs font-bold text-slate-700">Contenido del archivo

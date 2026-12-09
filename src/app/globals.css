@@ -24,3 +24,14 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* The shared calendar provides the trigger; native date entry and validity stay intact. */
+input[data-shared-date]::-webkit-calendar-picker-indicator {
+  display: none;
+}
+input[data-shared-date] {
+  min-height: 2.75rem;
+}
+.shared-calendar::backdrop {
+  background: rgb(15 23 42 / 0.15);
+}
