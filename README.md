@@ -215,6 +215,8 @@ La comprobación reutiliza la fecha calendario para la parte anterior a `T` y va
 | `npm run test:rules` | Arranca el emulador, prueba reglas y consistencia transaccional de la cuenta, y lo detiene. |
 | `npm run test:all` | Ejecuta pruebas unitarias y de reglas. |
 | `npm run test:e2e` | Regresiones Chromium y calendario en Chromium/Firefox/WebKit contra Auth/Firestore emulados con datos sintéticos. |
+| `npm run test:uat` | Aceptación local de staging con Playwright. Las escrituras requieren modo explícito y autorización. [Procedimiento](docs/STAGING-AUTOMATED-UAT.md). |
+| `npm run test:uat:emulator` | Escenarios UAT financieros con Auth/Firestore demo, sin sesión ni datos de staging. |
 | `npm run build` | Compila y comprueba tipos para producción. |
 | `npm run start` | Sirve el build de producción. |
 

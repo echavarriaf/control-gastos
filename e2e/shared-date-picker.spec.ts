@@ -5,6 +5,33 @@ async function abrir(input: Locator) {
   await input.locator("..").getByRole("button", { name: "Abrir calendario", exact: true }).click();
 }
 
+test("estrategia de pago: altura, foco y sincronización en escritorio y móvil", async ({ page }) => {
+  await login(page);
+  await page.getByRole("tab", { name: "Tarjetas", exact: true }).click();
+  await page.getByRole("button", { name: "Administrar", exact: true }).click();
+  await page.getByRole("button", { name: "Agregar tarjeta", exact: true }).click();
+  const selector = page.getByLabel(/^Estrategia de pago/);
+  const name = page.getByPlaceholder("Nombre de la tarjeta");
+  const styles = (field: Locator) => field.evaluate(element => {
+    const css = getComputedStyle(element);
+    return { height: element.getBoundingClientRect().height, border: css.border, radius: css.borderRadius, font: css.fontSize, left: css.paddingLeft };
+  });
+  for (const width of [1024, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const textField = await styles(name);
+    expect(textField.height).toBe(48);
+    expect(await styles(selector)).toEqual(textField);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await selector.focus();
+  await expect(selector).toBeFocused();
+  await expect.poll(async () => (await styles(selector)).border).not.toBe((await styles(name)).border);
+  await selector.selectOption("pago_objetivo");
+  await expect(page.getByLabel(/^Pago objetivo/)).toBeVisible();
+  await page.getByRole("button", { name: /Saldo completo/ }).click();
+  await expect(selector).toHaveValue("saldo_completo");
+});
+
 test("calendario compartido: teclado, mes/año, Hoy, entrada manual y fecha financiera auditada", async ({ page }) => {
   const { uid } = await login(page);
   await page.getByRole("tab", { name: "Comida y Gas", exact: true }).click();

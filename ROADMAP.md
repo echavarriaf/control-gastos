@@ -309,6 +309,10 @@ Reutiliza el cálculo actual sin cambiarlo: comida/gas usan quincenas calendario
 
 [Diseño recomendado y autorizaciones](docs/STAGING-UAT.md). Priorizar staging sintético con Google OAuth real, Firestore transitorio y Safari real en Mac y iPhone. Preparación local validada. [Configuración y datos de prueba](docs/STAGING-CONFIGURATION.md). Git de la preparación, recursos externos y UAT pendientes.
 
+## TASK-018 — Automated Staging Acceptance Testing (P1)
+
+La aceptación usa Playwright local, una identidad dedicada y evidencia separada de Google OAuth en Safari real. TASK-018 es requisito para cerrar TASK-017. BUG-UAT-001 está validado localmente y espera aceptación en Safari físico. [Registro operativo](TASKS.md#task-018).
+
 ## TASK-010 — contabilización directa de pendientes
 
 Acción **Contabilizar** en el historial para compras y pagos de tarjeta explícitamente pendientes, con progreso, bloqueo de acciones y errores/reintento. La operación reutiliza helpers de auditoría v1, lee la versión vigente y cambia solo estado/timestamp (materializando los campos bancarios existentes cuando el pago legacy los omite para conservar su inferencia). Mantiene ID, creación, datos concurrentes, origen externo y retiro independiente. Repetición/concurrencia no crea eventos adicionales; no hay escrituras optimistas ni borrado/recreación.

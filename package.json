@@ -16,7 +16,9 @@
     "test:all": "npm test && npm run test:rules",
     "audit:rules:check": "node scripts/check-audit-rules.mjs",
     "deploy:rules:transition": "npm run audit:rules:check && firebase deploy --config firebase.transition.json --only firestore:rules",
-    "test:e2e": "node scripts/run-e2e.mjs"
+    "test:e2e": "node scripts/run-e2e.mjs",
+    "test:uat": "playwright test --config playwright.uat.config.ts",
+    "test:uat:emulator": "UAT_EMULATOR=1 node scripts/run-e2e.mjs --config playwright.uat-emulator.config.ts"
   },
   "dependencies": {
     "firebase": "^12.16.0",
