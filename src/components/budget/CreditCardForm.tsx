@@ -4,6 +4,7 @@ import { DateField } from "@/components/ui/DateField";
 
 import {
   ArrowLeft,
+  ChevronDown,
   CreditCard,
   LoaderCircle,
   Save,
@@ -370,37 +371,27 @@ function CreditCardForm({
           label="Estrategia de pago"
           helper="Determina cómo se planificará el pago."
         >
-          <select
-            value={
-              formulario
-                .estrategiaPago
-            }
-            onChange={(event) =>
-              actualizarCampo(
-                setFormulario,
-                "estrategiaPago",
-                event.target
-                  .value as EstrategiaPagoTarjeta,
-              )
-            }
-            disabled={guardando}
-            className={INPUT_CLASS}
-          >
-            {ESTRATEGIAS.map(
-              (estrategia) => (
-                <option
-                  key={
-                    estrategia.value
-                  }
-                  value={
-                    estrategia.value
-                  }
-                >
+          <div className="relative">
+            <select
+              value={formulario.estrategiaPago}
+              onChange={(event) =>
+                actualizarCampo(
+                  setFormulario,
+                  "estrategiaPago",
+                  event.target.value as EstrategiaPagoTarjeta,
+                )
+              }
+              disabled={guardando}
+              className={`${INPUT_CLASS} h-12 appearance-none pr-10`}
+            >
+              {ESTRATEGIAS.map((estrategia) => (
+                <option key={estrategia.value} value={estrategia.value}>
                   {estrategia.label}
                 </option>
-              ),
-            )}
-          </select>
+              ))}
+            </select>
+            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
+          </div>
         </Campo>
       </div>
 

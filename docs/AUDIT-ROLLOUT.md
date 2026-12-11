@@ -2,6 +2,8 @@
 
 Estado productivo y dependencias: [TASKS.md](../TASKS.md). Este procedimiento no autoriza Git, integración a main, Vercel ni Firebase. La implementación validada no significa que la protección esté activa. La publicación se registra en TASK-PUB-007 para que la integración pendiente no bloquee el desarrollo de TASK-008.
 
+El [plan del candidato definitivo](PRODUCTION-RELEASE-PLAN.md) fija la evidencia, las aprobaciones, la ventana propuesta y las verificaciones/rollback por fase.
+
 ## Contrato y alcance
 
 Cada creación/edición financiera cliente guarda atómicamente: documento financiero, evento v1 nuevo en `users/{uid}/historialCambios/{eventoId}` y enlace `{version: 1, eventoId}` en `users/{uid}/auditoriaFinanciera/{coleccion}/documentos/{id}`. No se modifica el esquema de los documentos financieros. El evento contiene las imágenes completas originales/finales; el enlace debe apuntar a un evento que no existía antes del commit, creado por ese UID y para ese documento. El evento debe apuntar a su vez al mismo enlace. No se admiten eventos falsos, duplicados, reutilizados o de otra cuenta. Los eventos existentes siguen siendo legibles e inmutables para el cliente.
