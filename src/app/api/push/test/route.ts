@@ -49,26 +49,26 @@ export async function POST(
     }
 
     try {
-        const snapshot =
-            await getAdminDb()
-                .collection(
-                    esStaging ? `users/${process.env.STAGING_PUSH_TEST_UID}/notificationDevices` : DEVICE_COLLECTION,
-                )
-                .where(
-                    "activo",
-                    "==",
-                    true,
-                )
-                .get();
+        const db = getAdminDb();
+        const documents = esStaging
+            ? await (async () => {
+                const uid = process.env.STAGING_PUSH_TEST_UID;
+                const fid = process.env.STAGING_PUSH_TEST_INSTALLATION_ID;
+                const device = await db.doc(`users/${uid}/notificationDevices/${fid}`).get();
+                const data = device.data();
+                return data && data.uid === uid && data.activo === true && data.installationId === fid
+                    ? [device]
+                    : [];
+            })()
+            : (await db.collection(DEVICE_COLLECTION).where("activo", "==", true).get()).docs;
 
         const documentosPorFid =
             new Map<string, string>();
 
-        snapshot.docs.forEach(
+        documents.forEach(
             (documento) => {
                 const installationId =
-                    documento.data()
-                        .installationId;
+                    documento.data()?.installationId;
 
                 if (
                     typeof installationId !==

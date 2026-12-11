@@ -1,15 +1,17 @@
-import { readFileSync, lstatSync } from "node:fs";
+import { readFileSync, lstatSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test, expect, type TestInfo } from "@playwright/test";
 import { deleteApp, initializeApp } from "firebase/app";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
-import { doc, getDocFromServer, getFirestore, runTransaction, Timestamp, type DocumentReference } from "firebase/firestore";
+import { collection, doc, getDocFromServer, getDocsFromServer, getFirestore, query, runTransaction, Timestamp, where, type DocumentReference } from "firebase/firestore";
 import { escribirGrupoConHistorial, updateDocConHistorial } from "../src/lib/history/client-writes";
 import { keyFingerprint, origin, project, stageNotice, stageVersion, tokenUid } from "./identity";
 import { localDir } from "./local-state";
 
 const uid = "uat-automation-1866ca171ca98da6f107";
 const zone = "America/New_York";
+const legacyCommit = "6dab6c7618cd1f7013985e8aafddc2cce11608bc";
+const v1Commit = "ceb12ef5fce72957936c1d3136b3c6469543a31a";
 
 function check(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -24,10 +26,13 @@ async function stageGet(path: string, token?: string) {
 
 async function isolatedStage(info: TestInfo, scenario: (context: {
   run: string; db: ReturnType<typeof getFirestore>; token: string;
-}) => Promise<void>) {
+}) => Promise<void>, phase?: "legacy" | "v1") {
   const run = process.env.UAT_RUN_ID ?? "";
-  check(process.env.UAT_MODE === "transition" && /^uat-[a-z0-9-]{5,33}$/.test(run)
-    && process.env.UAT_CONFIRM_WRITES === project && process.env.UAT_WRITE_UID === uid
+  const expectedCommit = phase === "legacy" ? legacyCommit : v1Commit;
+  const authorized = phase
+    ? process.env.UAT_MODE === "client-rollout" && process.env.UAT_VERCEL_VERIFIED_SHA === expectedCommit
+    : process.env.UAT_MODE === "transition" && process.env.UAT_CONFIRM_WRITES === project && process.env.UAT_WRITE_UID === uid;
+  check(authorized && /^uat-[a-z0-9-]{5,33}$/.test(run)
     && !process.env.FIRESTORE_EMULATOR_HOST && !process.env.FIREBASE_AUTH_EMULATOR_HOST,
   "Se requiere confirmar explícitamente el proyecto, UID y ejecución de staging.");
   const file = resolve(localDir, "automation-credentials.json");
@@ -38,9 +43,14 @@ async function isolatedStage(info: TestInfo, scenario: (context: {
     && [`${project}.firebaseapp.com`, new URL(origin).host].includes(local.firebase.authDomain)
     && keyFingerprint(local.firebase.apiKey) === process.env.UAT_FIREBASE_WEB_API_KEY_SHA256, "Identidad local ajena a staging.");
   const [home, version] = await Promise.all([stageGet("/"), stageGet("/api/version")]);
-  const v = version.ok && stageVersion(await version.json());
+  const payload = version.ok ? await version.json() : null;
+  const v = phase === "legacy"
+    ? payload?.environment === "staging" && payload.auditContract === 0
+      && payload.firebaseProject === project && payload.commit === expectedCommit && { commit: expectedCommit }
+    : stageVersion(payload);
   check(home.ok && (await home.text()).includes(stageNotice) && v, "Marcador o contrato de auditoría de staging inválido.");
-  info.annotations.push({ type: "version", description: v.commit ?? "Auditoría v1, SHA omitido por /api/version" });
+  if (phase && v.commit) check(v.commit === expectedCommit, "El cliente activo no coincide con el SHA esperado.");
+  info.annotations.push({ type: "version", description: v.commit ?? (phase ? `${expectedCommit} corroborado en Vercel` : "Auditoría v1, SHA omitido por /api/version") });
   const app = initializeApp({ projectId: project, apiKey: local.firebase.apiKey }, run);
   try {
     const { user } = await signInWithEmailAndPassword(getAuth(app), local.email, local.password);
@@ -129,4 +139,43 @@ test("UAT-14 escritura legacy representativa y adopción auditada en staging", a
     expect(event).toMatchObject({ version: 1, actorUid: uid, coleccion: "gastos", documentoId: source.id, accion: "editado", antes: before, despues: saved });
     info.annotations.push({ type: "actual", description: "Escritura legacy representativa aceptada; adopción v1 verificó fuente, evento, enlace y fecha original. Cliente anterior auténtico pendiente." });
   });
+});
+
+test("UAT-14 cliente auténtico: verificación independiente tras cada despliegue", async ({}, info) => {
+  const phase = process.env.UAT_CLIENT_PHASE;
+  check(phase === "legacy" || phase === "v1", "Indica la fase legacy o v1.");
+  await isolatedStage(info, async ({ run, db }) => {
+    const user = doc(db, "users", uid);
+    const label = `${run} transición real UAT-14`;
+    const rows = await getDocsFromServer(query(collection(user, "gastos"), where("concepto", "==", label)));
+    expect(rows.size).toBe(1);
+    const source = rows.docs[0];
+    const movement = source.data();
+    const creation = movement.creadoEn;
+    check(creation instanceof Timestamp, "El movimiento no conserva una creación verificable.");
+    const pointer = await getDocFromServer(doc(user, "auditoriaFinanciera", "gastos", "documentos", source.id));
+    const events = (await getDocsFromServer(query(collection(user, "historialCambios"), where("documentoId", "==", source.id))))
+      .docs.filter(event => event.data().coleccion === "gastos");
+    const oldEvents = events.filter(event => event.data().version === undefined);
+    expect(oldEvents).toHaveLength(1);
+    expect(oldEvents[0].data()).toMatchObject({ actorUid: uid, accion: "creado", antes: null, despues: { monto: 25 } });
+    const key = { sourceId: source.id, event: oldEvents[0].id, seconds: creation.seconds, nanos: creation.nanoseconds };
+    const snapshot = resolve(localDir, `${run}-legacy-proof.json`);
+    if (phase === "legacy") {
+      expect(events).toHaveLength(1);
+      expect(pointer.exists()).toBe(false);
+      expect(movement.monto).toBe(25);
+      writeFileSync(snapshot, JSON.stringify(key), { mode: 0o600, flag: "wx" });
+    } else {
+      expect(key).toEqual(JSON.parse(readFileSync(snapshot, "utf8")));
+      expect(movement.monto).toBe(30);
+      expect(events).toHaveLength(2);
+      const link = pointer.data();
+      expect(link?.version).toBe(1);
+      expect(events.find(event => event.id === link?.eventoId)?.data()).toMatchObject({
+        version: 1, actorUid: uid, accion: "editado", antes: { monto: 25, creadoEn: creation }, despues: movement,
+      });
+    }
+    info.annotations.push({ type: "actual", description: `Fase ${phase}: fuente única, creación y auditoría verificadas desde Firestore.` });
+  }, phase);
 });

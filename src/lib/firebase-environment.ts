@@ -48,8 +48,9 @@ export function resolverEntornoFirebase(env: Record<string, string | undefined>)
     }
     if (env.CRON_SECRET) throw new Error("Staging no admite la configuración de cron.");
     if (manualPush && (!UID.test(env.STAGING_PUSH_TEST_UID ?? "") ||
+      !/^[A-Za-z0-9_-]{16,128}$/.test(env.STAGING_PUSH_TEST_INSTALLATION_ID ?? "") ||
       (env.STAGING_PUSH_TEST_SECRET?.length ?? 0) < 32 || !env.NEXT_PUBLIC_FIREBASE_VAPID_KEY)) {
-      throw new Error("Las pruebas push requieren VAPID, UID y secreto exclusivos de staging.");
+      throw new Error("Las pruebas push requieren VAPID, UID, instalación y secreto exclusivos de staging.");
     }
   }
 

@@ -51,7 +51,8 @@ export default class AcceptanceReport implements Reporter {
     }
     const mode = localEmulator ? "emulator" : process.env.UAT_MODE === "login" ? "login"
       : process.env.UAT_MODE === "password" ? "password" : process.env.UAT_MODE === "write" ? "write"
-        : process.env.UAT_MODE === "transition" ? "transition" : "read";
+        : process.env.UAT_MODE === "transition" ? "transition"
+          : process.env.UAT_MODE === "client-rollout" ? `client-rollout-${process.env.UAT_CLIENT_PHASE === "v1" ? "v1" : "legacy"}` : "read";
     const report = [
       localEmulator ? "# Aceptación automatizada en emulador" : "# Aceptación automatizada de staging", "", new Date().toISOString(), "",
       ...(/^[A-Za-z0-9-]{8,40}$/.test(process.env.UAT_RUN_ID ?? "") ? [`ID de ejecución: \`${process.env.UAT_RUN_ID}\``, ""] : []),

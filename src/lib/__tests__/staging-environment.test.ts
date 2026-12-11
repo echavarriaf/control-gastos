@@ -95,26 +95,65 @@ describe("staging push isolation", () => {
     expect(controls.dispatch).not.toHaveBeenCalled();
   });
 
-  it("requires an explicit secret and limits a manual test to one synthetic user's devices", async () => {
+  it("requires an explicit secret and refuses any device other than the configured active installation", async () => {
     const secret = "fixture-secret-only-for-this-vitest-case-123";
     useStagingEnv({
       NEXT_PUBLIC_STAGING_MANUAL_PUSH: "true",
       STAGING_PUSH_TEST_SECRET: secret,
       STAGING_PUSH_TEST_UID: "synthetic-uid",
+      STAGING_PUSH_TEST_INSTALLATION_ID: "fixture-installation-12",
       NEXT_PUBLIC_FIREBASE_VAPID_KEY: "fixture-vapid",
     });
     const { POST: testPush } = await import("@/app/api/push/test/route");
     const headers = { origin: `https://${host}` };
     expect((await testPush(new NextRequest(`https://${host}`, { headers }))).status).toBe(403);
     expect(controls.admin).not.toHaveBeenCalled();
-    const collection = vi.fn(() => ({ where: () => ({ get: async () => ({ docs: [] }) }) }));
-    controls.admin.mockReturnValue({ collection });
+    const collection = vi.fn();
+    const doc = vi.fn(() => ({ get: async () => ({ data: () => ({ uid: "synthetic-uid", activo: true, installationId: "otro-dispositivo" }) }) }));
+    controls.admin.mockReturnValue({ collection, doc });
     const response = await testPush(new NextRequest(`https://${host}`, { headers: { ...headers, authorization: `Bearer ${secret}` } }));
     expect(response.status).toBe(200);
-    expect(collection).toHaveBeenCalledExactlyOnceWith("users/synthetic-uid/notificationDevices");
+    expect(await response.json()).toMatchObject({ dispositivos: 0, enviadas: 0 });
+    expect(doc).toHaveBeenCalledExactlyOnceWith("users/synthetic-uid/notificationDevices/fixture-installation-12");
+    expect(collection).not.toHaveBeenCalled();
     const worker = await workerConfig().text();
     expect(worker).toContain(project);
     expect(worker).not.toContain(secret);
     expect(worker).not.toContain(env.FIREBASE_ADMIN_PRIVATE_KEY);
+  });
+
+  it("dispatches to exactly one configured device and keeps automatic endpoints unavailable", async () => {
+    const secret = "fixture-secret-only-for-staging-test-123";
+    const uid = "synthetic-uid";
+    const installationId = "fixture-installation-12";
+    useStagingEnv({
+      NEXT_PUBLIC_STAGING_MANUAL_PUSH: "true", STAGING_PUSH_TEST_UID: uid,
+      STAGING_PUSH_TEST_INSTALLATION_ID: installationId, STAGING_PUSH_TEST_SECRET: secret,
+      NEXT_PUBLIC_FIREBASE_VAPID_KEY: "fixture-vapid",
+    });
+    const { POST: testPush } = await import("@/app/api/push/test/route");
+    const { GET: cron } = await import("@/app/api/cron/push-evaluate/route");
+    const { POST: evaluate } = await import("@/app/api/push/evaluate/route");
+    const sendEachForMulticast = vi.fn().mockResolvedValue({
+      successCount: 1, failureCount: 0, responses: [{ success: true }],
+    });
+    const doc = vi.fn(() => ({ get: async () => ({ id: installationId, data: () => ({ uid, installationId, activo: true }) }) }));
+    controls.admin.mockReturnValue({ doc, sendEachForMulticast });
+    const request = new NextRequest(`https://${host}`, {
+      headers: { origin: `https://${host}`, authorization: `Bearer ${secret}` },
+    });
+    expect((await cron(request)).status).toBe(404);
+    expect((await evaluate(request)).status).toBe(404);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const response = testPush(request);
+      await vi.advanceTimersByTimeAsync(3_000);
+      expect(await (await response).json()).toMatchObject({ dispositivos: 1, enviadas: 1 });
+      expect(sendEachForMulticast).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+        fids: [installationId], data: expect.objectContaining({ url: "/" }),
+      }));
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
