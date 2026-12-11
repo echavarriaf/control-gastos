@@ -60,6 +60,8 @@ Corrida `uat-legacy-b72c4a61f90d`. Coincidieron las 23 versiones de la cuenta or
 
 El build temporal sale únicamente de `test/uat15-staging-password-form` con CI satisfactoria. Las dos variables públicas del formulario se aplican solo a ese deployment. La rama temporal queda fuera de la integración a producción y el punto de retorno es `dpl_DXsJ3LN4QK88Ur392z6qM7hMx8pi` (`ceb12ef`), sin formulario. Cron y push permanecen desactivados.
 
+**Evidencia automatizada previa.** `b8f79ad`, deployment `dpl_CG4XrdzxvGvoWVoYkSSBsgkWCX72`. El subconjunto automatizado pasó en Chromium 159.0.8154.6 y WebKit 27.2, también con iPhone simulado. Cero escrituras y cero altas al comparar las 110 versiones de los dos usuarios. Se conserva el informe local en `.uat-local/acceptance-uat15-browser.md`. [CI satisfactoria previa](https://github.com/echavarriaf/control-gastos/actions/runs/48684613302).
+
 1. En [staging](https://presupuesto-staging.vercel.app), iniciar sesión con Google en Safari Mac y iPhone. En cada dispositivo abrir una segunda pestaña, dejar en la primera un gasto de prueba **sin guardar** y recargar la segunda. Confirmar que ambas conservan la cuenta y que el texto de prueba sigue en la primera.
 2. Mientras transcurre la vigencia del token, abrir el calendario de un formulario sin guardar. En Mac, verificar foco y teclado; en iPhone, que el popover entre en pantalla y responda al tacto. Seleccionar fechas a ambos lados del final del mes y cancelar. En **Tarjetas → Administrar → Agregar tarjeta**, comparar la altura y el foco de **Estrategia de pago** con **Nombre** y comprobar la sincronización con la tarjeta de estrategia. Cerrar sin guardar. Descargar el CSV de **Historial de arrastres** y comparar encabezados, fechas y un importe con el rango en pantalla. Conservar el CSV local.
 3. Tras una espera natural de aproximadamente una hora desde el inicio de sesión, volver a la segunda pestaña y abrir **Historial de arrastres**. En Safari Mac, si es posible, observar únicamente que la petición a Secure Token devuelve HTTP 200 y que el informe se carga; no abrir cuerpos ni encabezados. En iPhone, el informe y el borrador prueban continuidad observable. La renovación solo contará como verificada si se observa el intercambio efectivo.
@@ -67,6 +69,27 @@ El build temporal sale únicamente de `test/uat15-staging-password-form` con CI 
 5. Al terminar, comparar el inventario por versión con la toma previa y restaurar el deployment sano `ceb12ef`. Verificar HTTPS, SHA, login Google, ausencia del formulario y cron/push desactivados.
 
 La prueba de apertura desde push queda para autorización independiente indicando UID y una instalación, configuración temporal, permiso FCM si falta, un único envío y retirada de la configuración. [Procedimiento](STAGING-CONFIGURATION.md#push-manual-opcional).
+
+### Evidencia manual y cierre de UAT-15
+
+El usuario confirmó **20 comprobaciones PASS en Safari físico**, diez en Mac y las mismas diez en iPhone. El resultado manual corresponde al deployment temporal `b8f79ad`.
+
+| Comprobación | Mac | iPhone |
+| --- | --- | --- |
+| Google OAuth | PASS | PASS |
+| Persistencia del borrador | PASS | PASS |
+| Calendario y cambio de mes | PASS | PASS |
+| Descarga y comparación del CSV | PASS | PASS |
+| Altura, foco y funcionamiento del selector de estrategia | PASS | PASS |
+| Continuidad de sesión | PASS | PASS |
+| Cierre global de sesión | PASS | PASS |
+| Inicio con la cuenta de automatización | PASS | PASS |
+| Aislamiento de datos y borradores | PASS | PASS |
+| Regreso a la cuenta de Google | PASS | PASS |
+
+UAT-15 queda **PASS** por el cambio real entre cuentas, el aislamiento confirmado en Safari y las pruebas previas de denegación cruzada y suspensión. BUG-UAT-001 queda cerrado. La continuidad de sesión está confirmada. La renovación natural efectiva sigue **pendiente en UAT-03** hasta observar el intercambio Secure Token. La comparación posterior confirmó 23 documentos de la cuenta original y 87 del UID dedicado sin cambios de versión ni nuevos registros.
+
+Se restauró `ceb12ef` mediante rollback al deployment `dpl_DXsJ3LN4QK88Ur392z6qM7hMx8pi`. El alias canónico está READY; cron y push están desactivados. El formulario no aparece en una sesión nueva. Las variables temporales eran exclusivas del deployment de prueba y la inspección confirmó que no se añadieron al proyecto. Tras la restauración, el proxy de Firebase coincidió byte a byte con staging. El botón de Google inició la navegación con callback de staging y Firebase respondió 200 en configuración del proyecto y creación de la URI. La comprobación se detuvo antes de autenticar, reutilizando la evidencia manual de OAuth para el acceso completo.
 
 ## Rollback
 

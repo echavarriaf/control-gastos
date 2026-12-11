@@ -96,7 +96,7 @@ Los informes y artefactos locales están en `.uat-local/acceptance-write.md` y `
 | Cliente anterior | `src/lib/firestore/__tests__/firestore-rules.test.ts` comprueba escrituras compatibles con la transición y `audit-contract-rules.test.ts` el contrato definitivo y la adopción al editar. UAT-14 requiere el cliente anterior disponible y permiso para escrituras sintéticas bajo transición. Las reglas definitivas se verifican solo en emulador. |
 | Manual | Navegadores y dispositivos físicos, renovación natural, cuenta suspendida, segunda cuenta real, actualización de un cliente antiguo y apertura desde push controlado cuando esté autorizada. Conserva la [evidencia ya reportada](../TASKS.md#task-018) para los pasos efectivamente comprobados. |
 
-BUG-UAT-001 es P2, corregido localmente. El selector nativo tiene 48 px, estilo de campo y foco visible. Se verificaron dimensiones, bordes, tipografía, padding y sincronización en Chromium, Firefox y WebKit con anchos de escritorio y móvil. Los selectores de movimientos, depósitos y período ya tienen altura explícita. Compromisos, filtros de arrastres y cuotas usan estilos propios y quedan en la revisión visual de Safari físico. La lógica financiera conserva las mismas estrategias. La corrección está pendiente de publicación y aceptación en Safari real.
+BUG-UAT-001 es P2 y queda cerrado. El selector nativo tiene 48 px, estilo de campo y foco visible. Se verificaron dimensiones, bordes, tipografía, padding y sincronización en Chromium, Firefox y WebKit con anchos de escritorio y móvil. El usuario confirmó altura, foco y funcionamiento en Safari físico de Mac e iPhone. La lógica financiera conserva las mismas estrategias. [Evidencia manual](STAGING-CLIENT-TRANSITION.md#evidencia-manual-y-cierre-de-uat-15).
 
 ## Matriz consolidada UAT-01 a UAT-15
 
@@ -118,7 +118,7 @@ Staging usó el despliegue `490f50e` corroborado en Vercel y el contrato de audi
 | UAT-12 | PASS | Ahorro $25, fijo parcial $50, reserva $145 y solapamiento $50. Sin débito por el cargo fijo a tarjeta. | PASS en emulador. |
 | UAT-13 | BLOCKED · cierre natural | PASS para dos cierres sin cobertura y reconstrucción provisional con gasto $315, déficit generado de $215 y arrastre saliente −$215. | Emulador PASS para generación, arrastre, restauración y CSV. Falta relectura tras el cierre natural en staging. |
 | UAT-14 | PASS · cliente anterior real en Chromium | El cliente legacy auténtico creó una fixture. v1 la adoptó sin duplicar fuente ni auditoría y la pestaña anterior recargó v1 conservando la sesión. | Reglas definitivas e inmutabilidad PASS en emulador. Safari físico se conserva como evidencia pendiente. |
-| UAT-15 | BLOCKED · cambio real de cuenta | PASS para lectura propia, rechazo cruzado, no administrador y suspensión temporal. Firestore/API 200 → 403 → 200; escritura rechazada 403 durante suspensión. | Segunda identidad, cambio de cuenta y borrador privado PASS en emulador. Cambio de cuenta real en Safari NOT_TESTED. |
+| UAT-15 | PASS · cambio real de cuenta | PASS para lectura propia, rechazo cruzado, no administrador y suspensión temporal. Firestore/API 200 → 403 → 200; escritura rechazada 403 durante suspensión. | El usuario confirmó cambio Google → cuenta dedicada → Google y aislamiento de datos y borradores en Safari de Mac e iPhone. |
 
 Los FAIL históricos de inicio de sesión y de las corridas [financiera](#corrida-financiera-uat-20261210-1866-01) y de lectura se conservan. En la primera lectura, UAT-03, UAT-05 y UAT-07 fallaron por solicitudes interceptadas que se cancelaban al cerrar o cambiar la página. Tras completar las solicitudes sin seguir redirecciones, los tres pasaron con las mismas aserciones. Evidencia local en `.uat-local/uat-read-attempt1/` y `.uat-local/acceptance-read-before-close.md`.
 
@@ -140,7 +140,7 @@ Se verificaron dominio, franja, contrato v1, huella Firebase, UID y fuente de fa
 | Clasificación | Criterio |
 | --- | --- |
 | Bloqueante | UAT-14 con ambos clientes reales y actualización de una pestaña previa. La transición y activación definitiva siguen las puertas, responsable, plazo y rollback de [AUDIT-ROLLOUT.md](AUDIT-ROLLOUT.md). |
-| Bloqueante | UAT-15 hasta comprobar el cambio de cuenta real sin exposición de datos o borradores. Una pérdida de acceso, un borrador de otra cuenta o un cambio de fecha financiera observado en Safari también bloquea la salida. |
+| Verificado | UAT-15 confirmó el cambio de cuenta real sin exposición de datos ni borradores. La renovación natural efectiva queda pendiente en UAT-03. |
 | Riesgo residual evaluable | Espera natural del token en Safari, dado el refresco real observado en Chromium y la persistencia OAuth manual. También la validación física de exportación, foco, apariencia y tacto si los flujos siguen usables y preservan fecha, importes y selección. |
 | Riesgo residual evaluable | UAT-13 mientras falta el cierre natural, con evidencia emulada del traspaso y reconstrucción abierta en staging. Una discrepancia en el importe o un doble conteo del informe bloquean su salida. |
 | Condicional | Abrir desde push es bloqueante si se publican recordatorios activos como parte del alcance. Podría registrarse como riesgo residual con los recordatorios deshabilitados y esa exclusión aprobada. |
