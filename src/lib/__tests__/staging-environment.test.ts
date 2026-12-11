@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { EventEmitter } from "node:events";
 import { NextRequest } from "next/server";
 import { hashPublicApiKey, resolverEntornoFirebase } from "../firebase-environment";
 import { GET as workerConfig } from "@/app/api/push/worker-config/route";
@@ -25,8 +26,13 @@ const env: Record<string, string | undefined> = {
   FIREBASE_ADMIN_PRIVATE_KEY: "inert-fixture-server-key",
 };
 
-const controls = vi.hoisted(() => ({ admin: vi.fn(), dispatch: vi.fn() }));
-vi.mock("@/lib/firebase-admin", () => ({ getAdminDb: controls.admin, getAdminAuth: controls.admin, getAdminMessaging: controls.admin }));
+const controls = vi.hoisted(() => ({ admin: vi.fn(), dispatch: vi.fn(), request: vi.fn(), app: vi.fn(), messaging: vi.fn() }));
+vi.mock("@/lib/firebase-admin", () => ({
+  getAdminDb: controls.admin, getAdminAuth: controls.admin, getAdminMessaging: controls.messaging, getFirebaseAdminApp: controls.app,
+}));
+vi.mock("node:https", async importOriginal => ({
+  ...await importOriginal<typeof import("node:https")>(), request: controls.request,
+}));
 vi.mock("@/lib/push/evaluate-user-alerts", () => ({ evaluarAlertasUsuario: controls.dispatch }));
 vi.mock("@/lib/app-environment", () => ({ esStaging: true }));
 
@@ -138,7 +144,7 @@ describe("staging push isolation", () => {
     expect(worker).not.toContain(env.FIREBASE_ADMIN_PRIVATE_KEY);
   });
 
-  it("dispatches to exactly one configured device and keeps automatic endpoints unavailable", async () => {
+  it.each([200, 503, 0])("sends one request, even on FCM status or transport outcome %s", async fcmStatus => {
     const secret = "fixture-secret-only-for-staging-test-123";
     const uid = "synthetic-uid";
     const installationId = "fixture-installation-12";
@@ -150,11 +156,20 @@ describe("staging push isolation", () => {
     const { POST: testPush } = await import("@/app/api/push/test/route");
     const { GET: cron } = await import("@/app/api/cron/push-evaluate/route");
     const { POST: evaluate } = await import("@/app/api/push/evaluate/route");
-    const sendEachForMulticast = vi.fn().mockResolvedValue({
-      successCount: 1, failureCount: 0, responses: [{ success: true }],
-    });
     const doc = vi.fn(() => ({ get: async () => ({ id: installationId, data: () => ({ uid, installationId, activo: true }) }) }));
-    controls.admin.mockReturnValue({ doc, sendEachForMulticast });
+    controls.admin.mockReturnValue({ doc });
+    controls.app.mockReturnValue({ options: {
+      projectId: project, credential: { getAccessToken: async () => ({ access_token: "fixture-access-token" }) },
+    } });
+    const outbound = new EventEmitter();
+    const end = vi.fn();
+    controls.request.mockImplementation((_url, _options, onResponse) => {
+      end.mockImplementation(() => {
+        if (fcmStatus === 0) outbound.emit("error", new Error("fixture socket closed"));
+        else onResponse({ statusCode: fcmStatus, resume: () => {} });
+      });
+      return Object.assign(outbound, { end });
+    });
     const request = new NextRequest(`https://${host}`, {
       headers: { origin: `https://${host}`, authorization: `Bearer ${secret}` },
     });
@@ -164,10 +179,18 @@ describe("staging push isolation", () => {
     try {
       const response = testPush(request);
       await vi.advanceTimersByTimeAsync(3_000);
-      expect(await (await response).json()).toMatchObject({ dispositivos: 1, enviadas: 1 });
-      expect(sendEachForMulticast).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
-        fids: [installationId], data: expect.objectContaining({ url: "/" }),
-      }));
+      const result = await response;
+      const ok = fcmStatus === 200;
+      expect(result.status).toBe(ok ? 200 : 502);
+      expect(await result.json()).toMatchObject({ dispositivos: 1, enviadas: ok ? 1 : 0, fcmStatus });
+      expect(controls.request).toHaveBeenCalledExactlyOnceWith(
+        new URL(`https://fcm.googleapis.com/v1/projects/${project}/messages:send`),
+        expect.objectContaining({ method: "POST", agent: false }),
+        expect.any(Function),
+      );
+      expect(end).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(end.mock.calls[0][0])).toMatchObject({ message: { fid: installationId, data: { url: "/" } } });
+      expect(controls.messaging).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
     }

@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { esStaging } from "@/lib/app-environment";
 import { resolverEntornoFirebase } from "@/lib/firebase-environment";
+import { sendStagingOnce } from "@/lib/push/send-staging-once";
 import type {
     FidMulticastMessage,
 } from "firebase-admin/messaging";
@@ -13,6 +14,7 @@ import {
 import {
     getAdminDb,
     getAdminMessaging,
+    getFirebaseAdminApp,
 } from "@/lib/firebase-admin";
 
 export const runtime = "nodejs";
@@ -123,10 +125,7 @@ export async function POST(
             },
         );
 
-        const message:
-            FidMulticastMessage = {
-            fids: fidsObjetivo,
-
+        const notification: Omit<FidMulticastMessage, "fids"> = {
             data: {
                 title:
                     "✅ Prueba FCM exitosa",
@@ -158,10 +157,24 @@ export async function POST(
             },
         };
 
+        if (esStaging) {
+            const { projectId, credential } = getFirebaseAdminApp().options;
+            const [fid] = fidsObjetivo;
+            if (!projectId || !credential || !fid || fidsObjetivo.length !== 1) {
+                throw new Error("El envío de staging requiere una instalación y una cuenta de servicio aisladas.");
+            }
+            const { access_token } = await credential.getAccessToken();
+            const fcmStatus = await sendStagingOnce(projectId, access_token, { ...notification, fid });
+            const ok = fcmStatus >= 200 && fcmStatus < 300;
+            return NextResponse.json({
+                ok, dispositivos: 1, enviadas: ok ? 1 : 0, fallidas: ok ? 0 : 1, fcmStatus,
+            }, { status: ok ? 200 : 502 });
+        }
+
         const resultado =
             await getAdminMessaging()
                 .sendEachForMulticast(
-                    message,
+                    { ...notification, fids: fidsObjetivo },
                 );
 
         const errores =
