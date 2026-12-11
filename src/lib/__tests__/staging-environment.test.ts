@@ -64,12 +64,28 @@ describe("Firebase isolation before build and Admin access", () => {
     const base = { NEXT_PUBLIC_FIREBASE_PROJECT_ID: "control-gastos-f89e4", FIREBASE_ADMIN_PROJECT_ID: "control-gastos-f89e4" };
     expect(resolverEntornoFirebase(base)).toMatchObject({ staging: false });
     expect(() => resolverEntornoFirebase({ ...base, VERCEL_ENV: "preview" })).toThrow(/Preview/);
+    expect(() => resolverEntornoFirebase({ ...base, NEXT_PUBLIC_STAGING_UAT_PASSWORD: "true" })).toThrow(/Email\/Password/);
+    expect(() => resolverEntornoFirebase({ ...env, NEXT_PUBLIC_STAGING_UAT_PASSWORD: "true" })).toThrow(/Email\/Password/);
   });
 
   it("uses a different deployment configuration for staging", () => {
     expect(vercel.crons).toHaveLength(1);
     expect(vercelStaging).not.toHaveProperty("crons");
     expect(vercelStaging.buildCommand).toBe("npm run build:staging");
+  });
+
+  it("allows the UAT-15 flag only for the exact staging project, host and automation UID", () => {
+    const canonical = {
+      ...env, STAGING_FIREBASE_PROJECT_ID: "presupuesto-staging", NEXT_PUBLIC_FIREBASE_PROJECT_ID: "presupuesto-staging",
+      FIREBASE_ADMIN_PROJECT_ID: "presupuesto-staging", STAGING_APP_HOST: "presupuesto-staging.vercel.app",
+      NEXT_PUBLIC_APP_URL: "https://presupuesto-staging.vercel.app",
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: "presupuesto-staging.vercel.app",
+      FIREBASE_ADMIN_CLIENT_EMAIL: "fixture@presupuesto-staging.iam.gserviceaccount.com",
+      NEXT_PUBLIC_STAGING_UAT_PASSWORD: "true",
+      NEXT_PUBLIC_STAGING_UAT_PASSWORD_UID: "uat-automation-1866ca171ca98da6f107",
+    };
+    expect(resolverEntornoFirebase(canonical)).toMatchObject({ staging: true, manualPush: false });
+    expect(() => resolverEntornoFirebase({ ...canonical, NEXT_PUBLIC_STAGING_UAT_PASSWORD_UID: "otro-uid" })).toThrow(/Email\/Password/);
   });
 });
 

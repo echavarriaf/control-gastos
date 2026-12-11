@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { join } from "node:path";
 
 const source = "6dab6c7618cd1f7013985e8aafddc2cce11608bc";
+const isolation = "ae0b371f78b13798359ffad6a0c189cc6386f115";
 mkdirSync(".uat-local", { recursive: true, mode: 0o700 });
 const root = mkdtempSync(join(process.cwd(), ".uat-local", `legacy-${source.slice(0, 7)}-`));
 const git = (...args) => execFileSync("git", args, { maxBuffer: 32 * 1024 * 1024 });
@@ -26,7 +27,7 @@ for (const path of ["vercel.json", "public/firebase-messaging-sw.js", "src/app/a
 }
 write("vercel.staging.json", JSON.stringify({ framework: "nextjs", buildCommand: "npm run build" }, null, 2) + "\n");
 write(".vercelignore", "node_modules/\n.next/\n.env*\n.uat-local/\n");
-write("src/lib/firebase-environment.ts", readFileSync("src/lib/firebase-environment.ts", "utf8"));
+write("src/lib/firebase-environment.ts", git("show", `${isolation}:src/lib/firebase-environment.ts`));
 write("src/lib/legacy-isolation.ts", `import { resolverEntornoFirebase } from "./firebase-environment";
 
 export function verifyLegacyStage() {

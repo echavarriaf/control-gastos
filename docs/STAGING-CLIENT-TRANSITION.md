@@ -33,11 +33,40 @@ UAT_MODE=client-rollout UAT_CLIENT_PHASE=legacy UAT_RUN_ID=<id> UAT_VERCEL_VERIF
 UAT_MODE=client-rollout UAT_CLIENT_PHASE=v1 UAT_RUN_ID=<mismo-id> UAT_VERCEL_VERIFIED_SHA=<sha> npm run test:uat
 ```
 
-Usa las credenciales locales protegidas y la huella independiente `UAT_FIREBASE_WEB_API_KEY_SHA256`. Autentica con el SDK oficial, verifica el UID, proyecto, marcador y contrato, y solo lee la fixture y sus eventos. Los dos informes se conservan separados en `.uat-local`. La escritura real del navegador, la recarga de una pestaña legacy y su interacción con Safari se mantienen pendientes hasta que se autorice la ventana.
+Usa las credenciales locales protegidas y la huella independiente `UAT_FIREBASE_WEB_API_KEY_SHA256`. Autentica con el SDK oficial, verifica el UID, proyecto, marcador y contrato, y solo lee la fixture y sus eventos. Los informes se conservan separados en `.uat-local`. La evidencia de Chromium y la aceptación física de Safari se registran por separado.
 
 ### Cambio de cuenta en Safari sin segunda cuenta Google
 
-Reutilizar la identidad Email/Password existente con `signInWithEmailAndPassword`, el mismo Firebase Auth y persistencia de la aplicación y su permiso `allowedUsers`. La alternativa recomendada para Mac y iPhone es un formulario ordinario en un build temporal exclusivo del dominio de staging. Sus credenciales se introducen localmente desde el gestor del operador. El formulario no usaría Admin SDK, tokens importados ni rutas nuevas de servidor. El aislamiento del build y una comprobación del host impedirían ofrecer ese flujo en producción. Tras la prueba se restaura v1 sin ese formulario. La página interceptada de Playwright sirve para la automatización, pero su evidencia no cubre Safari real ni un cambio de cuenta en el mismo contexto. El formulario temporal requiere preparación y autorización de su despliegue antes de usarlo. [Autenticación Email/Password de Firebase](https://firebase.google.com/docs/auth/web/password-auth).
+El formulario temporal está preparado solo localmente en `test/uat15-staging-password-form`. Permanece deshabilitado por defecto. Un build futuro requeriría `NEXT_PUBLIC_STAGING_UAT_PASSWORD=true` y `NEXT_PUBLIC_STAGING_UAT_PASSWORD_UID` con el UID dedicado existente. El build rechaza estos ajustes en otro proyecto u origen y el navegador confirma el dominio HTTPS real antes de enviar las credenciales. El operador las introduce desde su gestor local. El SDK oficial autentica y bloquea un UID inesperado antes de cambiar la sesión. El mismo Firebase Auth, su persistencia y la comprobación existente de `allowedUsers` siguen determinando el acceso. El formulario no crea cuentas ni usa tokens importados, Admin SDK o endpoints de acceso nuevos.
+
+Con autorización posterior y en el mismo perfil Safari, comprobar primero OAuth y guardar un borrador local, cerrar sesión desde la otra pestaña, entrar con la identidad Email/Password existente y confirmar que en ambas pestañas solo se ven sus datos y que el borrador anterior no aparece. Recargar, cerrar sesión y volver a Google. Para retirar la prueba, quitar ambas variables públicas y restaurar v1 sin el formulario. La página interceptada de Playwright solo aporta evidencia automatizada separada. El formulario sigue pendiente de revisión y despliegue. [Autenticación Email/Password de Firebase](https://firebase.google.com/docs/auth/web/password-auth).
+
+## Resultado de la ventana UAT-14
+
+**PASS en staging real, Chromium 159.0.8154.6**. Safari físico queda fuera de este resultado.
+
+Se verificaron READY, el alias canónico, Firebase exclusivo de staging, OAuth y cron/push deshabilitados en los dos despliegues. La preparación se publicó como `ae0b371`, con CI exitosa. El candidato v1 había pasado CI antes de mover el alias.
+
+| Fase | Deployment | Resultado |
+| --- | --- | --- |
+| Legacy `6dab6c7` | `dpl_E7wP3a9opbe4EBQouWugcZnGajKc` | Chromium creó una fixture nueva de $25, con un evento legacy y sin enlace v1. |
+| v1 `ceb12ef` | `dpl_DXsJ3LN4QK88Ur392z6qM7hMx8pi` | Chromium editó la misma fixture a $30. La fuente y su fecha de creación se conservaron, el evento legacy siguió intacto y se registraron exactamente un evento v1 y un enlace. |
+
+La pestaña anterior recargó los paquetes v1 y conservó la sesión. La última aserción inicial buscó el botón de edición sin abrir la vista **Comida y Gas**, porque v1 vuelve a Gastos fijos al recargar. La revalidación abrió la vista correcta y confirmó en solo lectura la fixture y el importe. Se conservó el FAIL inicial en `.uat-local/uat14-first-attempt.md` y el PASS de solo lectura en `.uat-local/acceptance-client-rollout-v1.md`. La limitación de la aserción no exigió rollback ni repetir escrituras.
+
+Corrida `uat-legacy-b72c4a61f90d`. Coincidieron las 23 versiones de la cuenta original y las 83 anteriores del UID dedicado. Se añadieron cuatro documentos, una fuente, dos eventos y un enlace. Staging sigue en v1 READY, sin facturación ni cambios de reglas. Vercel de producción y `main` siguen intactos. UAT-15 en Safari, UAT-13 tras el cierre natural y la prueba push permanecen pendientes.
+
+## Ventana de aceptación UAT-15 en Safari
+
+El build temporal sale únicamente de `test/uat15-staging-password-form` con CI satisfactoria. Las dos variables públicas del formulario se aplican solo a ese deployment. La rama temporal queda fuera de la integración a producción y el punto de retorno es `dpl_DXsJ3LN4QK88Ur392z6qM7hMx8pi` (`ceb12ef`), sin formulario. Cron y push permanecen desactivados.
+
+1. En [staging](https://presupuesto-staging.vercel.app), iniciar sesión con Google en Safari Mac y iPhone. En cada dispositivo abrir una segunda pestaña, dejar en la primera un gasto de prueba **sin guardar** y recargar la segunda. Confirmar que ambas conservan la cuenta y que el texto de prueba sigue en la primera.
+2. Mientras transcurre la vigencia del token, abrir el calendario de un formulario sin guardar. En Mac, verificar foco y teclado; en iPhone, que el popover entre en pantalla y responda al tacto. Seleccionar fechas a ambos lados del final del mes y cancelar. En **Tarjetas → Administrar → Agregar tarjeta**, comparar la altura y el foco de **Estrategia de pago** con **Nombre** y comprobar la sincronización con la tarjeta de estrategia. Cerrar sin guardar. Descargar el CSV de **Historial de arrastres** y comparar encabezados, fechas y un importe con el rango en pantalla. Conservar el CSV local.
+3. Tras una espera natural de aproximadamente una hora desde el inicio de sesión, volver a la segunda pestaña y abrir **Historial de arrastres**. En Safari Mac, si es posible, observar únicamente que la petición a Secure Token devuelve HTTP 200 y que el informe se carga; no abrir cuerpos ni encabezados. En iPhone, el informe y el borrador prueban continuidad observable. La renovación solo contará como verificada si se observa el intercambio efectivo.
+4. Cerrar sesión desde la segunda pestaña. Confirmar que ambas vuelven al login. Usar **Acceso de aceptación en staging** con la cuenta dedicada desde el gestor local de credenciales. Comprobar en ambas pestañas que aparece la cuenta dedicada y solo sus datos de prueba, que el borrador anterior desapareció y que una recarga conserva el resultado. Cerrar sesión y volver a entrar con Google para comprobar el regreso. Registrar Mac/iPhone y resultado por cada paso, sin adjuntar credenciales, volcados de red ni CSV privados.
+5. Al terminar, comparar el inventario por versión con la toma previa y restaurar el deployment sano `ceb12ef`. Verificar HTTPS, SHA, login Google, ausencia del formulario y cron/push desactivados.
+
+La prueba de apertura desde push queda para autorización independiente indicando UID y una instalación, configuración temporal, permiso FCM si falta, un único envío y retirada de la configuración. [Procedimiento](STAGING-CONFIGURATION.md#push-manual-opcional).
 
 ## Rollback
 

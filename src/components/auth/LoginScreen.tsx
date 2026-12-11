@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/contexts/AuthContext";
+import { stagingPasswordUatUid } from "@/lib/auth/staging-password";
+import { StagingPasswordForm } from "./StagingPasswordForm";
 
 export function LoginScreen() {
   const {
@@ -103,6 +105,8 @@ export function LoginScreen() {
               ? "Conectando con Google..."
               : "Continuar con Google"}
           </button>
+
+          {stagingPasswordUatUid && <StagingPasswordForm disabled={signingIn} />}
 
           <p className="text-center text-xs font-medium leading-5 text-slate-500">
             Solo las cuentas agregadas a la colección de

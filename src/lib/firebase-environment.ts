@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { stagingPasswordUid } from "./auth/staging-password-config";
 
 // Denylist for isolation. It is never used as a routing or SDK default.
 const PRODUCTION_PROJECT = "control-gastos-f89e4";
@@ -16,6 +17,14 @@ export function resolverEntornoFirebase(env: Record<string, string | undefined>)
 
   const projectId = env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
   const admin = env.FIREBASE_ADMIN_PROJECT_ID;
+  const passwordUat = env.NEXT_PUBLIC_STAGING_UAT_PASSWORD;
+  const passwordUid = env.NEXT_PUBLIC_STAGING_UAT_PASSWORD_UID;
+  const passwordConfigured = (passwordUat && passwordUat !== "false") || passwordUid;
+  if (passwordConfigured && (!staging || !stagingPasswordUid({
+    enabled: passwordUat, mode, project: projectId, origin: env.NEXT_PUBLIC_APP_URL, uid: passwordUid,
+  }))) {
+    throw new Error("El inicio de aceptación Email/Password requiere el proyecto, el dominio y el UID dedicados de staging.");
+  }
   if (!projectId || !PROJECT_ID.test(projectId)) throw new Error("Proyecto Firebase Client inválido.");
   if (admin && admin !== projectId) throw new Error("Los proyectos Firebase Client y Admin no coinciden.");
 
